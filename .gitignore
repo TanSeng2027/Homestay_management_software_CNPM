@@ -1,0 +1,24 @@
+# Ghi chú nhiệm vụ cá nhân – không đưa lên repo
+Nhiem_vu_Sang/
+
+# Thư viện và bản build
+node_modules/
+dist/
+build/
+coverage/
+
+# Biến môi trường (chỉ commit file .env.example)
+.env
+.env.local
+.env.*.local
+
+# File tải lên lúc chạy thử
+server/uploads/
+
+# Log và file hệ thống
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
