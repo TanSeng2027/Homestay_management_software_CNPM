@@ -1,0 +1,13 @@
+// Người phụ trách: Lữ Chiến Tấn Sang
+// Cấu hình ESLint cho backend (npm run lint).
+
+module.exports = {
+  root: true,
+  env: { node: true, es2022: true, jest: true },
+  parserOptions: { ecmaVersion: 2022, sourceType: 'script' },
+  extends: ['eslint:recommended'],
+  rules: {
+    'no-unused-vars': ['warn', { argsIgnorePattern: '^_|^next$', varsIgnorePattern: '^_' }],
+    'no-console': 'off',
+  },
+};
