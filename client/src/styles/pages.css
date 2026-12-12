@@ -1,0 +1,59 @@
+/* Bố cục dùng chung cho các trang của Tài và Nhân.
+   Màu lấy từ tokens.css (Trọng); giá trị sau dấu phẩy là màu dự phòng theo design system. */
+
+.pg { display: flex; flex-direction: column; gap: 24px; }
+.pg-breadcrumb { font-size: 13px; color: var(--color-text-secondary, #64748B); }
+.pg-breadcrumb span + span::before { content: ' / '; }
+.pg-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pg-title { margin: 4px 0 0; font-size: 28px; font-weight: 600; color: var(--color-text, #0F172A); }
+.pg-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.grid { display: grid; gap: 16px; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.split-8-4 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 24px; align-items: start; }
+.split-4-8 { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+.sticky { position: sticky; top: 24px; }
+.span-2 { grid-column: span 2; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border, #E2E8F0); }
+.tab { padding: 10px 16px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--color-text-secondary, #64748B); border-bottom: 2px solid transparent; }
+.tab.active { color: var(--color-primary, #0F766E); border-bottom-color: var(--color-primary, #0F766E); font-weight: 600; }
+.tab .count { margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--color-primary-light, #F0FDFA); font-size: 12px; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--color-border, #E2E8F0); background: #fff; cursor: pointer; font: inherit; font-size: 14px; }
+.chip.active { border-color: var(--color-primary, #0F766E); background: var(--color-primary-light, #F0FDFA); color: var(--color-primary, #0F766E); }
+.chip:disabled { opacity: .5; cursor: not-allowed; }
+
+.kv { display: grid; grid-template-columns: 180px 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
+.kv dt { color: var(--color-text-secondary, #64748B); }
+.kv dd { margin: 0; color: var(--color-text, #0F172A); }
+
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.muted { color: var(--color-text-secondary, #64748B); font-size: 13px; }
+.money { color: var(--color-accent, #D97706); font-weight: 600; }
+.money-lg { color: var(--color-accent, #D97706); font-weight: 700; font-size: 28px; }
+.text-right { text-align: right; }
+.error-text { color: var(--color-error, #DC2626); font-size: 13px; }
+
+.alert { padding: 12px 16px; border-radius: 8px; font-size: 14px; border: 1px solid; }
+.alert-warning { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+.alert-error { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+.alert-success { background: #F0FDF4; border-color: #86EFAC; color: #166534; }
+.alert-info { background: var(--color-primary-light, #F0FDFA); border-color: #99F6E4; color: #115E59; }
+
+.list-item { padding: 12px 16px; border-radius: 8px; border: 1px solid var(--color-border, #E2E8F0); background: #fff; cursor: pointer; }
+.list-item.active { background: var(--color-primary-light, #F0FDFA); border-color: var(--color-primary, #0F766E); }
+.list-item:disabled { opacity: .5; cursor: not-allowed; }
+
+.thumbs { display: flex; gap: 12px; flex-wrap: wrap; }
+.thumb { position: relative; width: 140px; height: 100px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; }
+.thumb.cover { border-color: var(--color-primary, #0F766E); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .thumb-actions { position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; padding: 4px; background: rgba(15, 23, 42, .55); }
+.thumb .thumb-actions button { border: 0; background: none; color: #fff; font-size: 12px; cursor: pointer; }
+.dropzone { border: 2px dashed var(--color-border, #E2E8F0); border-radius: 8px; padding: 24px; text-align: center; color: var(--color-text-secondary, #64748B); cursor: pointer; }
+.dropzone.over { border-color: var(--color-primary, #0F766E); background: var(--color-primary-light, #F0FDFA); }
