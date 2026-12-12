@@ -2,7 +2,7 @@
 // Hàm cung cấp cho người khác: isRoomAvailable(), changeStatus().
 const { Op } = require('sequelize');
 const db = require('../config/db');
-const { Phong, LoaiPhong, DatPhong, KhachHang } = require('../models');
+const { Phong, LoaiPhong, DatPhong, KhachHang, Homestay } = require('../models');
 const AppError = require('../utils/AppError');
 const auditLogService = require('./auditLog.service');
 const { isDateString, nightsBetween, addDays, today } = require('../utils/date');
@@ -238,7 +238,10 @@ async function getAvailability({ ngayNhan, ngayTra, soKhach, maHomestay, maLoaiP
 
   const rooms = await Phong.findAll({
     where,
-    include: [{ model: LoaiPhong, as: 'loaiPhong' }],
+    include: [
+      { model: LoaiPhong, as: 'loaiPhong' },
+      { model: Homestay, as: 'homestay', attributes: ['MaHomestay', 'TenHomestay', 'GioNhanPhong', 'GioTraPhong'] },
+    ],
     order: [['GiaPhong', 'ASC'], ['SoPhong', 'ASC']],
   });
   if (!rooms.length) return [];
