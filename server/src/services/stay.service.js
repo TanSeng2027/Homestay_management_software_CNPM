@@ -24,7 +24,7 @@ const { HoSoLuuTru, DatPhong, KhachHang, Phong, LoaiPhong, Homestay, DichVu, SuD
 const ACTIVE_STAY = { [Op.ne]: STAY_STATUS.DA_TRA_PHONG };
 
 const stayInclude = [
-  { model: KhachHang, as: 'khachHang', attributes: ['MaKH', 'HoTen', 'SoDienThoai', 'CCCD'] },
+  { model: KhachHang, as: 'khachHang', attributes: ['MaKH', 'HoTen', 'SoDienThoai', 'Email', 'CCCD'] },
   {
     model: DatPhong,
     as: 'datPhong',
