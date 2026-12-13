@@ -45,6 +45,12 @@ const ERROR_CODES = {
   REVIEW_NOT_FOUND: { status: 404, message: 'Không tìm thấy đánh giá' },
 
   // ===== Trọng thêm mã lỗi search, review ở đây =====
+  SEARCH_INVALID_DATES: { status: 400, message: 'Ngày trả phòng phải sau ngày nhận phòng' },
+  REVIEW_BOOKING_NOT_FOUND: { status: 404, message: 'Không tìm thấy đơn đặt phòng của bạn' },
+  REVIEW_NOT_ALLOWED: { status: 409, message: 'Chỉ đánh giá được đơn đã hoàn tất (đã trả phòng)' },
+  REVIEW_EXPIRED: { status: 409, message: 'Đã quá hạn gửi đánh giá cho đơn này' },
+  REVIEW_ALREADY_EXISTS: { status: 409, message: 'Bạn đã gửi đánh giá cho đơn này rồi' },
+  REVIEW_INVALID_CRITERIA: { status: 400, message: 'Vui lòng chọn mức hài lòng cho đủ các tiêu chí' },
 
   // ===== Tài thêm mã lỗi homestay, room, booking, customer ở đây =====
 

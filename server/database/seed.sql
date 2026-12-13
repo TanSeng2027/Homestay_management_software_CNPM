@@ -307,3 +307,116 @@ INSERT INTO MucDoHaiLong (MaMucDo, TenMucDo, DiemQuyDoi) VALUES
 ('HAI_LONG',       'Hài lòng',       3),
 ('BINH_THUONG',    'Bình thường',    2),
 ('KHONG_HAI_LONG', 'Không hài lòng', 1);
+
+-- ---------------------------------------------------------------------
+-- 11b. Dữ liệu mẫu cho tìm kiếm (UC05, UC06) và đánh giá (UC24) (Trọng bổ sung)
+--      6 homestay đã duyệt để MH33 có đủ kết quả; vài đơn đã hoàn tất để thử MH27.
+--      Ngày của đơn tính theo CURDATE() để demo ngày nào cũng đúng trạng thái.
+-- ---------------------------------------------------------------------
+INSERT INTO Homestay (MaHomestay, TenHomestay, DiaChi, KhuVuc, MoTa, TienNghi, GioNhanPhong, GioTraPhong,
+                      Hotline, Email, MaChuSoHuu, TrangThaiDuyet, NgayGuiDuyet, NgayDuyet, NguoiDuyet) VALUES
+('HM000004', 'Sương Sớm Villa', '21 Đường Hoàng Hoa Thám, Phường 10, Đà Lạt, Lâm Đồng', 'Đà Lạt',
+ 'Biệt thự kiểu Pháp có hồ bơi nước ấm, sân vườn rộng, hợp gia đình và nhóm đông.',
+ JSON_ARRAY('Wifi', 'Hồ bơi', 'Bếp ăn', 'Sân BBQ', 'Chỗ để xe'), '14:00:00', '12:00:00',
+ '0263 3 777 333', 'suongsom@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-10 09:00:00', '2026-09-11 10:00:00', 'ND000001'),
+('HM000005', 'Nhà Gỗ Thung Lũng', '5 Đường Mai Anh Đào, Phường 8, Đà Lạt, Lâm Đồng', 'Đà Lạt',
+ 'Nhà gỗ nhìn ra thung lũng hoa, buổi tối đốt lửa trại, có xe máy cho thuê.',
+ JSON_ARRAY('Wifi', 'Thuê xe máy', 'Sân BBQ'), '14:00:00', '12:00:00',
+ '0263 3 777 444', 'nhago@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-12 09:00:00', '2026-09-13 09:30:00', 'ND000001'),
+('HM000006', 'Cối Xay Gió Homestay', '88 Đường Phù Đổng Thiên Vương, Phường 8, Đà Lạt, Lâm Đồng', 'Đà Lạt',
+ 'Phòng nhỏ xinh giá mềm, gần chợ đêm, phù hợp khách đi một mình hoặc cặp đôi.',
+ JSON_ARRAY('Wifi', 'Bếp ăn'), '14:00:00', '12:00:00',
+ '0263 3 777 555', 'coixaygio@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-15 09:00:00', '2026-09-16 15:00:00', 'ND000001'),
+('HM000007', 'Hoa Cỏ May Garden', '32 Đường Yersin, Phường 10, Đà Lạt, Lâm Đồng', 'Đà Lạt',
+ 'Khu vườn hoa cỏ may, phòng có ban công, phục vụ bữa sáng tại vườn.',
+ JSON_ARRAY('Wifi', 'Bếp ăn', 'Thuê xe máy', 'Chỗ để xe'), '13:00:00', '11:00:00',
+ '0263 3 777 666', 'hoacomay@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-18 09:00:00', '2026-09-19 08:45:00', 'ND000001'),
+('HM000008', 'Đồi Chè Cầu Đất Lodge', '120 Quốc lộ 20, Xã Xuân Trường, Đà Lạt, Lâm Đồng', 'Đà Lạt',
+ 'Nằm giữa đồi chè Cầu Đất, săn mây buổi sáng, có hồ bơi vô cực.',
+ JSON_ARRAY('Wifi', 'Hồ bơi', 'Sân BBQ', 'Chỗ để xe'), '14:00:00', '12:00:00',
+ '0263 3 777 777', 'doiche@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-20 09:00:00', '2026-09-22 10:00:00', 'ND000001'),
+('HM000009', 'Bảo Lộc Tea House', '15 Đường Lê Thị Pha, Phường 1, Bảo Lộc, Lâm Đồng', 'Bảo Lộc',
+ 'Nhà trà giữa đồi, yên tĩnh, có bếp chung và sân nướng BBQ.',
+ JSON_ARRAY('Wifi', 'Bếp ăn', 'Sân BBQ', 'Thuê xe máy'), '14:00:00', '12:00:00',
+ '0263 3 777 888', 'baoloc@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-25 09:00:00', '2026-09-26 10:00:00', 'ND000001');
+
+INSERT INTO AnhHomestay (MaHomestay, DuongDan, LaAnhBia, ThuTu) VALUES
+('HM000004', '/uploads/homestay/HM000004-1.jpg', 1, 1),
+('HM000005', '/uploads/homestay/HM000005-1.jpg', 1, 1),
+('HM000006', '/uploads/homestay/HM000006-1.jpg', 1, 1),
+('HM000007', '/uploads/homestay/HM000007-1.jpg', 1, 1),
+('HM000008', '/uploads/homestay/HM000008-1.jpg', 1, 1),
+('HM000009', '/uploads/homestay/HM000009-1.jpg', 1, 1);
+
+INSERT INTO LoaiPhong (MaLoaiPhong, MaHomestay, TenLoaiPhong, SucChua, GiaCoBan, DienTich, LoaiGiuong, TienNghi) VALUES
+('LP08', 'HM000004', 'Phòng đôi hướng hồ bơi', 2, 1100000, 28.0, '1 giường đôi',        JSON_ARRAY('Wifi', 'Bồn tắm')),
+('LP09', 'HM000004', 'Villa nguyên căn',       8, 3500000, 120.0, '4 giường đôi',       JSON_ARRAY('Wifi', 'Bếp riêng', 'Hồ bơi')),
+('LP10', 'HM000005', 'Nhà gỗ đôi',             2,  700000, 20.0, '1 giường đôi',        JSON_ARRAY('Wifi', 'Máy sưởi')),
+('LP11', 'HM000005', 'Nhà gỗ gia đình',        4, 1000000, 32.0, '2 giường đôi',        JSON_ARRAY('Wifi', 'Máy sưởi')),
+('LP12', 'HM000006', 'Phòng đơn mini',         1,  300000, 12.0, '1 giường đơn',        JSON_ARRAY('Wifi')),
+('LP13', 'HM000006', 'Phòng đôi tiêu chuẩn',   2,  450000, 16.0, '1 giường đôi',        JSON_ARRAY('Wifi')),
+('LP14', 'HM000007', 'Phòng đôi ban công',     2,  650000, 22.0, '1 giường đôi',        JSON_ARRAY('Wifi', 'Ban công')),
+('LP15', 'HM000007', 'Phòng 3 người',          3,  850000, 26.0, '1 đôi + 1 đơn',       JSON_ARRAY('Wifi', 'Ban công')),
+('LP16', 'HM000008', 'Bungalow đồi chè',       2, 1300000, 30.0, '1 giường đôi',        JSON_ARRAY('Wifi', 'View đồi chè')),
+('LP17', 'HM000008', 'Bungalow gia đình',      5, 1900000, 45.0, '2 giường đôi + 1 đơn', JSON_ARRAY('Wifi', 'View đồi chè')),
+('LP18', 'HM000009', 'Phòng đôi nhà trà',      2,  550000, 20.0, '1 giường đôi',        JSON_ARRAY('Wifi')),
+('LP19', 'HM000009', 'Phòng gia đình nhà trà', 4,  900000, 34.0, '2 giường đôi',        JSON_ARRAY('Wifi'));
+
+INSERT INTO Phong (MaPhong, MaHomestay, MaLoaiPhong, SoPhong, Tang, SucChua, GiaMoiDem, MaTTPhong) VALUES
+('SS101', 'HM000004', 'LP08', 'P101', 1, 2, 1100000, 'SAN_SANG'),
+('SS102', 'HM000004', 'LP08', 'P102', 1, 2, 1100000, 'SAN_SANG'),
+('SS201', 'HM000004', 'LP09', 'V01',  1, 8, 3500000, 'SAN_SANG'),
+('NG101', 'HM000005', 'LP10', 'G01',  1, 2,  700000, 'SAN_SANG'),
+('NG102', 'HM000005', 'LP10', 'G02',  1, 2,  700000, 'SAN_SANG'),
+('NG103', 'HM000005', 'LP11', 'G03',  1, 4, 1000000, 'SAN_SANG'),
+('CX101', 'HM000006', 'LP12', 'P101', 1, 1,  300000, 'SAN_SANG'),
+('CX102', 'HM000006', 'LP13', 'P102', 1, 2,  450000, 'SAN_SANG'),
+('CX103', 'HM000006', 'LP13', 'P103', 1, 2,  450000, 'SAN_SANG'),
+('HC101', 'HM000007', 'LP14', 'P101', 1, 2,  650000, 'SAN_SANG'),
+('HC102', 'HM000007', 'LP15', 'P102', 1, 3,  850000, 'SAN_SANG'),
+('DC101', 'HM000008', 'LP16', 'B01',  1, 2, 1300000, 'SAN_SANG'),
+('DC102', 'HM000008', 'LP17', 'B02',  1, 5, 1900000, 'SAN_SANG'),
+('BL101', 'HM000009', 'LP18', 'P101', 1, 2,  550000, 'SAN_SANG'),
+('BL102', 'HM000009', 'LP19', 'P102', 1, 4,  900000, 'SAN_SANG');
+
+-- Khách vãng lai để có đánh giá của nhiều người
+INSERT INTO KhachHang (MaKH, MaND, HoTen, SoDienThoai, Email, CCCD, GhiChu) VALUES
+('KH000002', NULL, 'Lê Thu Hà',     '0912000002', 'thuha@example.com',   NULL, NULL),
+('KH000003', NULL, 'Phạm Quốc Bảo', '0912000003', 'quocbao@example.com', NULL, NULL),
+('KH000004', NULL, 'Trần Minh Khoa', '0912000004', 'minhkhoa@example.com', NULL, NULL);
+
+-- Đơn mẫu. KH000001 (khach@gocnho.local):
+--   DP000001 hoàn tất 4 ngày trước  -> ĐƯỢC đánh giá (thử MH27)
+--   DP000002 hoàn tất 32 ngày trước -> quá hạn 14 ngày
+--   DP000003 hoàn tất, đã đánh giá
+--   DP000004 sắp tới, đã xác nhận   -> chưa được đánh giá; phòng P102 bận trong các ngày đó
+INSERT INTO DatPhong (MaDP, MaKH, MaHomestay, MaPhong, NgayNhan, NgayTra, SoNguoiLon, SoTreEm,
+                      GiaMoiDem, TongTienPhong, TienCoc, TienCocDaThu, NguonDat, MaTTDP) VALUES
+('DP000001', 'KH000001', 'HM000001', 'P101', DATE_SUB(CURDATE(), INTERVAL 6 DAY),  DATE_SUB(CURDATE(), INTERVAL 4 DAY),  2, 0,  600000, 1200000,  600000,  600000, 'WEBSITE', 'HOAN_TAT'),
+('DP000002', 'KH000001', 'HM000001', 'P203', DATE_SUB(CURDATE(), INTERVAL 34 DAY), DATE_SUB(CURDATE(), INTERVAL 32 DAY), 2, 0,  750000, 1500000,  750000,  750000, 'WEBSITE', 'HOAN_TAT'),
+('DP000003', 'KH000001', 'HM000001', 'P201', DATE_SUB(CURDATE(), INTERVAL 66 DAY), DATE_SUB(CURDATE(), INTERVAL 64 DAY), 4, 1, 1200000, 2400000, 1200000, 1200000, 'WEBSITE', 'HOAN_TAT'),
+('DP000004', 'KH000001', 'HM000001', 'P102', DATE_ADD(CURDATE(), INTERVAL 7 DAY),  DATE_ADD(CURDATE(), INTERVAL 9 DAY),  2, 0,  600000, 1200000,  600000,  600000, 'WEBSITE', 'DA_XAC_NHAN'),
+('DP000005', 'KH000002', 'HM000001', 'P202', DATE_SUB(CURDATE(), INTERVAL 50 DAY), DATE_SUB(CURDATE(), INTERVAL 48 DAY), 2, 0,  600000, 1200000,  600000,  600000, 'TAI_QUAY', 'HOAN_TAT'),
+('DP000006', 'KH000003', 'HM000001', 'P105', DATE_SUB(CURDATE(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 37 DAY), 3, 1,  950000, 2850000, 1425000, 1425000, 'WEBSITE', 'HOAN_TAT'),
+('DP000007', 'KH000004', 'HM000004', 'SS101', DATE_SUB(CURDATE(), INTERVAL 30 DAY), DATE_SUB(CURDATE(), INTERVAL 28 DAY), 2, 0, 1100000, 2200000, 1100000, 1100000, 'WEBSITE', 'HOAN_TAT'),
+('DP000008', 'KH000002', 'HM000005', 'NG101', DATE_SUB(CURDATE(), INTERVAL 25 DAY), DATE_SUB(CURDATE(), INTERVAL 23 DAY), 2, 0,  700000, 1400000,  700000,  700000, 'WEBSITE', 'HOAN_TAT'),
+('DP000009', 'KH000003', 'HM000008', 'DC101', DATE_SUB(CURDATE(), INTERVAL 20 DAY), DATE_SUB(CURDATE(), INTERVAL 18 DAY), 2, 0, 1300000, 2600000, 1300000, 1300000, 'WEBSITE', 'HOAN_TAT'),
+('DP000010', 'KH000004', 'HM000007', 'HC101', DATE_SUB(CURDATE(), INTERVAL 15 DAY), DATE_SUB(CURDATE(), INTERVAL 13 DAY), 2, 0,  650000, 1300000,  650000,  650000, 'WEBSITE', 'HOAN_TAT');
+
+INSERT INTO DanhGia (MaDG, MaDP, MaKH, MaHomestay, SoSao, YKien, NgayGui, TrangThai) VALUES
+('DG000001', 'DP000003', 'KH000001', 'HM000001', 5, 'Phòng sạch, view đồi thông rất đẹp, chủ nhà nhiệt tình chỉ đường đi chơi.', DATE_SUB(NOW(), INTERVAL 63 DAY), 'HIEN_THI'),
+('DG000002', 'DP000005', 'KH000002', 'HM000001', 5, 'Buổi tối nướng BBQ ở sân vườn rất vui, sẽ quay lại.',                     DATE_SUB(NOW(), INTERVAL 47 DAY), 'HIEN_THI'),
+('DG000003', 'DP000006', 'KH000003', 'HM000001', 4, 'Bungalow rộng, hơi xa trung tâm nhưng có thuê xe máy nên tiện.',            DATE_SUB(NOW(), INTERVAL 36 DAY), 'HIEN_THI'),
+('DG000004', 'DP000007', 'KH000004', 'HM000004', 5, 'Hồ bơi nước ấm tuyệt vời, phù hợp đi cùng gia đình.',                       DATE_SUB(NOW(), INTERVAL 27 DAY), 'HIEN_THI'),
+('DG000005', 'DP000008', 'KH000002', 'HM000005', 4, 'Nhà gỗ ấm cúng, đêm hơi lạnh nhưng có máy sưởi.',                           DATE_SUB(NOW(), INTERVAL 22 DAY), 'HIEN_THI'),
+('DG000006', 'DP000009', 'KH000003', 'HM000008', 5, 'Sáng dậy săn mây trên đồi chè, cảnh rất đẹp.',                              DATE_SUB(NOW(), INTERVAL 17 DAY), 'HIEN_THI'),
+('DG000007', 'DP000010', 'KH000004', 'HM000007', 3, 'Vườn đẹp, phòng hơi nhỏ so với hình.',                                       DATE_SUB(NOW(), INTERVAL 12 DAY), 'HIEN_THI');
+
+INSERT INTO ChiTietDanhGia (MaDG, MaTieuChi, MaMucDo) VALUES
+('DG000001', 'TC01', 'HAI_LONG'), ('DG000001', 'TC02', 'HAI_LONG'), ('DG000001', 'TC03', 'HAI_LONG'),    ('DG000001', 'TC04', 'HAI_LONG'),
+('DG000002', 'TC01', 'HAI_LONG'), ('DG000002', 'TC02', 'HAI_LONG'), ('DG000002', 'TC03', 'BINH_THUONG'), ('DG000002', 'TC04', 'HAI_LONG'),
+('DG000003', 'TC01', 'HAI_LONG'), ('DG000003', 'TC02', 'HAI_LONG'), ('DG000003', 'TC03', 'HAI_LONG'),    ('DG000003', 'TC04', 'BINH_THUONG'),
+('DG000004', 'TC01', 'HAI_LONG'), ('DG000004', 'TC02', 'HAI_LONG'), ('DG000004', 'TC03', 'HAI_LONG'),    ('DG000004', 'TC04', 'HAI_LONG'),
+('DG000005', 'TC01', 'HAI_LONG'), ('DG000005', 'TC02', 'HAI_LONG'), ('DG000005', 'TC03', 'BINH_THUONG'), ('DG000005', 'TC04', 'HAI_LONG'),
+('DG000006', 'TC01', 'HAI_LONG'), ('DG000006', 'TC02', 'HAI_LONG'), ('DG000006', 'TC03', 'HAI_LONG'),    ('DG000006', 'TC04', 'HAI_LONG'),
+('DG000007', 'TC01', 'BINH_THUONG'), ('DG000007', 'TC02', 'HAI_LONG'), ('DG000007', 'TC03', 'KHONG_HAI_LONG'), ('DG000007', 'TC04', 'HAI_LONG');
