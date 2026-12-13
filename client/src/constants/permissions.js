@@ -25,6 +25,8 @@ export const CN = Object.freeze({
   BAO_CAO: 'CN19',
   KIEM_DUYET_HOMESTAY: 'CN20',
   QUAN_LY_DANH_GIA: 'CN21',
+  DAT_PHONG_TRUC_TUYEN: 'CN22', // khách tự đặt/xem/hủy đơn; lễ tân đặt hộ tại quầy
+  CHAM_CONG: 'CN23', // ca của tôi, chấm công vào/ra
 });
 
 export const ACTION = Object.freeze({

@@ -8,6 +8,7 @@ import userApi from '../../services/userApi';
 import paramApi from '../../services/paramApi';
 import { getApiError, getFieldErrors } from '../../services/api';
 import { passwordStrength } from '../../utils/passwordStrength';
+import { PATHS } from '../../constants/paths';
 
 const TAB = { INFO: 'info', PASSWORD: 'password' };
 const PHONE_RE = /^0\d{9,10}$/;
@@ -227,7 +228,7 @@ export default function MH03ProfilePage() {
             Đổi mật khẩu
           </button>
           {!isStaff && (
-            <Link to="/my-bookings" className="profile-menu__item">
+            <Link to={PATHS.MY_BOOKINGS} className="profile-menu__item">
               Đơn của tôi
             </Link>
           )}

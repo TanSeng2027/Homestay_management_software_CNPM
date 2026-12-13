@@ -20,7 +20,7 @@ import { toast } from '../../components/Toast';
 
 const STAR_TEXT = { 1: 'Rất không hài lòng', 2: 'Không hài lòng', 3: 'Bình thường', 4: 'Hài lòng', 5: 'Rất hài lòng' };
 const LEVEL_CLASS = { HAI_LONG: '', BINH_THUONG: 'lv-mid', KHONG_HAI_LONG: 'lv-bad' };
-const MY_BOOKINGS = '/my-bookings';
+const MY_BOOKINGS = '/don-cua-toi'; // PATHS.MY_BOOKINGS
 
 function StateBox({ tone = 'ok', icon: Icon, title, text, children }) {
   return (

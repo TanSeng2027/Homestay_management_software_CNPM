@@ -12,7 +12,7 @@ export const THONG_BAO_KHACH = [
     moTa: 'Đơn đặt phòng của bạn đã được xác nhận thành công. Vui lòng xem lại thông tin đặt phòng.',
     thoiGian: gioTruoc(1),
     daDoc: false,
-    link: '/my-bookings/DP000004',
+    link: '/don-cua-toi/DP000004',
   },
   {
     id: 'KH-DP000004-NHAC-LICH',
@@ -21,7 +21,7 @@ export const THONG_BAO_KHACH = [
     moTa: 'Góc Nhỏ nhắc bạn chuẩn bị nhận phòng vào lúc 14:00 ngày mai. Chúc bạn có kỳ nghỉ vui vẻ.',
     thoiGian: gioTruoc(8),
     daDoc: false,
-    link: '/my-bookings/DP000004',
+    link: '/don-cua-toi/DP000004',
   },
   {
     id: 'KH-DP000005-HOAN-TIEN',
@@ -30,7 +30,7 @@ export const THONG_BAO_KHACH = [
     moTa: 'Yêu cầu hoàn tiền của bạn đã được duyệt. Khoản tiền sẽ được hoàn theo phương thức thanh toán ban đầu.',
     thoiGian: gioTruoc(27),
     daDoc: true,
-    link: '/my-bookings/DP000005',
+    link: '/don-cua-toi/DP000005',
   },
   {
     id: 'KH-DP000001-DANH-GIA',
@@ -48,7 +48,7 @@ export const THONG_BAO_KHACH = [
     moTa: 'Góc Nhỏ đã nhận được khoản thanh toán cho đơn đặt phòng DP000003 của bạn.',
     thoiGian: gioTruoc(62),
     daDoc: true,
-    link: '/my-bookings/DP000003',
+    link: '/don-cua-toi/DP000003',
   },
   {
     id: 'KH-HE-THONG-001',
@@ -66,7 +66,7 @@ export const THONG_BAO_KHACH = [
     moTa: 'Đơn DP000002 sắp đến thời gian trả phòng. Vui lòng hoàn tất thủ tục trước giờ quy định.',
     thoiGian: gioTruoc(105),
     daDoc: false,
-    link: '/my-bookings/DP000002',
+    link: '/don-cua-toi/DP000002',
   },
   {
     id: 'KH-DP000007-HUY',
@@ -75,7 +75,7 @@ export const THONG_BAO_KHACH = [
     moTa: 'Đơn đặt phòng của bạn đã được hủy thành công. Bạn có thể kiểm tra lại chi tiết trong lịch sử đặt phòng.',
     thoiGian: gioTruoc(130),
     daDoc: true,
-    link: '/my-bookings/DP000007',
+    link: '/don-cua-toi/DP000007',
   },
   {
     id: 'KH-DANH-GIA-PHAN-HOI',
@@ -96,7 +96,7 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Có hai đơn đặt phòng mới cần được kiểm tra thông tin và xác nhận trước khi hết thời hạn xử lý.',
     thoiGian: gioTruoc(0.5),
     daDoc: false,
-    link: '/reception/bookings/confirm',
+    link: '/le-tan/xac-nhan-dat-phong',
   },
   {
     id: 'NV-P203-DON-PHONG',
@@ -141,7 +141,7 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Đơn đặt phòng DP000008 vừa được tạo. Vui lòng kiểm tra tình trạng phòng và thông tin khách hàng.',
     thoiGian: gioTruoc(68),
     daDoc: true,
-    link: '/reception/bookings/confirm',
+    link: '/le-tan/xac-nhan-dat-phong',
   },
   {
     id: 'NV-BAO-TRI-001',

@@ -1,17 +1,19 @@
 // Người phụ trách: Lữ Chiến Tấn Sang
 // Định tuyến toàn app. MỖI NGƯỜI THÊM ROUTE TRANG CỦA MÌNH vào đúng khu vực đã chừa sẵn,
-// đường dẫn lấy theo client/src/constants/menu.js. Không sửa route của người khác.
+// đường dẫn trang nghiệp vụ lấy từ client/src/constants/paths.js (PATHS) – menu.js dùng chung.
+// Không sửa route của người khác.
 //
 // Bọc quyền cho một trang: guard([CN.xxx, ACTION.XEM], <TrangCuaBan />)
 // Trang được lazy-load nên mỗi trang là một file export default.
 
 import { lazy, Suspense } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 import CustomerLayout from '../layouts/CustomerLayout';
 import StaffLayout from '../layouts/StaffLayout';
 import useAuth from '../hooks/useAuth';
 import { CN, ACTION } from '../constants/permissions';
+import { PATHS } from '../constants/paths';
 
 // ===== Trang của Sang =====
 const MH01LoginPage = lazy(() => import('../pages/common/MH01LoginPage'));
@@ -37,13 +39,51 @@ const MH35PolicyPage = lazy(() => import('../pages/common/MH35PolicyPage'));
 const MH36NotificationPage = lazy(() => import('../pages/common/MH36NotificationPage'));
 
 // ===== Trang của Tài (thêm lazy import ở đây) =====
+const MH08BookingPage = lazy(() => import('../pages/customer/MH08BookingPage'));
+const MH10MyBookingsPage = lazy(() => import('../pages/customer/MH10MyBookingsPage'));
+const MH34BookingDetailPage = lazy(() => import('../pages/customer/MH34BookingDetailPage'));
+const MH11HomestayInfoPage = lazy(() => import('../pages/manager/MH11HomestayInfoPage'));
+const MH12RoomPage = lazy(() => import('../pages/manager/MH12RoomPage'));
+const MH41RoomTypePage = lazy(() => import('../pages/manager/MH41RoomTypePage'));
+const MH13ConfirmBookingPage = lazy(() => import('../pages/reception/MH13ConfirmBookingPage'));
+const MH37BookingListPage = lazy(() => import('../pages/reception/MH37BookingListPage'));
+const MH38WalkInBookingPage = lazy(() => import('../pages/reception/MH38WalkInBookingPage'));
+const MH39CustomerPage = lazy(() => import('../pages/reception/MH39CustomerPage'));
 
 // ===== Trang của Nhân (thêm lazy import ở đây) =====
+const MH09PaymentPage = lazy(() => import('../pages/customer/MH09PaymentPage'));
+const MH15RoomBoardPage = lazy(() => import('../pages/reception/MH15RoomBoardPage'));
+const MH16CheckInPage = lazy(() => import('../pages/reception/MH16CheckInPage'));
+const MH17ACheckoutListPage = lazy(() => import('../pages/reception/checkout/MH17ACheckoutListPage'));
+const MH17BStayInspectionPage = lazy(() => import('../pages/reception/checkout/MH17BStayInspectionPage'));
+const MH17CBillPage = lazy(() => import('../pages/reception/checkout/MH17CBillPage'));
+const MH17DPaymentPage = lazy(() => import('../pages/reception/checkout/MH17DPaymentPage'));
+const MH17EDonePage = lazy(() => import('../pages/reception/checkout/MH17EDonePage'));
+const MH24InvoicePage = lazy(() => import('../pages/reception/MH24InvoicePage'));
+const MH18ServiceRecordPage = lazy(() => import('../pages/service/MH18ServiceRecordPage'));
+const MH40ServiceCatalogPage = lazy(() => import('../pages/manager/MH40ServiceCatalogPage'));
+const MH19CleaningPage = lazy(() => import('../pages/housekeeping/MH19CleaningPage'));
 
 // ===== Trang của Nam (thêm lazy import ở đây) =====
+const MH14StaffShiftPage = lazy(() => import('../pages/manager/MH14StaffShiftPage'));
+const MH42MyShiftPage = lazy(() => import('../pages/common/MH42MyShiftPage'));
+const MH20SupplyPage = lazy(() => import('../pages/housekeeping/MH20SupplyPage'));
+const MH43SupplyApprovalPage = lazy(() => import('../pages/manager/MH43SupplyApprovalPage'));
+const MH22ApprovalPage = lazy(() => import('../pages/manager/MH22ApprovalPage'));
+const MH23TransactionPage = lazy(() => import('../pages/accountant/MH23TransactionPage'));
+const MH25RevenueReportPage = lazy(() => import('../pages/accountant/MH25RevenueReportPage'));
+const MH26DashboardPage = lazy(() => import('../pages/manager/MH26DashboardPage'));
+const MH44OccupancyReportPage = lazy(() => import('../pages/manager/MH44OccupancyReportPage'));
+const MH21HandoverPage = lazy(() => import('../pages/common/MH21HandoverPage'));
 
 function guard(permission, element) {
   return <ProtectedRoute permission={permission}>{element}</ProtectedRoute>;
+}
+
+/** Đường dẫn cũ /danh-gia/:maDP (MH34 của Tài trỏ tới) -> trang đánh giá MH27 của Trọng. */
+function ReviewRedirect() {
+  const { maDP } = useParams();
+  return <Navigate to={`/reviews/new/${encodeURIComponent(maDP)}`} replace />;
 }
 
 function PageLoading() {
@@ -101,15 +141,20 @@ export default function AppRoutes() {
           <Route path="/homestays/:id" element={<MH07HomestayDetailPage />} />
           <Route path="/policy" element={<MH35PolicyPage />} />
           <Route path="/notifications" element={<MH36NotificationPage kieu="khach" />} />
-          {/* Tài: "/booking" MH08 */}
 
           {/* Cần đăng nhập */}
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<MH03ProfilePage />} />
-            {/* Tài: "/my-bookings" MH10, "/my-bookings/:id" MH34 */}
-            {/* Nhân: "/payment/:maDP" MH09 */}
+            {/* Tài: MH08 đặt phòng, MH10 đơn của tôi, MH34 chi tiết đơn */}
+            <Route path={PATHS.BOOKING} element={<MH08BookingPage />} />
+            <Route path={PATHS.MY_BOOKINGS} element={<MH10MyBookingsPage />} />
+            <Route path={PATHS.MY_BOOKING_DETAIL} element={<MH34BookingDetailPage />} />
+            <Route path="/my-bookings" element={<Navigate to={PATHS.MY_BOOKINGS} replace />} />
+            {/* Nhân: MH09 thanh toán cọc */}
+            <Route path={PATHS.PAYMENT} element={<MH09PaymentPage />} />
             {/* Trọng: "/reviews/new/:maDP" MH27 */}
             <Route path="/reviews/new/:maDP" element={<MH27ReviewPage />} />
+            <Route path="/danh-gia/:maDP" element={<ReviewRedirect />} />
           </Route>
         </Route>
 
@@ -131,18 +176,48 @@ export default function AppRoutes() {
             {/* Trọng: (không có trang nhân viên riêng – làm component biểu đồ cho MH25, MH26, MH44) */}
             <Route path="/staff/notifications" element={<MH36NotificationPage kieu="nhanVien" />} />
 
-            {/* Tài: "/manager/homestay" MH11, "/manager/rooms" MH12, "/manager/room-types" MH41,
-                     "/reception/bookings" MH37, "/reception/bookings/confirm" MH13,
-                     "/reception/walk-in" MH38, "/reception/customers" MH39 */}
+            {/* Tài – homestay, phòng, đặt phòng, khách hàng */}
+            <Route path={PATHS.HOMESTAY_INFO} element={guard([CN.HOMESTAY, ACTION.XEM], <MH11HomestayInfoPage />)} />
+            <Route path={PATHS.ROOMS} element={guard([CN.PHONG, ACTION.XEM], <MH12RoomPage />)} />
+            <Route path={PATHS.ROOM_TYPES} element={guard([CN.PHONG, ACTION.XEM], <MH41RoomTypePage />)} />
+            <Route path={PATHS.BOOKING_LIST} element={guard([CN.DAT_PHONG, ACTION.XEM], <MH37BookingListPage />)} />
+            <Route path={PATHS.CONFIRM_BOOKING} element={guard([CN.DAT_PHONG, ACTION.DUYET], <MH13ConfirmBookingPage />)} />
+            <Route
+              path={PATHS.WALK_IN_BOOKING}
+              element={guard([CN.DAT_PHONG_TRUC_TUYEN, ACTION.THEM], <MH38WalkInBookingPage />)}
+            />
+            <Route path={PATHS.CUSTOMERS} element={guard([CN.KHACH_HANG, ACTION.XEM], <MH39CustomerPage />)} />
 
-            {/* Nhân: "/reception/room-board" MH15, "/reception/check-in" MH16, "/reception/checkout/*" MH17A–F,
-                      "/service/records" MH18, "/housekeeping/cleaning" MH19, "/manager/services" MH40,
-                      "/reception/invoices" MH24 */}
+            {/* Nhân – lưu trú, trả phòng, dịch vụ, buồng phòng, hóa đơn */}
+            <Route path={PATHS.ROOM_BOARD} element={guard([CN.LUU_TRU, ACTION.XEM], <MH15RoomBoardPage />)} />
+            <Route path={PATHS.CHECK_IN} element={guard([CN.LUU_TRU, ACTION.THEM], <MH16CheckInPage />)} />
+            <Route path={PATHS.CHECK_OUT_LIST} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17ACheckoutListPage />)} />
+            <Route path={PATHS.CHECK_OUT_STAY} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17BStayInspectionPage />)} />
+            <Route path={PATHS.CHECK_OUT_BILL} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17CBillPage />)} />
+            <Route path={PATHS.CHECK_OUT_PAY} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17DPaymentPage />)} />
+            <Route path={PATHS.CHECK_OUT_DONE} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17EDonePage />)} />
+            <Route path={PATHS.INVOICES} element={guard([CN.THANH_TOAN, ACTION.XEM], <MH24InvoicePage />)} />
+            <Route
+              path={PATHS.SERVICE_RECORD}
+              element={guard([CN.GHI_NHAN_DICH_VU, ACTION.XEM], <MH18ServiceRecordPage />)}
+            />
+            <Route path={PATHS.SERVICE_CATALOG} element={guard([CN.DICH_VU, ACTION.XEM], <MH40ServiceCatalogPage />)} />
+            <Route path={PATHS.CLEANING} element={guard([CN.BUONG_PHONG, ACTION.XEM], <MH19CleaningPage />)} />
 
-            {/* Nam: "/manager/staff" MH14, "/my-shift" MH42, "/housekeeping/supplies" MH20,
-                     "/manager/supply-approval" MH43, "/handover" MH21, "/manager/approvals" MH22,
-                     "/accountant/transactions" MH23, "/accountant/revenue" MH25,
-                     "/manager/dashboard" MH26, "/manager/occupancy" MH44 */}
+            {/* Nam – nhân sự, ca, vật tư, giao ca, phê duyệt, tài chính, báo cáo */}
+            <Route path={PATHS.STAFF_SHIFTS} element={guard([CN.NHAN_SU, ACTION.XEM], <MH14StaffShiftPage />)} />
+            <Route path={PATHS.MY_SHIFTS} element={guard([CN.CHAM_CONG, ACTION.XEM], <MH42MyShiftPage />)} />
+            <Route path={PATHS.SUPPLIES} element={guard([CN.VAT_TU, ACTION.XEM], <MH20SupplyPage />)} />
+            <Route path={PATHS.SUPPLY_APPROVAL} element={guard([CN.VAT_TU, ACTION.DUYET], <MH43SupplyApprovalPage />)} />
+            <Route path={PATHS.HANDOVER} element={guard([CN.GIAO_CA, ACTION.XEM], <MH21HandoverPage />)} />
+            <Route path={PATHS.APPROVALS} element={guard([CN.PHE_DUYET, ACTION.XEM], <MH22ApprovalPage />)} />
+            <Route path={PATHS.TRANSACTIONS} element={guard([CN.GIAO_DICH, ACTION.XEM], <MH23TransactionPage />)} />
+            <Route path={PATHS.REVENUE_REPORT} element={guard([CN.BAO_CAO, ACTION.XEM], <MH25RevenueReportPage />)} />
+            <Route path={PATHS.DASHBOARD} element={guard([CN.BAO_CAO, ACTION.XEM], <MH26DashboardPage />)} />
+            <Route
+              path={PATHS.OCCUPANCY_REPORT}
+              element={guard([CN.BAO_CAO, ACTION.XEM], <MH44OccupancyReportPage />)}
+            />
           </Route>
         </Route>
 
