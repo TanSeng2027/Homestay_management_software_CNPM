@@ -13,6 +13,8 @@ import formatMoney from '../../utils/formatMoney';
 import getErrorMessage from '../../utils/getErrorMessage';
 import fileUrl from '../../utils/fileUrl';
 import { AMENITIES, amenityLabel } from '../../constants/amenities';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const EMPTY = { tenLoaiPhong: '', sucChua: '', giaCoBan: '', dienTich: '', loaiGiuong: '', tienNghi: [], hinhAnh: '', moTa: '' };
@@ -129,17 +131,24 @@ export default function MH41RoomTypePage() {
   const [maHomestay, setMaHomestay] = useState(null);
   const [modal, setModal] = useState({ open: false, type: null });
   const [deleting, setDeleting] = useState(null);
+  const { can } = useAuth();
+  // Lễ tân, buồng phòng chỉ có quyền xem loại phòng (CN06) và không có quyền đọc thông tin homestay (CN05).
+  const canCreate = can(CN.PHONG, ACTION.THEM);
+  const canEdit = can(CN.PHONG, ACTION.SUA);
 
   const load = useCallback(async () => {
     try {
-      const [typeRes, homestayRes] = await Promise.all([roomApi.listTypes(), homestayApi.listMine()]);
+      const [typeRes, homestayRes] = await Promise.all([
+        roomApi.listTypes(),
+        canCreate ? homestayApi.listMine() : Promise.resolve(null),
+      ]);
       setTypes(typeRes.data.data);
-      setMaHomestay(homestayRes.data.data[0]?.MaHomestay ?? null);
+      setMaHomestay(homestayRes?.data.data[0]?.MaHomestay ?? null);
     } catch (err) {
       toast.error(getErrorMessage(err));
       setTypes([]);
     }
-  }, []);
+  }, [canCreate]);
 
   useEffect(() => {
     load();
@@ -192,9 +201,10 @@ export default function MH41RoomTypePage() {
                   <span key={a} className="chip" style={{ cursor: 'default', padding: '2px 10px', fontSize: 12 }}>{amenityLabel(a)}</span>
                 ))}
               </div>
-              <Button variant="secondary" onClick={() => setModal({ open: true, type: t })}>Sửa</Button>
+              {canEdit && <Button variant="secondary" onClick={() => setModal({ open: true, type: t })}>Sửa</Button>}
             </Card>
           ))}
+          {canCreate && (
           <button
             type="button"
             onClick={() => setModal({ open: true, type: null })}
@@ -204,6 +214,7 @@ export default function MH41RoomTypePage() {
             + Thêm loại phòng
             {!maHomestay && <div className="muted">Tạo thông tin homestay trước (MH11)</div>}
           </button>
+          )}
         </div>
       )}
 
