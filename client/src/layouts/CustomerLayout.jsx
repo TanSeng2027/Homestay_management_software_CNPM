@@ -2,7 +2,8 @@
 // Khung trang khách hàng: header (logo, menu, chuông, đăng nhập/ảnh đại diện) + nội dung + footer 4 cột.
 // AppRoutes bọc các trang khách trong <Route element={<CustomerLayout />}>; trang con hiện ở <Outlet />.
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Bell, Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import NotificationBell from '../components/notifications/NotificationBell';
 import useAuth from '../hooks/useAuth';
 import { CUSTOMER_ACCOUNT_MENU, CUSTOMER_MENU } from '../constants/menu';
 import { SITE } from '../constants/site';
@@ -21,15 +22,23 @@ export default function CustomerLayout({ children }) {
           <Brand />
           <nav className="cl-nav" aria-label="Menu chính">
             {CUSTOMER_MENU.map((item) => (
-              <NavLink key={item.path} to={item.path} end={item.path === '/'}>
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === '/'}
+                // "/policy" và "/policy#lien-he" cùng trang: chỉ tô mục khớp cả phần #
+                className={({ isActive }) => {
+                  const [, hash] = item.path.split('#');
+                  const on = isActive && (hash ? location.hash === `#${hash}` : !CUSTOMER_MENU.some((m) => m.path === `${item.path}${location.hash}` && location.hash));
+                  return on ? 'active' : '';
+                }}
+              >
                 {item.label}
               </NavLink>
             ))}
           </nav>
           <div className="cl-actions">
-            <Link to="/notifications" className="icon-btn" aria-label="Thông báo">
-              <Bell size={20} />
-            </Link>
+            <NotificationBell kieu="khach" />
             {isAuthenticated ? (
               <UserMenu items={CUSTOMER_ACCOUNT_MENU} />
             ) : (

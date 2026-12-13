@@ -1,0 +1,1203 @@
+/* Người phụ trách: Nguyễn Đức Trọng */
+/* CSS giao diện trang giới thiệu và chính sách Homestay Góc Nhỏ. */
+
+/* =========================================
+   KHUNG TRANG VÀ BỐ CỤC CHÍNH
+========================================= */
+
+.policy-page {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+}
+
+.policy-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+
+.policy-content {
+  min-width: 0;
+}
+
+.policy-section {
+  margin-bottom: 52px;
+  scroll-margin-top: 84px;
+}
+
+.policy-section:last-child {
+  margin-bottom: 0;
+}
+
+/* =========================================
+   MENU ĐIỀU HƯỚNG BÊN TRÁI
+========================================= */
+
+.policy-sidebar {
+  position: sticky;
+  top: 88px;
+  align-self: start;
+  min-width: 0;
+}
+
+.policy-sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.policy-sidebar-heading {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.policy-sidebar-logo-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+.policy-sidebar-brand {
+  color: var(--color-primary);
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1.5px;
+}
+
+.policy-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.policy-nav-list li {
+  min-width: 0;
+}
+
+.policy-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 43px;
+  padding: 10px 11px;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.45;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.policy-nav-link:hover {
+  color: var(--color-primary);
+  background: var(--color-gray-light);
+}
+
+.policy-nav-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.policy-nav-link-active {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-nav-link-active:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.policy-nav-icon {
+  flex: 0 0 auto;
+}
+
+.policy-sidebar-support {
+  padding: var(--space-4);
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.policy-sidebar-support-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--space-3);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border-radius: var(--radius);
+}
+
+.policy-sidebar-support h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-sidebar-support p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.65;
+}
+
+.policy-sidebar-support-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--color-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.policy-sidebar-support-link:hover {
+  color: var(--color-primary-hover);
+}
+
+/* =========================================
+   TIÊU ĐỀ SECTION
+========================================= */
+
+.policy-section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.policy-section-heading > div {
+  min-width: 0;
+}
+
+.policy-section-number {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.policy-section-heading h2 {
+  margin: 2px 0 7px;
+  color: var(--color-text);
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+}
+
+.policy-section-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.7;
+}
+
+/* =========================================
+   SECTION GIỚI THIỆU
+========================================= */
+
+.policy-intro-section {
+  margin-bottom: 58px;
+}
+
+.policy-intro-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(230px, 0.65fr);
+  align-items: center;
+  min-height: 285px;
+  padding: 36px;
+  overflow: hidden;
+  background: linear-gradient(
+    120deg,
+    var(--color-primary-light),
+    var(--color-surface)
+  );
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-intro-main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.policy-eyebrow {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  color: var(--color-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 1.4px;
+}
+
+.policy-intro-main h1 {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
+  font-size: 36px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+
+.policy-intro-description {
+  max-width: 580px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: 1.8;
+}
+
+.policy-intro-address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  color: var(--color-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.6;
+}
+
+.policy-intro-address svg {
+  flex: 0 0 auto;
+}
+
+.policy-intro-decoration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.policy-intro-decoration-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 190px;
+  height: 190px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+}
+
+.policy-intro-decoration-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px 15px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Thẻ số liệu */
+
+.policy-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.policy-stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.policy-stat-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 41px;
+  height: 41px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+.policy-stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.policy-stat-content strong {
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: var(--font-weight-bold);
+}
+
+.policy-stat-content span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Thẻ điểm nổi bật */
+
+.policy-intro-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.policy-highlight-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.policy-highlight-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+.policy-highlight-card h3 {
+  margin: 0 0 5px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-highlight-card p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   KHUNG NỘI DUNG DÙNG CHUNG
+========================================= */
+
+.policy-panel {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+/* =========================================
+   BẢNG CHÍNH SÁCH ĐẶT VÀ HỦY
+========================================= */
+
+.policy-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.policy-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.policy-table-caption {
+  padding: 17px 20px;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  caption-side: top;
+}
+
+.policy-table thead {
+  background: var(--color-gray-light);
+}
+
+.policy-table th {
+  padding: 14px 17px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.policy-table td {
+  padding: 17px;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-caption);
+  line-height: 1.65;
+  vertical-align: middle;
+}
+
+.policy-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.policy-table-case {
+  width: 31%;
+  color: var(--color-text) !important;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-refund-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.policy-refund-full {
+  color: var(--color-success);
+  background: var(--color-success-light);
+}
+
+.policy-refund-none {
+  color: var(--color-error);
+  background: var(--color-error-light);
+}
+
+.policy-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 15px 20px;
+  background: var(--color-primary-light);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary);
+}
+
+.policy-note svg {
+  flex: 0 0 auto;
+}
+
+.policy-note p {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.6;
+}
+
+/* =========================================
+   CHÍNH SÁCH THANH TOÁN
+========================================= */
+
+.policy-payment-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: var(--space-4);
+}
+
+.policy-deposit-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 25px;
+  color: var(--color-surface);
+  background: var(--color-primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-deposit-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: var(--space-4);
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border-radius: var(--radius);
+}
+
+.policy-deposit-label {
+  font-size: var(--font-size-caption);
+  opacity: 0.9;
+}
+
+.policy-deposit-percent {
+  margin: 7px 0 10px;
+  font-size: 50px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+}
+
+.policy-deposit-card p {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: 1.75;
+  opacity: 0.92;
+}
+
+.policy-balance-card {
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.policy-information-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-3);
+  color: var(--color-success);
+  background: var(--color-success-light);
+  border-radius: var(--radius);
+}
+
+.policy-balance-card h3 {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-balance-card p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.7;
+}
+
+.policy-payment-divider {
+  height: 1px;
+  margin: 18px 0;
+  background: var(--color-border);
+}
+
+.policy-methods-card {
+  margin-top: var(--space-4);
+  padding: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.policy-methods-card h3 {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-methods-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.policy-method-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.policy-method-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-sm);
+}
+
+.policy-method-item span {
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+/* =========================================
+   QUY ĐỊNH LƯU TRÚ
+========================================= */
+
+.policy-rules-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.policy-rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.policy-rule-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-rule-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+.policy-rule-content {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.policy-rule-index {
+  padding-top: 1px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-rule-content h3 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-rule-content p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.7;
+}
+
+/* =========================================
+   CÂU HỎI THƯỜNG GẶP
+========================================= */
+
+.policy-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.policy-faq-item {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s ease;
+}
+
+.policy-faq-item-open {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-faq-heading {
+  margin: 0;
+}
+
+.policy-faq-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 67px;
+  padding: 15px 19px;
+  gap: var(--space-3);
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.policy-faq-button:hover {
+  background: var(--color-gray-light);
+}
+
+.policy-faq-button:focus-visible {
+  position: relative;
+  outline: 2px solid var(--color-primary);
+  outline-offset: -3px;
+}
+
+.policy-faq-number {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+}
+
+.policy-faq-question {
+  flex: 1;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.5;
+}
+
+.policy-faq-chevron {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+.policy-faq-item-open .policy-faq-chevron {
+  color: var(--color-primary);
+  transform: rotate(180deg);
+}
+
+.policy-faq-answer {
+  padding: 0 60px 19px 63px;
+}
+
+.policy-faq-answer p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.8;
+}
+
+/* =========================================
+   LIÊN HỆ
+========================================= */
+
+.policy-contact-section {
+  padding-bottom: var(--space-5);
+}
+
+.policy-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.policy-contact-form-card {
+  min-width: 0;
+  padding: 23px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-contact-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.policy-contact-heading-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+.policy-contact-card-heading h3 {
+  margin: 1px 0 6px;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-contact-card-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.6;
+}
+
+.policy-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.policy-form-field {
+  min-width: 0;
+}
+
+.policy-submit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-width: 155px;
+  margin-top: var(--space-2);
+}
+
+.policy-contact-information {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.policy-contact-info-card {
+  padding: 23px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-contact-info-card > h3 {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-contact-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.policy-contact-info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.policy-contact-info-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius-sm);
+}
+
+.policy-contact-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.policy-contact-info-content span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.policy-contact-info-content strong,
+.policy-contact-info-content a {
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.6;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.policy-contact-info-content a:hover {
+  color: var(--color-primary);
+}
+
+/* =========================================
+   BẢN ĐỒ MINH HỌA
+========================================= */
+
+.policy-map-card {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.policy-map-background {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+  background: var(--color-primary-light);
+}
+
+.policy-map-area {
+  position: absolute;
+  border-radius: 48%;
+  opacity: 0.7;
+}
+
+.policy-map-area-one {
+  top: -36px;
+  left: -25px;
+  width: 180px;
+  height: 135px;
+  background: var(--color-success-light);
+  transform: rotate(-22deg);
+}
+
+.policy-map-area-two {
+  right: -42px;
+  bottom: -50px;
+  width: 210px;
+  height: 145px;
+  background: var(--color-warning-light);
+  transform: rotate(24deg);
+}
+
+.policy-map-area-three {
+  top: 50px;
+  left: 44%;
+  width: 100px;
+  height: 85px;
+  background: var(--color-surface);
+  transform: rotate(-16deg);
+}
+
+.policy-map-road {
+  position: absolute;
+  z-index: 1;
+  height: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.policy-map-road-one {
+  top: 42px;
+  left: -20px;
+  width: 120%;
+  transform: rotate(17deg);
+}
+
+.policy-map-road-two {
+  top: 105px;
+  left: -10%;
+  width: 120%;
+  transform: rotate(-22deg);
+}
+
+.policy-map-road-three {
+  top: 50%;
+  left: 52%;
+  width: 155px;
+  transform: rotate(78deg);
+}
+
+.policy-map-pin {
+  position: absolute;
+  z-index: 2;
+  top: 49%;
+  left: 51%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  filter: drop-shadow(0 3px 3px var(--color-border-strong));
+  transform: translate(-50%, -75%);
+}
+
+.policy-map-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 15px 17px;
+}
+
+.policy-map-caption {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+}
+
+.policy-map-label strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.policy-map-label p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.policy-map-label-icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-radius: var(--radius);
+}
+
+/* =========================================
+   ĐIỀU CHỈNH CHO MÀN HÌNH 1280PX
+========================================= */
+
+@media (max-width: 1280px) {
+  .policy-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .policy-intro-hero {
+    padding: 28px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(190px, 0.65fr);
+  }
+
+  .policy-intro-decoration-circle {
+    width: 155px;
+    height: 155px;
+  }
+
+  .policy-intro-decoration-circle svg {
+    width: 75px;
+    height: 75px;
+  }
+
+  .policy-stats-grid {
+    gap: 10px;
+  }
+
+  .policy-stat-card {
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .policy-stat-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .policy-stat-content strong {
+    font-size: 18px;
+  }
+
+  .policy-contact-form-card,
+  .policy-contact-info-card {
+    padding: 18px;
+  }
+
+  .policy-table th,
+  .policy-table td {
+    padding: 13px 12px;
+  }
+
+  .policy-method-item {
+    gap: 9px;
+    padding: 11px;
+  }
+}

@@ -4,7 +4,7 @@
 // Menu lấy từ constants/menu.js (Sang): thêm màn hình mới thì thêm dòng ở đó, không sửa file này.
 import { useMemo } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Bell } from 'lucide-react';
+import NotificationBell from '../components/notifications/NotificationBell';
 import useAuth from '../hooks/useAuth';
 import { buildStaffMenu, CUSTOMER_ACCOUNT_MENU, getHomePath } from '../constants/menu';
 import SearchInput from '../components/SearchInput';
@@ -13,7 +13,7 @@ import UserMenu from './UserMenu';
 import menuIcon from './menuIcons';
 import './layout.css';
 
-export default function StaffLayout({ children, notificationCount = 0 }) {
+export default function StaffLayout({ children }) {
   const { user, can } = useAuth();
   const groups = useMemo(() => buildStaffMenu(can, user), [can, user]);
   const accountMenu = CUSTOMER_ACCOUNT_MENU.filter((it) => it.path === '/profile');
@@ -53,10 +53,7 @@ export default function StaffLayout({ children, notificationCount = 0 }) {
         <header className="sl-topbar">
           <SearchInput placeholder="Tìm nhanh mã đơn, tên khách, số phòng…" aria-label="Tìm nhanh" />
           <div className="cl-actions">
-            <button type="button" className="icon-btn" aria-label={`Thông báo${notificationCount ? ` (${notificationCount} chưa đọc)` : ''}`}>
-              <Bell size={20} />
-              {notificationCount > 0 && <span className="icon-btn__count">{notificationCount}</span>}
-            </button>
+            <NotificationBell kieu="nhanVien" viewAllPath="/staff/notifications" />
             <UserMenu items={accountMenu} showRole />
           </div>
         </header>

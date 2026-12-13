@@ -10,6 +10,7 @@ import {
 import { STATUS } from '../../constants/status';
 import formatMoney from '../../utils/formatMoney';
 import formatDate from '../../utils/formatDate';
+import ChartsDemo from '../../components/charts/ChartsDemo';
 
 const ROOMS = [
   { MaPhong: 'P101', Loai: 'Phòng đôi', SucChua: 2, Gia: 600000, TrangThai: 'SAN_SANG' },
@@ -226,6 +227,10 @@ export default function DevComponentsPage() {
         onConfirm={() => { setConfirm(false); toast.success('Đã gửi yêu cầu hủy'); }}
         onCancel={() => setConfirm(false)}
       />
+
+      <section style={{ marginTop: 32 }}>
+        <ChartsDemo />
+      </section>
     </div>
   );
 }

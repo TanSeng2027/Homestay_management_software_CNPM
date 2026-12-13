@@ -29,6 +29,12 @@ const MH31AuditLogPage = lazy(() => import('../pages/admin/MH31AuditLogPage'));
 
 // ===== Trang của Trọng (thêm lazy import ở đây) =====
 const DevComponentsPage = lazy(() => import('../pages/common/DevComponentsPage'));
+const MH06HomePage = lazy(() => import('../pages/customer/MH06HomePage'));
+const MH33SearchResultPage = lazy(() => import('../pages/customer/MH33SearchResultPage'));
+const MH07HomestayDetailPage = lazy(() => import('../pages/customer/MH07HomestayDetailPage'));
+const MH27ReviewPage = lazy(() => import('../pages/customer/MH27ReviewPage'));
+const MH35PolicyPage = lazy(() => import('../pages/common/MH35PolicyPage'));
+const MH36NotificationPage = lazy(() => import('../pages/common/MH36NotificationPage'));
 
 // ===== Trang của Tài (thêm lazy import ở đây) =====
 
@@ -90,6 +96,11 @@ export default function AppRoutes() {
         {/* ---------- Trang khách hàng (header + footer) ---------- */}
         <Route element={<CustomerLayout />}>
           {/* Trọng: "/" MH06, "/search" MH33, "/homestays/:id" MH07, "/policy" MH35, "/notifications" MH36 */}
+          <Route path="/" element={<MH06HomePage />} />
+          <Route path="/search" element={<MH33SearchResultPage />} />
+          <Route path="/homestays/:id" element={<MH07HomestayDetailPage />} />
+          <Route path="/policy" element={<MH35PolicyPage />} />
+          <Route path="/notifications" element={<MH36NotificationPage kieu="khach" />} />
           {/* Tài: "/booking" MH08 */}
 
           {/* Cần đăng nhập */}
@@ -98,6 +109,7 @@ export default function AppRoutes() {
             {/* Tài: "/my-bookings" MH10, "/my-bookings/:id" MH34 */}
             {/* Nhân: "/payment/:maDP" MH09 */}
             {/* Trọng: "/reviews/new/:maDP" MH27 */}
+            <Route path="/reviews/new/:maDP" element={<MH27ReviewPage />} />
           </Route>
         </Route>
 
@@ -117,6 +129,7 @@ export default function AppRoutes() {
             <Route path="/admin/reviews" element={guard([CN.QUAN_LY_DANH_GIA, ACTION.XEM], <MH29ReviewModerationPage />)} />
 
             {/* Trọng: (không có trang nhân viên riêng – làm component biểu đồ cho MH25, MH26, MH44) */}
+            <Route path="/staff/notifications" element={<MH36NotificationPage kieu="nhanVien" />} />
 
             {/* Tài: "/manager/homestay" MH11, "/manager/rooms" MH12, "/manager/room-types" MH41,
                      "/reception/bookings" MH37, "/reception/bookings/confirm" MH13,
