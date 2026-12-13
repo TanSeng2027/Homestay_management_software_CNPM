@@ -18,3 +18,19 @@ export const PATHS = {
 export function toPath(pattern, params = {}) {
   return pattern.replace(/:(\w+)/g, (_, key) => encodeURIComponent(params[key] ?? ''));
 }
+
+// Nhân – lưu trú, dịch vụ, buồng phòng, thanh toán, hóa đơn
+Object.assign(PATHS, {
+  PAYMENT: '/thanh-toan/:maDP', // MH09
+  ROOM_BOARD: '/le-tan/so-do-phong', // MH15
+  CHECK_IN: '/le-tan/nhan-phong', // MH16 ?q=DP000001
+  CHECK_OUT_LIST: '/le-tan/tra-phong', // MH17A
+  CHECK_OUT_STAY: '/le-tan/tra-phong/:maHoSo', // MH17B (kiểm tra phòng)
+  CHECK_OUT_BILL: '/le-tan/tra-phong/:maHoSo/bang-ke', // MH17C
+  CHECK_OUT_PAY: '/le-tan/tra-phong/:maHoSo/thanh-toan', // MH17D
+  CHECK_OUT_DONE: '/le-tan/tra-phong/:maHoSo/hoan-tat', // MH17E
+  INVOICES: '/le-tan/hoa-don', // MH24 ?ma=HD000001
+  SERVICE_RECORD: '/phuc-vu/ghi-nhan-dich-vu', // MH18
+  SERVICE_CATALOG: '/quan-ly/dich-vu', // MH40
+  CLEANING: '/buong-phong/phong-can-don', // MH19
+});
