@@ -28,6 +28,7 @@ const MH30ParamPage = lazy(() => import('../pages/admin/MH30ParamPage'));
 const MH31AuditLogPage = lazy(() => import('../pages/admin/MH31AuditLogPage'));
 
 // ===== Trang của Trọng (thêm lazy import ở đây) =====
+const DevComponentsPage = lazy(() => import('../pages/common/DevComponentsPage'));
 
 // ===== Trang của Tài (thêm lazy import ở đây) =====
 
@@ -82,6 +83,9 @@ export default function AppRoutes() {
         <Route path="/login" element={<MH01LoginPage />} />
         <Route path="/register" element={<MH02RegisterPage />} />
         <Route path="/forgot-password" element={<MH32ForgotPasswordPage />} />
+
+        {/* Trọng: trang xem toàn bộ component dùng chung (chỉ dùng khi phát triển) */}
+        <Route path="/dev/components" element={<DevComponentsPage />} />
 
         {/* ---------- Trang khách hàng (header + footer) ---------- */}
         <Route element={<CustomerLayout />}>
