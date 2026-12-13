@@ -1,6 +1,6 @@
 -- Người phụ trách: Lữ Chiến Tấn Sang
 -- =====================================================================
--- Homestay Góc Nhỏ – Lược đồ CSDL (MySQL 8, utf8mb4) – 40 bảng
+-- Homestay Góc Nhỏ – Lược đồ CSDL (MySQL 8, utf8mb4) – 39 bảng
 --
 -- Chạy: npm run db:init (trong thư mục server) – script tự tạo database theo DB_NAME
 -- rồi chạy file này và seed.sql. Nếu chạy tay trong MySQL Workbench thì tạo database và
@@ -8,15 +8,18 @@
 --
 -- Quy ước:
 --   - Tên bảng, tên cột PascalCase tiếng Việt không dấu (MaND, HoTen). Model trả về camelCase.
---   - Khóa nghiệp vụ dạng <tiền tố><6 số> (KH000001, DP000001) sinh bằng utils/codeGenerator.js.
---   - Tiền VND lưu DECIMAL(15,0). Thời gian lưu DATETIME theo giờ Việt Nam (+07:00).
+--   - Khóa nghiệp vụ dạng <tiền tố><6 số> (ND000001, KH000001, DP000001, HD000001) sinh bằng
+--     utils/codeGenerator.js. Danh mục do người dùng thêm (Homestay, LoaiPhong, Phong, DichVu, LyDoHuy,
+--     YeuCauPheDuyet, GiaoCa…) dùng khóa số tự tăng (INT AUTO_INCREMENT) như model Sequelize.
+--   - Cột trỏ tới người dùng (MaND, NguoiTao, NguoiDuyet, NguoiLap…) là VARCHAR(10) = NguoiDung.MaND.
+--   - Tiền VND lưu INT (đồng). Thời gian lưu DATETIME theo giờ Việt Nam (+07:00).
 --   - Mã trạng thái viết hoa không dấu (CHO_XAC_NHAN, SAN_SANG).
 --
 -- Bảng được chia theo người phụ trách module. Người khác chỉ THÊM cột/bảng cho module
 -- của mình, cần đổi cột của bảng người khác thì báo chủ bảng và Sang trước.
 --
--- Lưu ý: file dựng theo danh sách model trong docs/PHAN_CONG.md. Khi có PDM chính thức
--- trong báo cáo, đối chiếu lại tên cột và kiểu dữ liệu.
+-- Nhóm 2–4 khớp đúng model Sequelize trong server/src/models (Tài, Nhân, Nam): đổi cột ở model
+-- thì đổi luôn ở đây. Nhóm 1 (Sang) và nhóm 5 (Trọng) đọc/ghi bằng SQL qua config/db.js.
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -119,7 +122,7 @@ CREATE TABLE NhatKyHeThong (
   MaCN         VARCHAR(5)   NULL,
   HanhDong     VARCHAR(20)  NOT NULL,                 -- DANG_NHAP, THEM, SUA, XOA, DUYET, TU_CHOI…
   Bang         VARCHAR(50)  NULL,
-  MaBanGhi     VARCHAR(30)  NULL,
+  MaBanGhi     VARCHAR(255) NULL,                  -- một mã hoặc nhiều mã cách nhau bằng dấu phẩy
   GiaTriTruoc  JSON         NULL,
   GiaTriSau    JSON         NULL,
   DiaChiIP     VARCHAR(45)  NULL,
@@ -132,25 +135,27 @@ CREATE TABLE NhatKyHeThong (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
--- NHÓM 2 – HOMESTAY, PHÒNG, ĐẶT PHÒNG, KHÁCH HÀNG (Tài) – 9 bảng
+-- NHÓM 2 – HOMESTAY, PHÒNG, ĐẶT PHÒNG, KHÁCH HÀNG (Tài) – 8 bảng
+-- Cột khớp model Sequelize trong server/src/models (Homestay.js, Phong.js…).
 -- =====================================================================
 
--- 7. Homestay (BM02)
+-- 7. Homestay (BM02). Ảnh lưu trong cột HinhAnh: [{ "duongDan": "/uploads/...", "laAnhBia": true }]
 CREATE TABLE Homestay (
-  MaHomestay      VARCHAR(10)  NOT NULL,
+  MaHomestay      INT          NOT NULL AUTO_INCREMENT,
   TenHomestay     VARCHAR(150) NOT NULL,
   DiaChi          VARCHAR(255) NOT NULL,
   KhuVuc          VARCHAR(100) NULL,                  -- dùng cho tìm kiếm theo địa điểm
   MoTa            TEXT         NULL,
-  TienNghi        JSON         NULL,                  -- ["Wifi","Bếp ăn",…]
-  GioNhanPhong    TIME         NOT NULL DEFAULT '14:00:00',
-  GioTraPhong     TIME         NOT NULL DEFAULT '12:00:00',
+  GioNhanPhong    VARCHAR(5)   NOT NULL DEFAULT '14:00',
+  GioTraPhong     VARCHAR(5)   NOT NULL DEFAULT '12:00',
   Hotline         VARCHAR(20)  NULL,
   Email           VARCHAR(100) NULL,
-  MaChuSoHuu      VARCHAR(10)  NOT NULL,
-  TrangThaiDuyet  ENUM('NHAP','CHO_DUYET','DA_DUYET','TU_CHOI') NOT NULL DEFAULT 'NHAP',
+  TienNghi        JSON         NOT NULL,              -- ["Wifi","Bếp ăn",…]
+  HinhAnh         JSON         NOT NULL,
+  MaChuSoHuu      VARCHAR(10)  NULL,
+  TrangThaiDuyet  VARCHAR(20)  NOT NULL DEFAULT 'NHAP', -- NHAP, CHO_DUYET, DA_DUYET, TU_CHOI
   LyDoTuChoi      VARCHAR(500) NULL,
-  KetQuaKiemTra   JSON         NULL,                  -- checklist kiểm duyệt (UC25)
+  KetQuaKiemTra   JSON         NULL,                  -- checklist kiểm duyệt (UC25 – Sang)
   NgayGuiDuyet    DATETIME     NULL,
   NgayDuyet       DATETIME     NULL,
   NguoiDuyet      VARCHAR(10)  NULL,
@@ -162,135 +167,118 @@ CREATE TABLE Homestay (
   INDEX IX_Homestay_TrangThai (TrangThaiDuyet)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 8. Ảnh homestay
-CREATE TABLE AnhHomestay (
-  MaAnh       INT          NOT NULL AUTO_INCREMENT,
-  MaHomestay  VARCHAR(10)  NOT NULL,
-  DuongDan    VARCHAR(255) NOT NULL,
-  LaAnhBia    TINYINT(1)   NOT NULL DEFAULT 0,
-  ThuTu       INT          NOT NULL DEFAULT 0,
-  CONSTRAINT PK_AnhHomestay PRIMARY KEY (MaAnh),
-  CONSTRAINT FK_AnhHomestay_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 9. Loại phòng
+-- 8. Loại phòng
 CREATE TABLE LoaiPhong (
-  MaLoaiPhong   VARCHAR(10)   NOT NULL,
-  MaHomestay    VARCHAR(10)   NOT NULL,
+  MaLoaiPhong   INT           NOT NULL AUTO_INCREMENT,
+  MaHomestay    INT           NOT NULL,
   TenLoaiPhong  VARCHAR(100)  NOT NULL,
   SucChua       INT           NOT NULL,
-  GiaCoBan      DECIMAL(15,0) NOT NULL,
+  GiaCoBan      INT           NOT NULL,               -- đồng/đêm
   DienTich      DECIMAL(6,1)  NULL,
-  LoaiGiuong    VARCHAR(50)   NULL,
-  TienNghi      JSON          NULL,
-  AnhDaiDien    VARCHAR(255)  NULL,
-  MoTa          VARCHAR(500)  NULL,
+  LoaiGiuong    VARCHAR(100)  NULL,
+  TienNghi      JSON          NOT NULL,
+  HinhAnh       VARCHAR(255)  NULL,                   -- ảnh đại diện
+  MoTa          TEXT          NULL,
   CONSTRAINT PK_LoaiPhong PRIMARY KEY (MaLoaiPhong),
-  CONSTRAINT FK_LoaiPhong_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay),
-  CONSTRAINT CK_LoaiPhong_SucChua CHECK (SucChua > 0),
-  CONSTRAINT CK_LoaiPhong_Gia CHECK (GiaCoBan > 0)
+  CONSTRAINT FK_LoaiPhong_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay) ON DELETE CASCADE,
+  CONSTRAINT CK_LoaiPhong_SucChua CHECK (SucChua > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 10. Trạng thái phòng (danh mục)
+-- 9. Trạng thái phòng (danh mục – mã khớp constants/status.js)
 CREATE TABLE TrangThaiPhong (
-  MaTTPhong     VARCHAR(20) NOT NULL,
-  TenTrangThai  VARCHAR(50) NOT NULL,
-  MauHienThi    VARCHAR(20) NULL,
-  CONSTRAINT PK_TrangThaiPhong PRIMARY KEY (MaTTPhong)
+  MaTT   VARCHAR(20) NOT NULL,
+  TenTT  VARCHAR(50) NOT NULL,
+  CONSTRAINT PK_TrangThaiPhong PRIMARY KEY (MaTT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 11. Phòng
+-- 10. Phòng
 CREATE TABLE Phong (
-  MaPhong      VARCHAR(10)   NOT NULL,
-  MaHomestay   VARCHAR(10)   NOT NULL,
-  MaLoaiPhong  VARCHAR(10)   NOT NULL,
+  MaPhong      INT           NOT NULL AUTO_INCREMENT,
   SoPhong      VARCHAR(10)   NOT NULL,                -- tên hiển thị, vd P101
-  Tang         INT           NULL,
+  MaHomestay   INT           NOT NULL,
+  MaLoaiPhong  INT           NOT NULL,
+  Tang         INT           NOT NULL DEFAULT 1,
   SucChua      INT           NOT NULL,
-  GiaMoiDem    DECIMAL(15,0) NOT NULL,
-  MaTTPhong    VARCHAR(20)   NOT NULL DEFAULT 'SAN_SANG',
+  GiaPhong     INT           NOT NULL,                -- đồng/đêm
   MoTa         VARCHAR(500)  NULL,
+  MaTT         VARCHAR(20)   NOT NULL DEFAULT 'SAN_SANG',
   CONSTRAINT PK_Phong PRIMARY KEY (MaPhong),
   CONSTRAINT UQ_Phong_SoPhong UNIQUE (MaHomestay, SoPhong),
-  CONSTRAINT FK_Phong_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay),
+  CONSTRAINT FK_Phong_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay) ON DELETE CASCADE,
   CONSTRAINT FK_Phong_LoaiPhong FOREIGN KEY (MaLoaiPhong) REFERENCES LoaiPhong(MaLoaiPhong),
-  CONSTRAINT FK_Phong_TrangThai FOREIGN KEY (MaTTPhong) REFERENCES TrangThaiPhong(MaTTPhong),
-  CONSTRAINT CK_Phong_SucChua CHECK (SucChua > 0),
-  CONSTRAINT CK_Phong_Gia CHECK (GiaMoiDem > 0)
+  CONSTRAINT FK_Phong_TrangThai FOREIGN KEY (MaTT) REFERENCES TrangThaiPhong(MaTT),
+  CONSTRAINT CK_Phong_SucChua CHECK (SucChua > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 12. Khách hàng (có thể có hoặc không có tài khoản)
+-- 11. Khách hàng (có thể có hoặc không có tài khoản)
 CREATE TABLE KhachHang (
   MaKH         VARCHAR(10)  NOT NULL,
-  MaND         VARCHAR(10)  NULL,
+  MaND         VARCHAR(10)  NULL,                     -- NULL với khách vãng lai
   HoTen        VARCHAR(100) NOT NULL,
-  SoDienThoai  VARCHAR(11)  NOT NULL,
-  Email        VARCHAR(100) NULL,
+  SoDienThoai  VARCHAR(15)  NOT NULL,
+  Email        VARCHAR(150) NULL,
   CCCD         VARCHAR(20)  NULL,
-  QuocTich     VARCHAR(50)  NOT NULL DEFAULT 'Việt Nam',
-  GhiChu       VARCHAR(255) NULL,
+  QuocTich     VARCHAR(50)  NULL DEFAULT 'Việt Nam',
+  GhiChu       VARCHAR(500) NULL,
   NgayTao      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  NgayCapNhat  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT PK_KhachHang PRIMARY KEY (MaKH),
   CONSTRAINT UQ_KhachHang_MaND UNIQUE (MaND),
   CONSTRAINT FK_KhachHang_NguoiDung FOREIGN KEY (MaND) REFERENCES NguoiDung(MaND),
   INDEX IX_KhachHang_SDT (SoDienThoai)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 13. Trạng thái đơn đặt phòng (danh mục)
+-- 12. Trạng thái đơn đặt phòng (danh mục)
 CREATE TABLE TrangThaiDP (
-  MaTTDP        VARCHAR(20) NOT NULL,
-  TenTrangThai  VARCHAR(50) NOT NULL,
-  MauHienThi    VARCHAR(20) NULL,
-  CONSTRAINT PK_TrangThaiDP PRIMARY KEY (MaTTDP)
+  MaTT   VARCHAR(20) NOT NULL,
+  TenTT  VARCHAR(50) NOT NULL,
+  CONSTRAINT PK_TrangThaiDP PRIMARY KEY (MaTT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 14. Lý do hủy (danh mục)
+-- 13. Lý do hủy (danh mục)
 CREATE TABLE LyDoHuy (
-  MaLyDo   VARCHAR(5)   NOT NULL,
-  TenLyDo  VARCHAR(255) NOT NULL,
+  MaLyDo   INT          NOT NULL AUTO_INCREMENT,
+  TenLyDo  VARCHAR(200) NOT NULL,
   CONSTRAINT PK_LyDoHuy PRIMARY KEY (MaLyDo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 15. Đặt phòng (BM03)
+-- 14. Đặt phòng (BM03). Homestay của đơn lấy qua Phong.MaHomestay.
 CREATE TABLE DatPhong (
   MaDP            VARCHAR(10)   NOT NULL,
   MaKH            VARCHAR(10)   NOT NULL,
-  MaHomestay      VARCHAR(10)   NOT NULL,
-  MaPhong         VARCHAR(10)   NOT NULL,
+  MaPhong         INT           NOT NULL,
   NgayNhan        DATE          NOT NULL,
   NgayTra         DATE          NOT NULL,
+  SoDem           INT           NOT NULL,
   SoNguoiLon      INT           NOT NULL DEFAULT 1,
   SoTreEm         INT           NOT NULL DEFAULT 0,
-  GiaMoiDem       DECIMAL(15,0) NOT NULL,
-  TongTienPhong   DECIMAL(15,0) NOT NULL,
-  TienCoc         DECIMAL(15,0) NOT NULL DEFAULT 0,  -- tiền cọc phải thu
-  TienCocDaThu    DECIMAL(15,0) NOT NULL DEFAULT 0,
-  NguonDat        ENUM('WEBSITE','TAI_QUAY','DIEN_THOAI') NOT NULL DEFAULT 'WEBSITE',
-  MaTTDP          VARCHAR(20)   NOT NULL DEFAULT 'CHO_XAC_NHAN',
+  DonGia          INT           NOT NULL,             -- giá/đêm chốt lúc đặt
+  TongTienPhong   INT           NOT NULL,
+  TienCoc         INT           NOT NULL,
+  MaTT            VARCHAR(20)   NOT NULL DEFAULT 'CHO_XAC_NHAN',
+  NguonDat        VARCHAR(20)   NOT NULL DEFAULT 'WEBSITE', -- WEBSITE, TAI_QUAY, DIEN_THOAI
   GhiChu          VARCHAR(500)  NULL,
-  GhiChuNoiBo     VARCHAR(500)  NULL,
-  LyDoTuChoi      VARCHAR(500)  NULL,
-  MaLyDoHuy       VARCHAR(5)    NULL,
-  GhiChuHuy       VARCHAR(500)  NULL,
-  TienHoanDuKien  DECIMAL(15,0) NULL,
-  NgayHuy         DATETIME      NULL,
+  GhiChuNoiBo     TEXT          NULL,
   NguoiTao        VARCHAR(10)   NULL,
   NguoiXacNhan    VARCHAR(10)   NULL,
   NgayXacNhan     DATETIME      NULL,
+  LyDoTuChoi      VARCHAR(500)  NULL,
+  MaLyDoHuy       INT           NULL,
+  GhiChuHuy       VARCHAR(500)  NULL,
+  NgayHuy         DATETIME      NULL,
+  TienHoanDuKien  INT           NOT NULL DEFAULT 0,
   NgayTao         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   NgayCapNhat     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT PK_DatPhong PRIMARY KEY (MaDP),
   CONSTRAINT FK_DatPhong_KhachHang FOREIGN KEY (MaKH) REFERENCES KhachHang(MaKH),
-  CONSTRAINT FK_DatPhong_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay),
   CONSTRAINT FK_DatPhong_Phong FOREIGN KEY (MaPhong) REFERENCES Phong(MaPhong),
-  CONSTRAINT FK_DatPhong_TrangThai FOREIGN KEY (MaTTDP) REFERENCES TrangThaiDP(MaTTDP),
+  CONSTRAINT FK_DatPhong_TrangThai FOREIGN KEY (MaTT) REFERENCES TrangThaiDP(MaTT),
   CONSTRAINT FK_DatPhong_LyDoHuy FOREIGN KEY (MaLyDoHuy) REFERENCES LyDoHuy(MaLyDo),
   CONSTRAINT FK_DatPhong_NguoiTao FOREIGN KEY (NguoiTao) REFERENCES NguoiDung(MaND),
   CONSTRAINT FK_DatPhong_NguoiXacNhan FOREIGN KEY (NguoiXacNhan) REFERENCES NguoiDung(MaND),
   CONSTRAINT CK_DatPhong_Ngay CHECK (NgayTra > NgayNhan),
-  CONSTRAINT CK_DatPhong_SoKhach CHECK (SoNguoiLon >= 1 AND SoTreEm >= 0),
   INDEX IX_DatPhong_Phong_Ngay (MaPhong, NgayNhan, NgayTra),
-  INDEX IX_DatPhong_TrangThai (MaTTDP)
+  INDEX IX_DatPhong_TrangThai (MaTT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
@@ -298,23 +286,24 @@ CREATE TABLE DatPhong (
 -- + HangMucDoanhThu của Nam (đặt ở đây vì DichVu tham chiếu tới)
 -- =====================================================================
 
--- 16. Hồ sơ lưu trú
+-- 15. Hồ sơ lưu trú
 CREATE TABLE HoSoLuuTru (
-  MaHoSo            VARCHAR(10)  NOT NULL,
-  MaDP              VARCHAR(10)  NOT NULL,
-  MaPhong           VARCHAR(10)  NOT NULL,
-  MaKH              VARCHAR(10)  NOT NULL,
-  CCCDDoiChieu      VARCHAR(20)  NULL,
-  DaDoiChieuGiayTo  TINYINT(1)   NOT NULL DEFAULT 0,
-  GioNhanThucTe     DATETIME     NOT NULL,
-  GioTraDuKien      DATETIME     NOT NULL,
-  GioTraThucTe      DATETIME     NULL,
-  TrangThai         ENUM('DANG_LUU_TRU','DANG_KIEM_TRA','SAN_SANG_THANH_TOAN','DA_TRA_PHONG')
-                    NOT NULL DEFAULT 'DANG_LUU_TRU',
-  NguoiNhanPhong    VARCHAR(10)  NULL,
-  NguoiTraPhong     VARCHAR(10)  NULL,
-  GhiChu            VARCHAR(500) NULL,
+  MaHoSo          VARCHAR(10)  NOT NULL,
+  MaDP            VARCHAR(10)  NOT NULL,
+  MaPhong         INT          NOT NULL,
+  MaKH            VARCHAR(10)  NOT NULL,
+  GioNhanThucTe   DATETIME     NOT NULL,
+  GioTraThucTe    DATETIME     NULL,
+  CCCDDoiChieu    VARCHAR(20)  NOT NULL,
+  SoDemTinhTien   INT          NULL,
+  GhiChu          TEXT         NULL,
+  NguoiNhanPhong  VARCHAR(10)  NULL,
+  NguoiTraPhong   VARCHAR(10)  NULL,
+  TrangThai       VARCHAR(30)  NOT NULL DEFAULT 'DANG_LUU_TRU',
+  NgayTao         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  NgayCapNhat     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT PK_HoSoLuuTru PRIMARY KEY (MaHoSo),
+  CONSTRAINT UQ_HoSo_MaDP UNIQUE (MaDP),
   CONSTRAINT FK_HoSo_DatPhong FOREIGN KEY (MaDP) REFERENCES DatPhong(MaDP),
   CONSTRAINT FK_HoSo_Phong FOREIGN KEY (MaPhong) REFERENCES Phong(MaPhong),
   CONSTRAINT FK_HoSo_KhachHang FOREIGN KEY (MaKH) REFERENCES KhachHang(MaKH),
@@ -322,328 +311,338 @@ CREATE TABLE HoSoLuuTru (
   CONSTRAINT FK_HoSo_NguoiTra FOREIGN KEY (NguoiTraPhong) REFERENCES NguoiDung(MaND)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 17. Hạng mục doanh thu (Nam – dùng cho báo cáo thuế)
+-- 16. Hạng mục doanh thu (Nam – dùng cho báo cáo thuế). Thuế suất là %, vd 5.00 = 5%.
 CREATE TABLE HangMucDoanhThu (
-  MaHangMuc     VARCHAR(5)   NOT NULL,
+  MaHangMuc     VARCHAR(20)  NOT NULL,                -- TIEN_PHONG, AN_UONG, THUE_XE, GIAT_UI, TOUR, DEN_BU, KHAC
   TenHangMuc    VARCHAR(100) NOT NULL,
   ThueSuatGTGT  DECIMAL(5,2) NOT NULL DEFAULT 0,
   ThueSuatTNCN  DECIMAL(5,2) NOT NULL DEFAULT 0,
+  ThuTu         INT          NOT NULL DEFAULT 0,
   CONSTRAINT PK_HangMucDoanhThu PRIMARY KEY (MaHangMuc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 18. Dịch vụ (danh mục, bảng giá)
+-- 17. Dịch vụ (danh mục, bảng giá)
 CREATE TABLE DichVu (
-  MaDV         VARCHAR(10)   NOT NULL,
-  TenDV        VARCHAR(100)  NOT NULL,
-  Nhom         ENUM('AN_UONG','DI_CHUYEN','GIAT_UI','TOUR','KHAC') NOT NULL,
-  DonViTinh    VARCHAR(20)   NOT NULL,
-  DonGia       DECIMAL(15,0) NOT NULL,
-  MaHangMuc    VARCHAR(5)    NOT NULL,
+  MaDV         INT           NOT NULL AUTO_INCREMENT,
+  TenDV        VARCHAR(150)  NOT NULL,
+  NhomDV       VARCHAR(20)   NOT NULL,                -- AN_UONG, DI_CHUYEN, GIAT_UI, TOUR…
+  DonViTinh    VARCHAR(30)   NOT NULL,
+  DonGia       INT           NOT NULL,
+  MaHangMuc    VARCHAR(20)   NOT NULL,
   MoTa         VARCHAR(500)  NULL,
-  Anh          VARCHAR(255)  NULL,
+  HinhAnh      VARCHAR(255)  NULL,
   DangCungCap  TINYINT(1)    NOT NULL DEFAULT 1,
   CONSTRAINT PK_DichVu PRIMARY KEY (MaDV),
-  CONSTRAINT FK_DichVu_HangMuc FOREIGN KEY (MaHangMuc) REFERENCES HangMucDoanhThu(MaHangMuc),
-  CONSTRAINT CK_DichVu_Gia CHECK (DonGia > 0)
+  CONSTRAINT FK_DichVu_HangMuc FOREIGN KEY (MaHangMuc) REFERENCES HangMucDoanhThu(MaHangMuc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 19. Sử dụng dịch vụ (giá chốt tại thời điểm ghi nhận)
+-- 18. Sử dụng dịch vụ (giá chốt tại thời điểm ghi nhận)
 CREATE TABLE SuDungDichVu (
-  MaSDDV     INT           NOT NULL AUTO_INCREMENT,
+  MaSD       INT           NOT NULL AUTO_INCREMENT,
   MaHoSo     VARCHAR(10)   NOT NULL,
-  MaDV       VARCHAR(10)   NOT NULL,
+  MaDV       INT           NOT NULL,
   SoLuong    INT           NOT NULL,
-  DonGia     DECIMAL(15,0) NOT NULL,
-  ThanhTien  DECIMAL(15,0) NOT NULL,
-  ThoiGian   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  DonGia     INT           NOT NULL,
+  ThanhTien  INT           NOT NULL,
   GhiChu     VARCHAR(255)  NULL,
+  ThoiGian   DATETIME      NOT NULL,
   NguoiGhi   VARCHAR(10)   NULL,
   DaHuy      TINYINT(1)    NOT NULL DEFAULT 0,
-  CONSTRAINT PK_SuDungDichVu PRIMARY KEY (MaSDDV),
-  CONSTRAINT FK_SDDV_HoSo FOREIGN KEY (MaHoSo) REFERENCES HoSoLuuTru(MaHoSo),
+  CONSTRAINT PK_SuDungDichVu PRIMARY KEY (MaSD),
+  CONSTRAINT FK_SDDV_HoSo FOREIGN KEY (MaHoSo) REFERENCES HoSoLuuTru(MaHoSo) ON DELETE CASCADE,
   CONSTRAINT FK_SDDV_DichVu FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV),
   CONSTRAINT FK_SDDV_NguoiGhi FOREIGN KEY (NguoiGhi) REFERENCES NguoiDung(MaND),
-  CONSTRAINT CK_SDDV_SoLuong CHECK (SoLuong > 0)
+  INDEX IX_SDDV_HoSo (MaHoSo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 20. Lịch sử dọn phòng và kiểm tra phòng khi trả
+-- 19. Lịch sử dọn phòng và kiểm tra phòng khi trả
 CREATE TABLE LichSuDonPhong (
-  MaLSDP            INT           NOT NULL AUTO_INCREMENT,
-  MaPhong           VARCHAR(10)   NOT NULL,
-  MaHoSo            VARCHAR(10)   NULL,
-  Loai              ENUM('KIEM_TRA_TRA_PHONG','DON_PHONG') NOT NULL,
-  TrangThai         ENUM('CHO_XU_LY','DANG_XU_LY','HOAN_TAT') NOT NULL DEFAULT 'CHO_XU_LY',
-  NguoiYeuCau       VARCHAR(10)   NULL,
-  NhanVienThucHien  VARCHAR(10)   NULL,
-  ThoiGianYeuCau    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  ThoiGianBatDau    DATETIME      NULL,
-  ThoiGianKetThuc   DATETIME      NULL,
-  KetQua            ENUM('DAT','CO_HU_HONG') NULL,
-  Checklist         JSON          NULL,
-  MoTaHuHong        VARCHAR(500)  NULL,
-  AnhMinhChung      JSON          NULL,
-  PhiDenBuDeXuat    DECIMAL(15,0) NULL,
-  CONSTRAINT PK_LichSuDonPhong PRIMARY KEY (MaLSDP),
+  MaLS             INT           NOT NULL AUTO_INCREMENT,
+  MaPhong          INT           NOT NULL,
+  MaHoSo           VARCHAR(10)   NULL,
+  LoaiCongViec     VARCHAR(30)   NOT NULL,
+  TrangThai        VARCHAR(20)   NOT NULL DEFAULT 'CHO_NHAN',
+  NguoiYeuCau      VARCHAR(10)   NULL,
+  ThoiGianYeuCau   DATETIME      NOT NULL,
+  NguoiThucHien    VARCHAR(10)   NULL,
+  ThoiGianBatDau   DATETIME      NULL,
+  ThoiGianKetThuc  DATETIME      NULL,
+  KetQua           VARCHAR(20)   NULL,
+  Checklist        JSON          NOT NULL,
+  MoTaHuHong       TEXT          NULL,
+  HinhAnh          JSON          NOT NULL,
+  PhiDenBu         INT           NOT NULL DEFAULT 0,
+  TrangThaiDenBu   VARCHAR(20)   NOT NULL DEFAULT 'KHONG',
+  MaYeuCauDuyet    INT           NULL,                -- YeuCauPheDuyet.MaYC khi phí đền bù cần duyệt
+  GhiChuDuyet      VARCHAR(500)  NULL,
+  CONSTRAINT PK_LichSuDonPhong PRIMARY KEY (MaLS),
   CONSTRAINT FK_LSDP_Phong FOREIGN KEY (MaPhong) REFERENCES Phong(MaPhong),
-  CONSTRAINT FK_LSDP_HoSo FOREIGN KEY (MaHoSo) REFERENCES HoSoLuuTru(MaHoSo),
+  CONSTRAINT FK_LSDP_HoSo FOREIGN KEY (MaHoSo) REFERENCES HoSoLuuTru(MaHoSo) ON DELETE CASCADE,
   CONSTRAINT FK_LSDP_NguoiYeuCau FOREIGN KEY (NguoiYeuCau) REFERENCES NguoiDung(MaND),
-  CONSTRAINT FK_LSDP_NhanVien FOREIGN KEY (NhanVienThucHien) REFERENCES NguoiDung(MaND)
+  CONSTRAINT FK_LSDP_NguoiThucHien FOREIGN KEY (NguoiThucHien) REFERENCES NguoiDung(MaND),
+  INDEX IX_LSDP_Phong_TrangThai (MaPhong, TrangThai)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 21. Phương thức thanh toán (danh mục)
+-- 20. Phương thức thanh toán (danh mục)
 CREATE TABLE PhuongThucThanhToan (
-  MaPT   VARCHAR(15) NOT NULL,
+  MaPT   VARCHAR(20) NOT NULL,
   TenPT  VARCHAR(50) NOT NULL,
   CONSTRAINT PK_PhuongThucThanhToan PRIMARY KEY (MaPT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 22. Loại giao dịch (danh mục)
+-- 21. Loại giao dịch (danh mục)
 CREATE TABLE LoaiGiaoDich (
-  MaLoaiGD  VARCHAR(15) NOT NULL,
-  TenLoai   VARCHAR(50) NOT NULL,
+  MaLoaiGD   VARCHAR(20) NOT NULL,
+  TenLoaiGD  VARCHAR(50) NOT NULL,
   CONSTRAINT PK_LoaiGiaoDich PRIMARY KEY (MaLoaiGD)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 23. Hóa đơn (BM04)
+-- 22. Hóa đơn (BM04)
 CREATE TABLE HoaDon (
-  MaHD           VARCHAR(10)   NOT NULL,
-  MaHoSo         VARCHAR(10)   NULL,
-  MaDP           VARCHAR(10)   NOT NULL,
-  MaKH           VARCHAR(10)   NOT NULL,
-  TamTinh        DECIMAL(15,0) NOT NULL DEFAULT 0,
-  GiamGia        DECIMAL(15,0) NOT NULL DEFAULT 0,
-  LyDoGiamGia    VARCHAR(255)  NULL,
-  TienCocTru     DECIMAL(15,0) NOT NULL DEFAULT 0,
-  TongThucThu    DECIMAL(15,0) NOT NULL DEFAULT 0,
-  TrangThai      ENUM('CHO_THANH_TOAN','DA_THANH_TOAN','DA_HUY') NOT NULL DEFAULT 'CHO_THANH_TOAN',
-  GhiChu         VARCHAR(500)  NULL,
-  TenCongTy      VARCHAR(255)  NULL,
-  MaSoThue       VARCHAR(20)   NULL,
-  DiaChiXuatHD   VARCHAR(255)  NULL,
-  NguoiLap       VARCHAR(10)   NULL,
-  NgayLap        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  NgayThanhToan  DATETIME      NULL,
+  MaHD              VARCHAR(10)   NOT NULL,
+  MaHoSo            VARCHAR(10)   NOT NULL,
+  MaDP              VARCHAR(10)   NOT NULL,
+  TienPhong         INT           NOT NULL DEFAULT 0,
+  TienDichVu        INT           NOT NULL DEFAULT 0,
+  TienDenBu         INT           NOT NULL DEFAULT 0,
+  TamTinh           INT           NOT NULL DEFAULT 0,
+  GiamGiaDeXuat     INT           NOT NULL DEFAULT 0,
+  GiamGia           INT           NOT NULL DEFAULT 0,
+  LyDoGiamGia       VARCHAR(255)  NULL,
+  TrangThaiGiamGia  VARCHAR(20)   NOT NULL DEFAULT 'KHONG',
+  TienCocTru        INT           NOT NULL DEFAULT 0,
+  ThucThu           INT           NOT NULL DEFAULT 0,
+  MaTT              VARCHAR(20)   NOT NULL DEFAULT 'CHO_THANH_TOAN',
+  GhiChu            VARCHAR(500)  NULL,
+  TenCongTy         VARCHAR(200)  NULL,
+  MaSoThue          VARCHAR(20)   NULL,
+  DiaChiXuatHD      VARCHAR(255)  NULL,
+  NguoiLap          VARCHAR(10)   NULL,
+  NgayThanhToan     DATETIME      NULL,
+  NgayLap           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  NgayCapNhat       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT PK_HoaDon PRIMARY KEY (MaHD),
-  CONSTRAINT FK_HoaDon_HoSo FOREIGN KEY (MaHoSo) REFERENCES HoSoLuuTru(MaHoSo),
+  CONSTRAINT FK_HoaDon_HoSo FOREIGN KEY (MaHoSo) REFERENCES HoSoLuuTru(MaHoSo) ON DELETE CASCADE,
   CONSTRAINT FK_HoaDon_DatPhong FOREIGN KEY (MaDP) REFERENCES DatPhong(MaDP),
-  CONSTRAINT FK_HoaDon_KhachHang FOREIGN KEY (MaKH) REFERENCES KhachHang(MaKH),
   CONSTRAINT FK_HoaDon_NguoiLap FOREIGN KEY (NguoiLap) REFERENCES NguoiDung(MaND)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 24. Chi tiết hóa đơn
+-- 23. Chi tiết hóa đơn
 CREATE TABLE ChiTietHoaDon (
-  MaCTHD       INT           NOT NULL AUTO_INCREMENT,
-  MaHD         VARCHAR(10)   NOT NULL,
-  LoaiKhoan    ENUM('TIEN_PHONG','DICH_VU','DEN_BU','KHAC') NOT NULL,
-  KhoanMuc     VARCHAR(255)  NOT NULL,
-  DonViTinh    VARCHAR(20)   NULL,
-  SoLuong      DECIMAL(10,2) NOT NULL DEFAULT 1,
-  DonGia       DECIMAL(15,0) NOT NULL,
-  ThanhTien    DECIMAL(15,0) NOT NULL,
-  MaHangMuc    VARCHAR(5)    NOT NULL,
-  MaThamChieu  VARCHAR(20)   NULL,                    -- MaSDDV, MaYC…
-  GhiChu       VARCHAR(255)  NULL,
+  MaCTHD     INT           NOT NULL AUTO_INCREMENT,
+  MaHD       VARCHAR(10)   NOT NULL,
+  STT        INT           NOT NULL,
+  LoaiKhoan  VARCHAR(20)   NOT NULL,
+  TenKhoan   VARCHAR(200)  NOT NULL,
+  DonVi      VARCHAR(30)   NULL,
+  SoLuong    INT           NOT NULL DEFAULT 1,
+  DonGia     INT           NOT NULL,
+  ThanhTien  INT           NOT NULL,
+  MaHangMuc  VARCHAR(20)   NULL,
+  GhiChu     VARCHAR(255)  NULL,
   CONSTRAINT PK_ChiTietHoaDon PRIMARY KEY (MaCTHD),
-  CONSTRAINT FK_CTHD_HoaDon FOREIGN KEY (MaHD) REFERENCES HoaDon(MaHD) ON DELETE CASCADE,
+  CONSTRAINT FK_CTHD_HoaDon FOREIGN KEY (MaHD) REFERENCES HoaDon(MaHD),
   CONSTRAINT FK_CTHD_HangMuc FOREIGN KEY (MaHangMuc) REFERENCES HangMucDoanhThu(MaHangMuc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 25. Giao dịch thanh toán (thu cọc, thanh toán, hoàn tiền)
+-- 24. Giao dịch thanh toán (thu cọc, thanh toán, hoàn tiền)
 CREATE TABLE GiaoDichThanhToan (
-  MaGD                VARCHAR(20)   NOT NULL,          -- vd TXN-20261010-089 hoặc GD000001
-  MaHD                VARCHAR(10)   NULL,
-  MaDP                VARCHAR(10)   NULL,
-  MaLoaiGD            VARCHAR(15)   NOT NULL,
-  MaPT                VARCHAR(15)   NOT NULL,
-  SoTien              DECIMAL(15,0) NOT NULL,
-  ThoiGian            DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  MaThamChieuNH       VARCHAR(50)   NULL,              -- mã tham chiếu ngân hàng / ví
-  TrangThai           ENUM('THANH_CONG','THAT_BAI') NOT NULL DEFAULT 'THANH_CONG',
-  TrangThaiDoiSoat    ENUM('CHUA_DOI_SOAT','KHOP','SAI_LECH') NOT NULL DEFAULT 'CHUA_DOI_SOAT',
-  GhiChuDoiSoat       VARCHAR(500)  NULL,
-  NguoiDoiSoat        VARCHAR(10)   NULL,
-  NgayDoiSoat         DATETIME      NULL,
-  NguoiThucHien       VARCHAR(10)   NULL,
+  MaGD              VARCHAR(30)   NOT NULL,
+  MaHD              VARCHAR(10)   NULL,
+  MaDP              VARCHAR(10)   NULL,
+  MaLoaiGD          VARCHAR(20)   NOT NULL,
+  MaPT              VARCHAR(20)   NOT NULL,
+  SoTien            INT           NOT NULL,
+  ThoiGian          DATETIME      NOT NULL,
+  NoiDung           VARCHAR(255)  NULL,
+  NguoiThu          VARCHAR(10)   NULL,
+  TrangThaiDoiSoat  VARCHAR(20)   NOT NULL DEFAULT 'CHO_DOI_SOAT', -- CHO_DOI_SOAT, DA_KHOP, SAI_LECH
+  GhiChuDoiSoat     VARCHAR(500)  NULL,
   CONSTRAINT PK_GiaoDichThanhToan PRIMARY KEY (MaGD),
   CONSTRAINT FK_GD_HoaDon FOREIGN KEY (MaHD) REFERENCES HoaDon(MaHD),
   CONSTRAINT FK_GD_DatPhong FOREIGN KEY (MaDP) REFERENCES DatPhong(MaDP),
   CONSTRAINT FK_GD_Loai FOREIGN KEY (MaLoaiGD) REFERENCES LoaiGiaoDich(MaLoaiGD),
   CONSTRAINT FK_GD_PhuongThuc FOREIGN KEY (MaPT) REFERENCES PhuongThucThanhToan(MaPT),
-  CONSTRAINT FK_GD_NguoiDoiSoat FOREIGN KEY (NguoiDoiSoat) REFERENCES NguoiDung(MaND),
-  CONSTRAINT FK_GD_NguoiThucHien FOREIGN KEY (NguoiThucHien) REFERENCES NguoiDung(MaND),
-  CONSTRAINT CK_GD_SoTien CHECK (SoTien > 0),
+  CONSTRAINT FK_GD_NguoiThu FOREIGN KEY (NguoiThu) REFERENCES NguoiDung(MaND),
+  INDEX IX_GD_MaDP (MaDP),
+  INDEX IX_GD_MaHD (MaHD),
   INDEX IX_GD_ThoiGian (ThoiGian)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
--- NHÓM 4 – NHÂN SỰ, VẬT TƯ, GIAO CA, PHÊ DUYỆT, BÁO CÁO THUẾ (Nam) – 11 bảng còn lại
+-- NHÓM 4 – NHÂN SỰ, VẬT TƯ, GIAO CA, PHÊ DUYỆT, BÁO CÁO THUẾ (Nam) – 11 bảng
 -- =====================================================================
 
--- 26. Nhân viên
+-- 25. Nhân viên (gắn tài khoản đăng nhập NguoiDung.MaND)
 CREATE TABLE NhanVien (
-  MaNV         VARCHAR(10)  NOT NULL,
-  MaND         VARCHAR(10)  NULL,
-  MaHomestay   VARCHAR(10)  NOT NULL,
-  HoTen        VARCHAR(100) NOT NULL,
-  SoDienThoai  VARCHAR(11)  NULL,
-  ChucVu       VARCHAR(50)  NOT NULL,
-  NgayVaoLam   DATE         NULL,
-  TrangThai    ENUM('DANG_LAM','NGHI_VIEC') NOT NULL DEFAULT 'DANG_LAM',
+  MaNV         VARCHAR(10)   NOT NULL,
+  MaND         VARCHAR(10)   NULL,
+  HoTen        VARCHAR(100)  NOT NULL,
+  ChucVu       VARCHAR(30)   NOT NULL,                -- LE_TAN, BUONG_PHONG, PHUC_VU, KE_TOAN, QUAN_LY
+  SoDienThoai  VARCHAR(15)   NULL,
+  Email        VARCHAR(150)  NULL,
+  NgayVaoLam   DATE          NULL,
+  DangLamViec  TINYINT(1)    NOT NULL DEFAULT 1,
+  NgayTao      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  NgayCapNhat  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT PK_NhanVien PRIMARY KEY (MaNV),
   CONSTRAINT UQ_NhanVien_MaND UNIQUE (MaND),
-  CONSTRAINT FK_NhanVien_NguoiDung FOREIGN KEY (MaND) REFERENCES NguoiDung(MaND),
-  CONSTRAINT FK_NhanVien_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay)
+  CONSTRAINT FK_NhanVien_NguoiDung FOREIGN KEY (MaND) REFERENCES NguoiDung(MaND)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 27. Ca trực (danh mục)
+-- 26. Ca trực
 CREATE TABLE CaTruc (
-  MaCa        VARCHAR(10) NOT NULL,
-  TenCa       VARCHAR(50) NOT NULL,
-  GioBatDau   TIME        NOT NULL,
-  GioKetThuc  TIME        NOT NULL,
+  MaCa        VARCHAR(10)  NOT NULL,
+  TenCa       VARCHAR(50)  NOT NULL,
+  GioBatDau   VARCHAR(5)   NOT NULL,                  -- 'HH:mm'
+  GioKetThuc  VARCHAR(5)   NOT NULL,
   CONSTRAINT PK_CaTruc PRIMARY KEY (MaCa)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 28. Phân ca (kèm chấm công vào/ra)
+-- 27. Phân ca + chấm công
 CREATE TABLE PhanCa (
-  MaPhanCa           INT          NOT NULL AUTO_INCREMENT,
+  MaPC               INT          NOT NULL AUTO_INCREMENT,
   MaNV               VARCHAR(10)  NOT NULL,
   MaCa               VARCHAR(10)  NOT NULL,
-  NgayLam            DATE         NOT NULL,
+  Ngay               DATE         NOT NULL,
   GioVao             DATETIME     NULL,
   GioRa              DATETIME     NULL,
-  TrangThaiChamCong  ENUM('CHUA_VAO','DUNG_GIO','DI_TRE','VANG') NOT NULL DEFAULT 'CHUA_VAO',
-  NguoiPhanCa        VARCHAR(10)  NULL,
-  CONSTRAINT PK_PhanCa PRIMARY KEY (MaPhanCa),
-  CONSTRAINT UQ_PhanCa UNIQUE (MaNV, MaCa, NgayLam),
-  CONSTRAINT FK_PhanCa_NhanVien FOREIGN KEY (MaNV) REFERENCES NhanVien(MaNV),
+  TrangThaiChamCong  VARCHAR(20)  NULL,
+  NguoiPhan          VARCHAR(10)  NULL,
+  CONSTRAINT PK_PhanCa PRIMARY KEY (MaPC),
+  CONSTRAINT UQ_PhanCa UNIQUE (MaNV, MaCa, Ngay),
+  CONSTRAINT FK_PhanCa_NhanVien FOREIGN KEY (MaNV) REFERENCES NhanVien(MaNV) ON DELETE CASCADE,
   CONSTRAINT FK_PhanCa_CaTruc FOREIGN KEY (MaCa) REFERENCES CaTruc(MaCa),
-  CONSTRAINT FK_PhanCa_NguoiPhanCa FOREIGN KEY (NguoiPhanCa) REFERENCES NguoiDung(MaND)
+  CONSTRAINT FK_PhanCa_NguoiPhan FOREIGN KEY (NguoiPhan) REFERENCES NguoiDung(MaND),
+  INDEX IX_PhanCa_Ngay (Ngay)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 29. Loại vật tư
+-- 28. Loại vật tư
 CREATE TABLE LoaiVatTu (
-  MaLoaiVT  VARCHAR(5)   NOT NULL,
-  TenLoai   VARCHAR(100) NOT NULL,
+  MaLoaiVT   VARCHAR(20)  NOT NULL,
+  TenLoaiVT  VARCHAR(100) NOT NULL,
   CONSTRAINT PK_LoaiVatTu PRIMARY KEY (MaLoaiVT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 30. Vật tư
+-- 29. Vật tư
 CREATE TABLE VatTu (
-  MaVatTu         VARCHAR(10)   NOT NULL,
-  TenVatTu        VARCHAR(100)  NOT NULL,
-  MaLoaiVT        VARCHAR(5)    NOT NULL,
-  DonViTinh       VARCHAR(20)   NOT NULL,
+  MaVT            VARCHAR(10)   NOT NULL,
+  TenVT           VARCHAR(150)  NOT NULL,
+  MaLoaiVT        VARCHAR(20)   NOT NULL,
+  DonViTinh       VARCHAR(30)   NOT NULL,
   NguongToiThieu  INT           NOT NULL DEFAULT 0,
-  DonGia          DECIMAL(15,0) NULL,
-  CONSTRAINT PK_VatTu PRIMARY KEY (MaVatTu),
+  DonGia          INT           NOT NULL DEFAULT 0,
+  DangDung        TINYINT(1)    NOT NULL DEFAULT 1,
+  CONSTRAINT PK_VatTu PRIMARY KEY (MaVT),
   CONSTRAINT FK_VatTu_Loai FOREIGN KEY (MaLoaiVT) REFERENCES LoaiVatTu(MaLoaiVT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 31. Tồn kho vật tư (theo homestay)
+-- 30. Tồn kho vật tư
 CREATE TABLE TonKhoVatTu (
-  MaVatTu      VARCHAR(10) NOT NULL,
-  MaHomestay   VARCHAR(10) NOT NULL,
-  SoLuongTon   INT         NOT NULL DEFAULT 0,
-  NgayCapNhat  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  CONSTRAINT PK_TonKhoVatTu PRIMARY KEY (MaVatTu, MaHomestay),
-  CONSTRAINT FK_TonKho_VatTu FOREIGN KEY (MaVatTu) REFERENCES VatTu(MaVatTu),
-  CONSTRAINT FK_TonKho_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay),
-  CONSTRAINT CK_TonKho_SoLuong CHECK (SoLuongTon >= 0)
+  MaVT         VARCHAR(10)  NOT NULL,
+  SoLuongTon   INT          NOT NULL DEFAULT 0,
+  NgayCapNhat  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT PK_TonKhoVatTu PRIMARY KEY (MaVT),
+  CONSTRAINT FK_TonKho_VatTu FOREIGN KEY (MaVT) REFERENCES VatTu(MaVT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 32. Giao dịch vật tư (nhập kho / xuất cho phòng)
+-- 31. Giao dịch vật tư (mỗi dòng là một vật tư của phiếu nhập PN… / phiếu xuất PX…)
 CREATE TABLE GiaoDichVatTu (
-  MaGDVT         VARCHAR(10)   NOT NULL,
-  MaVatTu        VARCHAR(10)   NOT NULL,
-  MaHomestay     VARCHAR(10)   NOT NULL,
-  Loai           ENUM('NHAP','XUAT') NOT NULL,
+  MaGDVT         INT           NOT NULL AUTO_INCREMENT,
+  MaPhieu        VARCHAR(20)   NOT NULL,
+  Loai           VARCHAR(10)   NOT NULL,              -- NHAP, XUAT
+  MaVT           VARCHAR(10)   NOT NULL,
   SoLuong        INT           NOT NULL,
-  DonGia         DECIMAL(15,0) NULL,
-  MaPhong        VARCHAR(10)   NULL,
+  DonGia         INT           NOT NULL DEFAULT 0,
+  MaPhong        INT           NULL,
   NhaCungCap     VARCHAR(150)  NULL,
-  NguoiThucHien  VARCHAR(10)   NULL,
-  ThoiGian       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   GhiChu         VARCHAR(255)  NULL,
+  NguoiThucHien  VARCHAR(10)   NULL,
+  ThoiGian       DATETIME      NOT NULL,
   CONSTRAINT PK_GiaoDichVatTu PRIMARY KEY (MaGDVT),
-  CONSTRAINT FK_GDVT_VatTu FOREIGN KEY (MaVatTu) REFERENCES VatTu(MaVatTu),
-  CONSTRAINT FK_GDVT_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay),
+  CONSTRAINT FK_GDVT_VatTu FOREIGN KEY (MaVT) REFERENCES VatTu(MaVT),
   CONSTRAINT FK_GDVT_Phong FOREIGN KEY (MaPhong) REFERENCES Phong(MaPhong),
   CONSTRAINT FK_GDVT_NguoiThucHien FOREIGN KEY (NguoiThucHien) REFERENCES NguoiDung(MaND),
-  CONSTRAINT CK_GDVT_SoLuong CHECK (SoLuong > 0)
+  INDEX IX_GDVT_MaPhieu (MaPhieu),
+  INDEX IX_GDVT_MaVT (MaVT),
+  INDEX IX_GDVT_ThoiGian (ThoiGian)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 33. Giao ca
+-- 32. Giao ca (người bàn giao / người nhận là MaNV)
 CREATE TABLE GiaoCa (
-  MaGiaoCa         VARCHAR(10)   NOT NULL,
+  MaGC             INT           NOT NULL AUTO_INCREMENT,
   MaCa             VARCHAR(10)   NOT NULL,
-  NgayCa           DATE          NOT NULL,
+  Ngay             DATE          NOT NULL,
   NguoiBanGiao     VARCHAR(10)   NOT NULL,
   NguoiNhan        VARCHAR(10)   NOT NULL,
-  TienMatHeThong   DECIMAL(15,0) NOT NULL DEFAULT 0,
-  TienMatThucDem   DECIMAL(15,0) NOT NULL DEFAULT 0,
-  ChenhLech        DECIMAL(15,0) NOT NULL DEFAULT 0,
-  NoiDungBanGiao   TEXT          NOT NULL,
-  GiaiTrinh        VARCHAR(500)  NULL,
-  TomTat           JSON          NULL,
-  TrangThai        ENUM('CHO_XAC_NHAN','DA_NHAN','SAI_LECH') NOT NULL DEFAULT 'CHO_XAC_NHAN',
-  ThoiGianGiao     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  TienMatHeThong   INT           NOT NULL,
+  TienMatThucDem   INT           NOT NULL,
+  ChenhLech        INT           NOT NULL,
+  NoiDung          TEXT          NOT NULL,
+  GiaiTrinh        TEXT          NULL,
+  TomTat           JSON          NOT NULL,
+  TrangThai        VARCHAR(20)   NOT NULL DEFAULT 'CHO_XAC_NHAN',
   ThoiGianNhan     DATETIME      NULL,
-  CONSTRAINT PK_GiaoCa PRIMARY KEY (MaGiaoCa),
+  GhiChuNguoiNhan  VARCHAR(500)  NULL,
+  ThoiGianGui      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  NgayCapNhat      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT PK_GiaoCa PRIMARY KEY (MaGC),
   CONSTRAINT FK_GiaoCa_CaTruc FOREIGN KEY (MaCa) REFERENCES CaTruc(MaCa),
-  CONSTRAINT FK_GiaoCa_NguoiBanGiao FOREIGN KEY (NguoiBanGiao) REFERENCES NguoiDung(MaND),
-  CONSTRAINT FK_GiaoCa_NguoiNhan FOREIGN KEY (NguoiNhan) REFERENCES NguoiDung(MaND)
+  CONSTRAINT FK_GiaoCa_NguoiBanGiao FOREIGN KEY (NguoiBanGiao) REFERENCES NhanVien(MaNV),
+  CONSTRAINT FK_GiaoCa_NguoiNhan FOREIGN KEY (NguoiNhan) REFERENCES NhanVien(MaNV)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 34. Yêu cầu phê duyệt (hoàn tiền, đền bù, giảm giá, bổ sung vật tư…)
+-- 33. Yêu cầu phê duyệt (giảm giá, đền bù, hoàn tiền, vật tư…)
 CREATE TABLE YeuCauPheDuyet (
-  MaYC             VARCHAR(10)   NOT NULL,
-  Loai             ENUM('HOAN_TIEN','DEN_BU','GIAM_GIA','DOI_GIA','BO_SUNG_VAT_TU','GIA_HAN') NOT NULL,
-  MaThamChieu      VARCHAR(20)   NULL,                -- MaDP, MaHoSo, MaVatTu…
-  SoTien           DECIMAL(15,0) NULL,
-  LyDo             VARCHAR(1000) NOT NULL,
-  DuLieu           JSON          NULL,                -- dữ liệu thêm theo loại (số lượng vật tư…)
-  AnhMinhChung     JSON          NULL,
-  NguoiDeXuat      VARCHAR(10)   NOT NULL,
-  NgayDeXuat       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  TrangThai        ENUM('CHO_DUYET','DA_DUYET','TU_CHOI','TRA_VE') NOT NULL DEFAULT 'CHO_DUYET',
-  NguoiDuyet       VARCHAR(10)   NULL,
-  YKienNguoiDuyet  VARCHAR(1000) NULL,
-  NgayDuyet        DATETIME      NULL,
+  MaYC           INT           NOT NULL AUTO_INCREMENT,
+  Loai           VARCHAR(20)   NOT NULL,
+  MaThamChieu    VARCHAR(20)   NOT NULL,
+  SoTien         INT           NOT NULL DEFAULT 0,
+  LyDo           VARCHAR(500)  NOT NULL,
+  DuLieu         JSON          NULL,
+  NguoiDeXuat    VARCHAR(10)   NULL,
+  TrangThai      VARCHAR(20)   NOT NULL DEFAULT 'CHO_DUYET',
+  NguoiDuyet     VARCHAR(10)   NULL,
+  YKien          VARCHAR(500)  NULL,
+  ThoiGianDuyet  DATETIME      NULL,
+  TrangThaiXuLy  VARCHAR(20)   NULL,
+  LichSu         JSON          NOT NULL,
+  NgayTao        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  NgayCapNhat    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT PK_YeuCauPheDuyet PRIMARY KEY (MaYC),
-  CONSTRAINT FK_YC_NguoiDeXuat FOREIGN KEY (NguoiDeXuat) REFERENCES NguoiDung(MaND),
-  CONSTRAINT FK_YC_NguoiDuyet FOREIGN KEY (NguoiDuyet) REFERENCES NguoiDung(MaND),
-  INDEX IX_YC_TrangThai (TrangThai, Loai)
+  CONSTRAINT FK_YCPD_NguoiDeXuat FOREIGN KEY (NguoiDeXuat) REFERENCES NguoiDung(MaND),
+  CONSTRAINT FK_YCPD_NguoiDuyet FOREIGN KEY (NguoiDuyet) REFERENCES NguoiDung(MaND),
+  INDEX IX_YCPD_TrangThai_Loai (TrangThai, Loai),
+  INDEX IX_YCPD_Loai_ThamChieu (Loai, MaThamChieu)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 35. Kỳ thuế doanh thu (BM06)
+-- 34. Báo cáo thuế doanh thu theo kỳ (LoaiKy: THANG/QUY, Ky: '2026-10' / '2026-Q4')
 CREATE TABLE ThueDoanhThu (
-  MaKyThue      INT           NOT NULL AUTO_INCREMENT,
-  MaHomestay    VARCHAR(10)   NOT NULL,
-  LoaiKy        ENUM('NGAY','THANG','NAM') NOT NULL,
-  TuNgay        DATE          NOT NULL,
-  DenNgay       DATE          NOT NULL,
-  TongDoanhThu  DECIMAL(15,0) NOT NULL DEFAULT 0,
-  TongThue      DECIMAL(15,0) NOT NULL DEFAULT 0,
-  NguoiLap      VARCHAR(10)   NULL,
-  NgayLap       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT PK_ThueDoanhThu PRIMARY KEY (MaKyThue),
-  CONSTRAINT FK_Thue_Homestay FOREIGN KEY (MaHomestay) REFERENCES Homestay(MaHomestay),
-  CONSTRAINT FK_Thue_NguoiLap FOREIGN KEY (NguoiLap) REFERENCES NguoiDung(MaND)
+  MaBC          INT          NOT NULL AUTO_INCREMENT,
+  LoaiKy        VARCHAR(10)  NOT NULL,
+  Ky            VARCHAR(7)   NOT NULL,
+  TongDoanhThu  INT          NOT NULL,
+  TongThueGTGT  INT          NOT NULL,
+  TongThueTNCN  INT          NOT NULL,
+  NguoiLap      VARCHAR(10)  NULL,
+  NgayLap       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT PK_ThueDoanhThu PRIMARY KEY (MaBC),
+  CONSTRAINT FK_Thue_NguoiLap FOREIGN KEY (NguoiLap) REFERENCES NguoiDung(MaND),
+  INDEX IX_Thue_Ky (LoaiKy, Ky)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 36. Chi tiết thuế theo hạng mục
+-- 35. Chi tiết thuế theo hạng mục
 CREATE TABLE ChiTietThueDoanhThu (
-  MaKyThue      INT           NOT NULL,
-  MaHangMuc     VARCHAR(5)    NOT NULL,
-  DoanhThu      DECIMAL(15,0) NOT NULL DEFAULT 0,
-  ThueSuatGTGT  DECIMAL(5,2)  NOT NULL DEFAULT 0,
-  ThueGTGT      DECIMAL(15,0) NOT NULL DEFAULT 0,
-  ThueSuatTNCN  DECIMAL(5,2)  NOT NULL DEFAULT 0,
-  ThueTNCN      DECIMAL(15,0) NOT NULL DEFAULT 0,
-  TongThue      DECIMAL(15,0) NOT NULL DEFAULT 0,
-  CONSTRAINT PK_ChiTietThue PRIMARY KEY (MaKyThue, MaHangMuc),
-  CONSTRAINT FK_CTThue_Ky FOREIGN KEY (MaKyThue) REFERENCES ThueDoanhThu(MaKyThue) ON DELETE CASCADE,
+  MaCT          INT           NOT NULL AUTO_INCREMENT,
+  MaBC          INT           NOT NULL,
+  MaHangMuc     VARCHAR(20)   NOT NULL,
+  DoanhThu      INT           NOT NULL,
+  ThueSuatGTGT  DECIMAL(5,2)  NOT NULL,
+  ThueGTGT      INT           NOT NULL,
+  ThueSuatTNCN  DECIMAL(5,2)  NOT NULL,
+  ThueTNCN      INT           NOT NULL,
+  CONSTRAINT PK_ChiTietThueDoanhThu PRIMARY KEY (MaCT),
+  CONSTRAINT FK_CTThue_BaoCao FOREIGN KEY (MaBC) REFERENCES ThueDoanhThu(MaBC),
   CONSTRAINT FK_CTThue_HangMuc FOREIGN KEY (MaHangMuc) REFERENCES HangMucDoanhThu(MaHangMuc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -651,7 +650,7 @@ CREATE TABLE ChiTietThueDoanhThu (
 -- NHÓM 5 – ĐÁNH GIÁ (Trọng) – 4 bảng
 -- =====================================================================
 
--- 37. Tiêu chí đánh giá (Vệ sinh, Thái độ phục vụ…)
+-- 36. Tiêu chí đánh giá (Vệ sinh, Thái độ phục vụ…)
 CREATE TABLE TieuChiDanhGia (
   MaTieuChi   VARCHAR(5)   NOT NULL,
   TenTieuChi  VARCHAR(100) NOT NULL,
@@ -659,7 +658,7 @@ CREATE TABLE TieuChiDanhGia (
   CONSTRAINT PK_TieuChiDanhGia PRIMARY KEY (MaTieuChi)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 38. Mức độ hài lòng
+-- 37. Mức độ hài lòng
 CREATE TABLE MucDoHaiLong (
   MaMucDo    VARCHAR(20) NOT NULL,
   TenMucDo   VARCHAR(50) NOT NULL,
@@ -667,12 +666,12 @@ CREATE TABLE MucDoHaiLong (
   CONSTRAINT PK_MucDoHaiLong PRIMARY KEY (MaMucDo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 39. Đánh giá (BM05) – mỗi đơn đặt phòng tối đa 1 đánh giá
+-- 38. Đánh giá (BM05) – mỗi đơn đặt phòng tối đa 1 đánh giá
 CREATE TABLE DanhGia (
   MaDG         VARCHAR(10)   NOT NULL,
   MaDP         VARCHAR(10)   NOT NULL,
   MaKH         VARCHAR(10)   NOT NULL,
-  MaHomestay   VARCHAR(10)   NOT NULL,
+  MaHomestay   INT           NOT NULL,
   SoSao        TINYINT       NOT NULL,
   YKien        VARCHAR(1000) NULL,
   NgayGui      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -691,7 +690,7 @@ CREATE TABLE DanhGia (
   CONSTRAINT CK_DanhGia_SoSao CHECK (SoSao BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 40. Chi tiết đánh giá theo tiêu chí
+-- 39. Chi tiết đánh giá theo tiêu chí
 CREATE TABLE ChiTietDanhGia (
   MaDG       VARCHAR(10) NOT NULL,
   MaTieuChi  VARCHAR(5)  NOT NULL,
