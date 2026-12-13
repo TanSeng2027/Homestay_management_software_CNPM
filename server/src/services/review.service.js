@@ -20,6 +20,7 @@ const DanhGia = require('../models/DanhGia');
 const ChiTietDanhGia = require('../models/ChiTietDanhGia');
 const TieuChiDanhGia = require('../models/TieuChiDanhGia');
 const MucDoHaiLong = require('../models/MucDoHaiLong');
+const { coverOf } = require('./search.service');
 
 const COMPLETED = BOOKING_STATUS.HOAN_TAT;
 
@@ -30,31 +31,32 @@ const REASON = Object.freeze({
   ALREADY_REVIEWED: 'ALREADY_REVIEWED',
 });
 
-// GHI CHÚ TẠM: đọc KhachHang/DatPhong bằng SQL ở đây vì model của Tài đang viết theo Sequelize.
+// Đọc KhachHang/DatPhong bằng SQL theo cột bảng của Tài (homestay của đơn lấy qua Phong.MaHomestay,
+// ảnh bìa lấy từ Homestay.HinhAnh). Alias giữ tên cũ (MaHomestay, MaTTDP, AnhBia) cho phần xử lý bên dưới.
 const repo = {
   async findCustomerByUser(maND, t = null) {
     return db.queryOne('SELECT MaKH, HoTen FROM KhachHang WHERE MaND = ?', [maND], t);
   },
 
   async findBookingOfCustomer(maDP, maKH, t = null) {
-    return db.queryOne(
-      `SELECT d.MaDP, d.MaKH, d.MaHomestay, d.MaPhong, d.MaTTDP,
+    const row = await db.queryOne(
+      `SELECT d.MaDP, d.MaKH, p.MaHomestay, d.MaPhong, d.MaTT AS MaTTDP,
               DATE_FORMAT(d.NgayNhan, '%Y-%m-%d') AS NgayNhan,
               DATE_FORMAT(d.NgayTra, '%Y-%m-%d') AS NgayTra,
               DATEDIFF(d.NgayTra, d.NgayNhan) AS SoDem,
               d.SoNguoiLon, d.SoTreEm, d.TongTienPhong,
-              h.TenHomestay, h.DiaChi,
-              p.SoPhong, lp.TenLoaiPhong,
-              (SELECT a.DuongDan FROM AnhHomestay a WHERE a.MaHomestay = d.MaHomestay
-                ORDER BY a.LaAnhBia DESC, a.ThuTu ASC LIMIT 1) AS AnhBia
+              h.TenHomestay, h.DiaChi, h.HinhAnh,
+              p.SoPhong, lp.TenLoaiPhong
          FROM DatPhong d
-         JOIN Homestay h ON h.MaHomestay = d.MaHomestay
-         LEFT JOIN Phong p ON p.MaPhong = d.MaPhong
+         JOIN Phong p ON p.MaPhong = d.MaPhong
+         JOIN Homestay h ON h.MaHomestay = p.MaHomestay
          LEFT JOIN LoaiPhong lp ON lp.MaLoaiPhong = p.MaLoaiPhong
         WHERE d.MaDP = ? AND d.MaKH = ?`,
       [maDP, maKH],
       t,
     );
+    if (row) row.anhBia = coverOf(row.hinhAnh);
+    return row;
   },
 };
 

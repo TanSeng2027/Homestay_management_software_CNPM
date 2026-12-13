@@ -1,7 +1,9 @@
 // Người phụ trách: Lữ Chiến Tấn Sang
-// Xác thực JWT. Gắn req.user = { maND, hoTen, email, maVT, tenVT } khi token hợp lệ.
+// Xác thực JWT. Gắn req.user = { maND, hoTen, email, maVT, tenVT, vaiTro } khi token hợp lệ.
+//   vaiTro là mã dài (KHACH_HANG, LE_TAN, CHU_HOMESTAY…) tương ứng maVT (KH, LT, CH…).
 //
 //   const { auth, optionalAuth, requireRole } = require('../middlewares/auth');
+//   const auth = require('../middlewares/auth');   // cũng được: export mặc định chính là `auth`
 //   router.get('/me', auth, controller.getMe);
 //   router.get('/homestays', optionalAuth, controller.search);   // khách vãng lai vẫn xem được
 //   router.get('/bookings/mine', auth, requireRole(ROLE.KHACH_HANG), controller.mine);
@@ -11,6 +13,12 @@ const env = require('../config/env');
 const AppError = require('../utils/AppError');
 const { ERR } = require('../constants/errorCodes');
 const NguoiDung = require('../models/NguoiDung');
+const { ROLE } = require('../constants/permissions');
+
+// maVT (KH, LT…) -> mã vai trò dài (KHACH_HANG, LE_TAN…) để code dùng user.vaiTro chạy được
+const VAI_TRO_BY_MA_VT = Object.freeze(
+  Object.fromEntries(Object.entries(ROLE).map(([vaiTro, maVT]) => [maVT, vaiTro])),
+);
 
 function signToken(user) {
   return jwt.sign({ sub: user.maND, maVT: user.maVT }, env.jwt.secret, {
@@ -45,6 +53,7 @@ async function resolveUser(token) {
     email: user.email,
     maVT: user.maVT,
     tenVT: user.tenVT,
+    vaiTro: VAI_TRO_BY_MA_VT[user.maVT] || user.maVT,
   };
 }
 
@@ -81,4 +90,12 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { auth, optionalAuth, requireRole, signToken };
+// Export mặc định là middleware `auth`, kèm các hàm khác làm thuộc tính
+// để cả `require('../middlewares/auth')` lẫn `const { auth } = require(...)` đều dùng được.
+auth.auth = auth;
+auth.optionalAuth = optionalAuth;
+auth.requireRole = requireRole;
+auth.signToken = signToken;
+auth.VAI_TRO_BY_MA_VT = VAI_TRO_BY_MA_VT;
+
+module.exports = auth;

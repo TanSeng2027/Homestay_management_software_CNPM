@@ -40,6 +40,15 @@ function stripSensitive(obj) {
   return copy;
 }
 
+const MA_BAN_GHI_MAX = 255; // độ dài cột NhatKyHeThong.MaBanGhi
+
+/** Mã bản ghi về chuỗi, cắt bớt nếu quá dài (vd danh sách nhiều mã giao dịch) để không làm hỏng transaction. */
+function normalizeRecordId(maBanGhi) {
+  if (maBanGhi === null || maBanGhi === undefined) return null;
+  const text = String(maBanGhi);
+  return text.length > MA_BAN_GHI_MAX ? `${text.slice(0, MA_BAN_GHI_MAX - 1)}…` : text;
+}
+
 async function log(maND, hanhDong, bang, maBanGhi, truoc = null, sau = null, options = {}) {
   const { t = null, ip = null, maCN = null } = options;
   const entry = {
@@ -47,7 +56,7 @@ async function log(maND, hanhDong, bang, maBanGhi, truoc = null, sau = null, opt
     maCN,
     hanhDong,
     bang,
-    maBanGhi,
+    maBanGhi: normalizeRecordId(maBanGhi),
     giaTriTruoc: stripSensitive(truoc),
     giaTriSau: stripSensitive(sau),
     diaChiIP: ip,
@@ -94,7 +103,7 @@ async function exportCsv(filters) {
   const lines = rows.map((r) =>
     [r.thoiGian, r.hoTen, r.tenVT, r.tenCN, r.hanhDong, r.bang, r.maBanGhi, r.diaChiIP].map(csvCell).join(','),
   );
-  return `﻿${[header.join(','), ...lines].join('\r\n')}`;
+  return `\uFEFF${[header.join(','), ...lines].join('\r\n')}`;
 }
 
 /** Lấy maND và IP từ request – tiện truyền vào log(). */

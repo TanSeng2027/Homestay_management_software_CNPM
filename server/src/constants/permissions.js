@@ -5,6 +5,10 @@
 // Dùng trong route:
 //   const { CN, ACTION } = require('../constants/permissions');
 //   router.post('/', auth, can(CN.DAT_PHONG, ACTION.THEM), validate(schema.create), controller.create);
+//
+// Phần của Tài, Nhân, Nam gọi theo tên nghiệp vụ, vẫn dùng được (xem khối P bên dưới):
+//   const P = require('../constants/permissions');
+//   router.get('/', auth, can(P.QUAN_LY_PHONG, 'XEM'), ctrl.list);
 
 const CN = Object.freeze({
   // Nhóm Hệ thống
@@ -39,6 +43,34 @@ const CN = Object.freeze({
   BAO_CAO: 'CN19', // UC23 – Báo cáo, tổng quan
   KIEM_DUYET_HOMESTAY: 'CN20', // UC25
   QUAN_LY_DANH_GIA: 'CN21', // UC26
+
+  // Bổ sung khi ráp nối phần Tài, Nhân, Nam
+  DAT_PHONG_TRUC_TUYEN: 'CN22', // UC07, UC08, UC10 – Khách tự đặt / xem / hủy đơn của mình (lễ tân đặt hộ)
+  CHAM_CONG: 'CN23', // MH20 – Ca của tôi, chấm công vào/ra, xin đổi ca (mọi nhân viên)
+});
+
+// Tên nghiệp vụ mà route của Tài, Nhân, Nam dùng -> mã chức năng trong bảng ChucNang.
+// Một mã CN có thể gánh nhiều tên. Thêm tên mới thì thêm vào đây, không cần thêm dòng PhanQuyen.
+const P = Object.freeze({
+  QUAN_LY_HOMESTAY: CN.HOMESTAY,
+  QUAN_LY_PHONG: CN.PHONG,
+  DANH_MUC_DICH_VU: CN.DICH_VU,
+  NHAN_SU: CN.NHAN_SU,
+  DAT_PHONG: CN.DAT_PHONG_TRUC_TUYEN,
+  XAC_NHAN_DAT_PHONG: CN.DAT_PHONG,
+  QUAN_LY_KHACH_HANG: CN.KHACH_HANG,
+  NHAN_PHONG: CN.LUU_TRU,
+  TRA_PHONG: CN.LUU_TRU,
+  THANH_TOAN: CN.THANH_TOAN,
+  HOA_DON: CN.THANH_TOAN,
+  GHI_NHAN_DICH_VU: CN.GHI_NHAN_DICH_VU,
+  DON_PHONG: CN.BUONG_PHONG,
+  VAT_TU: CN.VAT_TU,
+  GIAO_CA: CN.GIAO_CA,
+  CHAM_CONG: CN.CHAM_CONG,
+  PHE_DUYET: CN.PHE_DUYET,
+  GIAO_DICH: CN.GIAO_DICH,
+  BAO_CAO: CN.BAO_CAO,
 });
 
 // Tên khóa trùng tên cột trong bảng PhanQuyen (Xem, Them, Sua, Xoa, Duyet, Xuat) sau khi hạ chữ đầu.
@@ -74,4 +106,4 @@ const STAFF_ROLES = Object.freeze([
   ROLE.QUAN_TRI,
 ]);
 
-module.exports = { CN, ACTION, ACTIONS, ROLE, STAFF_ROLES };
+module.exports = { ...P, P, CN, ACTION, ACTIONS, ROLE, STAFF_ROLES };

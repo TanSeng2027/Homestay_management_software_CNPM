@@ -7,9 +7,9 @@
 //   (đơn A trùng khoảng [ngayNhan, ngayTra) khi A.NgayNhan < ngayTra VÀ A.NgayTra > ngayNhan).
 // - Giá "từ" của homestay = giá/đêm thấp nhất trong các phòng phù hợp.
 //
-// GHI CHÚ TẠM: phần đọc Homestay/Phong/DatPhong viết SQL ngay trong `repo` bên dưới vì model của Tài
-// (Homestay, Phong) đang viết theo Sequelize – dự án dùng mysql2. Khi Tài chuyển model sang mysql2 và có
-// hàm kiểm tra phòng trống, thay các hàm trong `repo` bằng hàm của Tài, phần còn lại giữ nguyên.
+// Phần đọc Homestay/Phong/DatPhong viết SQL trong `repo` bên dưới, theo cột của bảng Tài
+// (Phong.GiaPhong, Phong.MaTT, DatPhong.MaTT, ảnh trong Homestay.HinhAnh). Cột trả về giữ alias cũ
+// (GiaMoiDem, AnhDaiDien…) để phần xử lý phía dưới không phải đổi.
 
 const db = require('../config/db');
 const AppError = require('../utils/AppError');
@@ -41,6 +41,21 @@ function toArray(value) {
   return [];
 }
 
+/** Cột Homestay.HinhAnh: [{ duongDan, laAnhBia }] (hoặc mảng chuỗi) -> danh sách ảnh, ảnh bìa đứng đầu. */
+function imagesOf(value) {
+  const list = toArray(value)
+    .map((img, i) => (typeof img === 'string' ? { duongDan: img, laAnhBia: i === 0 } : img))
+    .filter((img) => img && img.duongDan)
+    .map((img, i) => ({ maAnh: i + 1, duongDan: img.duongDan, laAnhBia: Boolean(img.laAnhBia) }));
+  return list.sort((a, b) => Number(b.laAnhBia) - Number(a.laAnhBia));
+}
+
+/** Đường dẫn ảnh bìa (hoặc null). */
+function coverOf(value) {
+  const [first] = imagesOf(value);
+  return first ? first.duongDan : null;
+}
+
 /** Số đêm giữa hai ngày 'YYYY-MM-DD'. */
 function countNights(ngayNhan, ngayTra) {
   if (!ngayNhan || !ngayTra) return 0;
@@ -61,7 +76,7 @@ function freeRoomCondition(alias, ngayNhan, ngayTra) {
     sql: ` AND NOT EXISTS (
              SELECT 1 FROM DatPhong d
               WHERE d.MaPhong = ${alias}.MaPhong
-                AND d.MaTTDP IN (?)
+                AND d.MaTT IN (?)
                 AND d.NgayNhan < ? AND d.NgayTra > ?)`,
     params: [ACTIVE_BOOKING_STATUSES, ngayTra, ngayNhan],
   };
@@ -78,7 +93,7 @@ const repo = {
 
     // 1) Điều kiện trên phòng (gộp theo homestay ở bảng con `pr`)
     const free = freeRoomCondition('p', ngayNhan, ngayTra);
-    let roomWhere = 'p.MaTTPhong <> ?';
+    let roomWhere = 'p.MaTT <> ?';
     const roomParams = [MAINTENANCE];
     if (soKhach) {
       roomWhere += ' AND p.SucChua >= ?';
@@ -118,7 +133,7 @@ const repo = {
     const from = `
       FROM Homestay h
       JOIN (
-        SELECT p.MaHomestay, MIN(p.GiaMoiDem) AS GiaTu, COUNT(*) AS SoPhongTrong
+        SELECT p.MaHomestay, MIN(p.GiaPhong) AS GiaTu, COUNT(*) AS SoPhongTrong
           FROM Phong p
           JOIN LoaiPhong lp ON lp.MaLoaiPhong = p.MaLoaiPhong
          WHERE ${roomWhere}
@@ -141,9 +156,7 @@ const repo = {
     const allParams = [...roomParams, ...params];
     const countRow = await db.queryOne(`SELECT COUNT(*) AS Tong ${from}`, allParams);
     const rows = await db.query(
-      `SELECT h.MaHomestay, h.TenHomestay, h.DiaChi, h.KhuVuc, h.MoTa, h.TienNghi,
-              (SELECT a.DuongDan FROM AnhHomestay a WHERE a.MaHomestay = h.MaHomestay
-                ORDER BY a.LaAnhBia DESC, a.ThuTu ASC LIMIT 1) AS AnhBia,
+      `SELECT h.MaHomestay, h.TenHomestay, h.DiaChi, h.KhuVuc, h.MoTa, h.TienNghi, h.HinhAnh,
               pr.GiaTu, pr.SoPhongTrong,
               COALESCE(r.DiemTB, 0) AS DiemTB, COALESCE(r.SoDanhGia, 0) AS SoDanhGia
        ${from}
@@ -157,38 +170,34 @@ const repo = {
   async findApprovedHomestay(maHomestay) {
     return db.queryOne(
       `SELECT MaHomestay, TenHomestay, DiaChi, KhuVuc, MoTa, TienNghi,
-              TIME_FORMAT(GioNhanPhong, '%H:%i') AS GioNhanPhong,
-              TIME_FORMAT(GioTraPhong, '%H:%i') AS GioTraPhong,
-              Hotline, Email
+              GioNhanPhong, GioTraPhong, Hotline, Email
          FROM Homestay WHERE MaHomestay = ? AND TrangThaiDuyet = ?`,
       [maHomestay, APPROVED],
     );
   },
 
   async findImages(maHomestay) {
-    return db.query(
-      'SELECT MaAnh, DuongDan, LaAnhBia FROM AnhHomestay WHERE MaHomestay = ? ORDER BY LaAnhBia DESC, ThuTu ASC',
-      [maHomestay],
-    );
+    const row = await db.queryOne('SELECT HinhAnh FROM Homestay WHERE MaHomestay = ?', [maHomestay]);
+    return row ? imagesOf(row.hinhAnh) : [];
   },
 
   /** Mọi phòng (trừ bảo trì) của homestay, kèm cờ BiTrung khi có ngày. */
   async findRooms(maHomestay, ngayNhan, ngayTra) {
     const hasDates = Boolean(ngayNhan && ngayTra);
     const busy = hasDates
-      ? `EXISTS (SELECT 1 FROM DatPhong d WHERE d.MaPhong = p.MaPhong AND d.MaTTDP IN (?)
+      ? `EXISTS (SELECT 1 FROM DatPhong d WHERE d.MaPhong = p.MaPhong AND d.MaTT IN (?)
                   AND d.NgayNhan < ? AND d.NgayTra > ?)`
       : '0';
     const params = hasDates ? [ACTIVE_BOOKING_STATUSES, ngayTra, ngayNhan] : [];
     return db.query(
-      `SELECT p.MaPhong, p.SoPhong, p.Tang, p.SucChua, p.GiaMoiDem,
+      `SELECT p.MaPhong, p.SoPhong, p.Tang, p.SucChua, p.GiaPhong AS GiaMoiDem,
               lp.MaLoaiPhong, lp.TenLoaiPhong, lp.DienTich, lp.LoaiGiuong, lp.TienNghi AS TienNghiPhong,
-              lp.AnhDaiDien, lp.MoTa AS MoTaLoaiPhong,
+              lp.HinhAnh AS AnhDaiDien, lp.MoTa AS MoTaLoaiPhong,
               ${busy} AS BiTrung
          FROM Phong p
          JOIN LoaiPhong lp ON lp.MaLoaiPhong = p.MaLoaiPhong
-        WHERE p.MaHomestay = ? AND p.MaTTPhong <> ?
-        ORDER BY p.GiaMoiDem ASC, p.SoPhong ASC`,
+        WHERE p.MaHomestay = ? AND p.MaTT <> ?
+        ORDER BY p.GiaPhong ASC, p.SoPhong ASC`,
       [...params, maHomestay, MAINTENANCE],
     );
   },
@@ -232,7 +241,7 @@ async function search(query = {}) {
     diaChi: r.diaChi,
     khuVuc: r.khuVuc,
     moTa: r.moTa,
-    anhBia: r.anhBia || null,
+    anhBia: r.anhBia || coverOf(r.hinhAnh),
     tienNghi: toArray(r.tienNghi),
     diemTB: Number(r.diemTB) || 0,
     soDanhGia: Number(r.soDanhGia) || 0,
@@ -362,4 +371,4 @@ async function getDetail(maHomestay, query = {}) {
   };
 }
 
-module.exports = { search, getDetail, countNights, toArray, groupRoomsByType, repo };
+module.exports = { search, getDetail, countNights, toArray, imagesOf, coverOf, groupRoomsByType, repo };

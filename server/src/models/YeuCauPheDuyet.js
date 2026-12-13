@@ -9,9 +9,9 @@ module.exports = (sequelize, DataTypes) => {
       SoTien: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       LyDo: { type: DataTypes.STRING(500), allowNull: false },
       DuLieu: { type: DataTypes.JSON }, // thông tin thêm theo loại (số lượng vật tư, ngày đổi ca…)
-      NguoiDeXuat: { type: DataTypes.INTEGER },
+      NguoiDeXuat: { type: DataTypes.STRING(10) },
       TrangThai: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'CHO_DUYET' },
-      NguoiDuyet: { type: DataTypes.INTEGER },
+      NguoiDuyet: { type: DataTypes.STRING(10) },
       YKien: { type: DataTypes.STRING(500) },
       ThoiGianDuyet: { type: DataTypes.DATE },
       TrangThaiXuLy: { type: DataTypes.STRING(20) }, // việc sau duyệt, ví dụ hoàn tiền: CHO_XU_LY | DA_XU_LY

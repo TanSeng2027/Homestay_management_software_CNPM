@@ -265,7 +265,15 @@ async function totalRevenue(from, to) {
 
 async function averageRating(from, to) {
   const { DanhGia } = models;
-  if (!DanhGia) return null;
+  if (!DanhGia) {
+    // Bảng DanhGia của Trọng đọc bằng SQL (không có model Sequelize): điểm TB các đánh giá đang hiển thị
+    if (typeof db.queryOne !== 'function') return null;
+    const row = await db.queryOne(
+      "SELECT AVG(SoSao) AS DiemTB FROM DanhGia WHERE TrangThai = 'HIEN_THI' AND NgayGui >= ? AND NgayGui < ?",
+      [atTime(from), atTime(to)],
+    );
+    return row && row.diemTB !== null ? Math.round(Number(row.diemTB) * 10) / 10 : null;
+  }
   const attrs = DanhGia.getAttributes();
   const starCol = ['SoSao', 'MucHaiLong', 'DiemTong'].find((c) => attrs[c]);
   const timeCol = ['NgayDanhGia', 'NgayTao', 'createdAt'].find((c) => attrs[c]);

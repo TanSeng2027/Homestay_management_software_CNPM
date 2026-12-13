@@ -15,8 +15,15 @@
 // Tham số `t` luôn đứng cuối và có thể bỏ trống: khi không có `t`, câu lệnh chạy trên pool.
 // Tên cột trong CSDL viết PascalCase (MaND, HoTen); kết quả trả về được đổi sang camelCase
 // bằng cách hạ chữ cái đầu (MaND -> maND, HoTen -> hoTen) để dùng thống nhất ở JS và API.
+//
+// Dùng chung với Sequelize (model của Tài, Nhân, Nam – nạp qua models/index.js):
+//   const { sequelize } = require('../config/db');
+//   db.transaction() mở transaction của Sequelize, nên trong cùng một `t` có thể gọi lẫn
+//   Model.create({...}, { transaction: t }) và db.query(sql, params, t) – cả hai chạy chung
+//   một kết nối, cùng commit hoặc cùng rollback.
 
 const mysql = require('mysql2/promise');
+const { Sequelize } = require('sequelize');
 const env = require('./env');
 
 const pool = mysql.createPool({
@@ -31,6 +38,29 @@ const pool = mysql.createPool({
   timezone: '+07:00',
   decimalNumbers: true,
 });
+
+const sequelize = new Sequelize(env.db.database, env.db.user, env.db.password, {
+  host: env.db.host,
+  port: env.db.port,
+  dialect: 'mysql',
+  timezone: '+07:00',
+  logging: false,
+  dialectOptions: { charset: 'utf8mb4', decimalNumbers: true },
+  define: { freezeTableName: true, timestamps: false },
+  pool: { max: 10, min: 0, idle: 10000 },
+});
+
+/** `t` là transaction của Sequelize (có thuộc tính connection kiểu mysql2 callback). */
+function isSequelizeTransaction(t) {
+  return Boolean(t && t.sequelize && t.connection);
+}
+
+/** Lấy đối tượng có hàm query() trả Promise ứng với `t`. */
+function executorOf(t) {
+  if (!t) return pool;
+  if (isSequelizeTransaction(t)) return t.connection.promise();
+  return t; // kết nối mysql2/promise (tương thích ngược)
+}
 
 function toCamelKey(key) {
   return key.charAt(0).toLowerCase() + key.slice(1);
@@ -51,7 +81,7 @@ function camelizeRow(row) {
  * - INSERT/UPDATE/DELETE: trả về ResultSetHeader ({ affectedRows, insertId, ... }).
  */
 async function query(sql, params = [], t = null) {
-  const executor = t || pool;
+  const executor = executorOf(t);
   const [result] = await executor.query(sql, params);
   if (Array.isArray(result)) return result.map(camelizeRow);
   return result;
@@ -64,24 +94,12 @@ async function queryOne(sql, params = [], t = null) {
 }
 
 /**
- * Bọc nhiều thao tác trong một transaction. Nếu `fn` ném lỗi thì rollback.
+ * Bọc nhiều thao tác trong một transaction (của Sequelize). Nếu `fn` ném lỗi thì rollback.
  * Nếu đã có `outerT` (đang ở trong transaction khác) thì chạy luôn trên transaction đó.
  */
 async function transaction(fn, outerT = null) {
   if (outerT) return fn(outerT);
-
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
-    const result = await fn(conn);
-    await conn.commit();
-    return result;
-  } catch (err) {
-    await conn.rollback();
-    throw err;
-  } finally {
-    conn.release();
-  }
+  return sequelize.transaction((t) => fn(t));
 }
 
 /** maVT -> MaVT, soLanSai -> SoLanSai (ngược với camelizeRow). */
@@ -111,11 +129,14 @@ async function ping() {
 }
 
 async function close() {
-  await pool.end();
+  await Promise.all([pool.end(), sequelize.close()]);
 }
 
 module.exports = {
   pool,
+  sequelize,
+  Sequelize,
+  isSequelizeTransaction,
   query,
   queryOne,
   transaction,

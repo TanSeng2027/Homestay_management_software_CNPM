@@ -12,7 +12,7 @@ module.exports = (sequelize, DataTypes) => {
       Hotline: { type: DataTypes.STRING(20) },
       TienNghi: { type: DataTypes.JSON, allowNull: false, defaultValue: [] }, // ['WIFI', 'BEP_AN', ...]
       HinhAnh: { type: DataTypes.JSON, allowNull: false, defaultValue: [] }, // [{ duongDan, laAnhBia }]
-      MaChuSoHuu: { type: DataTypes.INTEGER }, // MaND của Chủ Homestay
+      MaChuSoHuu: { type: DataTypes.STRING(10) }, // MaND của Chủ Homestay
       TrangThaiDuyet: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'NHAP' },
       LyDoTuChoi: { type: DataTypes.STRING(500) },
       NgayGuiDuyet: { type: DataTypes.DATE },

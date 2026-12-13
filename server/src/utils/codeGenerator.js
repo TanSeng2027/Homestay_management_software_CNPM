@@ -9,6 +9,10 @@
 //   });
 //
 // Thêm loại mã mới: thêm 1 dòng vào PREFIX (tiền tố, bảng, cột khóa).
+//
+// Với model Sequelize (phần Tài, Nhân, Nam) gọi kiểu ngắn:
+//   const codeGenerator = require('../utils/codeGenerator');
+//   const maDP = await codeGenerator.generate(DatPhong, 'MaDP', 'DP', t);
 
 const db = require('../config/db');
 
@@ -16,15 +20,14 @@ const PREFIX = Object.freeze({
   NGUOI_DUNG: { prefix: 'ND', table: 'NguoiDung', column: 'MaND' },
   KHACH_HANG: { prefix: 'KH', table: 'KhachHang', column: 'MaKH' },
   NHAN_VIEN: { prefix: 'NV', table: 'NhanVien', column: 'MaNV' },
-  HOMESTAY: { prefix: 'HM', table: 'Homestay', column: 'MaHomestay' },
   DAT_PHONG: { prefix: 'DP', table: 'DatPhong', column: 'MaDP' },
   HO_SO_LUU_TRU: { prefix: 'HS', table: 'HoSoLuuTru', column: 'MaHoSo' },
   HOA_DON: { prefix: 'HD', table: 'HoaDon', column: 'MaHD' },
   GIAO_DICH: { prefix: 'GD', table: 'GiaoDichThanhToan', column: 'MaGD' },
   DANH_GIA: { prefix: 'DG', table: 'DanhGia', column: 'MaDG' },
-  YEU_CAU_DUYET: { prefix: 'YC', table: 'YeuCauPheDuyet', column: 'MaYC' },
-  GIAO_CA: { prefix: 'GC', table: 'GiaoCa', column: 'MaGiaoCa' },
-  GIAO_DICH_VAT_TU: { prefix: 'VX', table: 'GiaoDichVatTu', column: 'MaGDVT' },
+  PHIEU_NHAP_VAT_TU: { prefix: 'PN', table: 'GiaoDichVatTu', column: 'MaPhieu' },
+  PHIEU_XUAT_VAT_TU: { prefix: 'PX', table: 'GiaoDichVatTu', column: 'MaPhieu' },
+  // Homestay, Phong, LoaiPhong, DichVu, YeuCauPheDuyet, GiaoCa dùng khóa số tự tăng – không cần sinh mã.
 });
 
 const DIGITS = 6;
@@ -53,4 +56,22 @@ async function generateCode(kind, t = null) {
   return formatCode(prefix, last + 1);
 }
 
-module.exports = { generateCode, formatCode, PREFIX };
+/** Tên bảng của một model Sequelize (getTableName() có thể trả về chuỗi hoặc { tableName }). */
+function tableNameOf(Model) {
+  const name = typeof Model.getTableName === 'function' ? Model.getTableName() : Model.tableName;
+  return typeof name === 'string' ? name : name.tableName;
+}
+
+/**
+ * Kiểu ngắn cho model Sequelize: generate(DatPhong, 'MaDP', 'DP', t) -> 'DP000123'.
+ * @param {object} Model   Model Sequelize (hoặc tên bảng dạng chuỗi)
+ * @param {string} column  Cột khóa
+ * @param {string} prefix  Tiền tố mã
+ * @param {object} [t]     Transaction đang mở (nên có)
+ */
+async function generate(Model, column, prefix, t = null) {
+  const table = typeof Model === 'string' ? Model : tableNameOf(Model);
+  return generateCode({ prefix, table, column }, t);
+}
+
+module.exports = { generateCode, generate, formatCode, PREFIX };

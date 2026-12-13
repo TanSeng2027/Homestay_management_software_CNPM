@@ -1,5 +1,6 @@
 // Khách hàng (MH39) và tìm/tạo hồ sơ khách khi đặt phòng (UC08).
 const { Op } = require('sequelize');
+const db = require('../config/db');
 const models = require('../models');
 const AppError = require('../utils/AppError');
 const auditLogService = require('./auditLog.service');
@@ -125,6 +126,13 @@ async function getCustomerDetail(maKH) {
   let danhGias = [];
   if (models.DanhGia && bookings.length) {
     danhGias = await models.DanhGia.findAll({ where: { MaDP: { [Op.in]: bookings.map((b) => b.MaDP) } } });
+  } else if (bookings.length) {
+    // Bảng DanhGia của Trọng đọc bằng SQL; trả về PascalCase như các bảng khác của màn MH39
+    const rows = await db.query(
+      "SELECT MaDG, MaDP, SoSao, YKien, NgayGui FROM DanhGia WHERE MaDP IN (?) AND TrangThai <> 'DA_XOA' ORDER BY NgayGui DESC",
+      [bookings.map((b) => b.MaDP)],
+    );
+    danhGias = rows.map((r) => ({ MaDG: r.maDG, MaDP: r.maDP, SoSao: r.soSao, YKien: r.yKien, NgayGui: r.ngayGui }));
   }
 
   return { ...summarize(customer, bookings, spending), datPhongs: bookings, danhGias };
