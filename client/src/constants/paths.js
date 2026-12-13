@@ -34,3 +34,17 @@ Object.assign(PATHS, {
   SERVICE_CATALOG: '/quan-ly/dich-vu', // MH40
   CLEANING: '/buong-phong/phong-can-don', // MH19
 });
+
+// Nam – phê duyệt, tài chính, báo cáo, nhân sự, vật tư, giao ca
+Object.assign(PATHS, {
+  STAFF_SHIFTS: '/quan-ly/nhan-vien', // MH14
+  MY_SHIFTS: '/ca-cua-toi', // MH42
+  SUPPLIES: '/buong-phong/vat-tu', // MH20 (MH19 đã trỏ tới đường dẫn này)
+  SUPPLY_APPROVAL: '/quan-ly/kho-vat-tu', // MH43
+  APPROVALS: '/quan-ly/phe-duyet', // MH22
+  TRANSACTIONS: '/ke-toan/giao-dich', // MH23
+  REVENUE_REPORT: '/ke-toan/bao-cao-doanh-thu', // MH25
+  DASHBOARD: '/quan-ly/tong-quan', // MH26
+  OCCUPANCY_REPORT: '/quan-ly/bao-cao-cong-suat', // MH44
+  HANDOVER: '/giao-ca', // MH21
+});

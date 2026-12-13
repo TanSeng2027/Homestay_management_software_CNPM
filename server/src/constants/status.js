@@ -102,3 +102,20 @@ Object.assign(module.exports, {
   INSPECTION_RESULT,
   APPROVAL_STATE,
 });
+
+// ---- Nam: phê duyệt, nhân sự, vật tư, giao ca ----
+const APPROVAL_STATUS = Object.freeze({ CHO_DUYET: 'CHO_DUYET', DA_DUYET: 'DA_DUYET', TU_CHOI: 'TU_CHOI', TRA_VE: 'TRA_VE' });
+const APPROVAL_TYPE = Object.freeze({
+  HOAN_TIEN: 'HOAN_TIEN',
+  DEN_BU: 'DEN_BU',
+  GIAM_GIA: 'GIAM_GIA',
+  DOI_CHINH_SACH_GIA: 'DOI_CHINH_SACH_GIA',
+  GIA_HAN: 'GIA_HAN',
+  VAT_TU: 'VAT_TU',
+  DOI_CA: 'DOI_CA',
+});
+const ATTENDANCE_STATUS = Object.freeze({ DUNG_GIO: 'DUNG_GIO', DI_TRE: 'DI_TRE', VANG: 'VANG' });
+const SUPPLY_TX_TYPE = Object.freeze({ NHAP: 'NHAP', XUAT: 'XUAT' });
+const HANDOVER_STATUS = Object.freeze({ CHO_XAC_NHAN: 'CHO_XAC_NHAN', DA_NHAN: 'DA_NHAN', SAI_LECH: 'SAI_LECH' });
+
+Object.assign(module.exports, { APPROVAL_STATUS, APPROVAL_TYPE, ATTENDANCE_STATUS, SUPPLY_TX_TYPE, HANDOVER_STATUS });
