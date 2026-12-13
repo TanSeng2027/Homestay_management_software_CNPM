@@ -20,7 +20,7 @@ export default function HomestayCard({ item, variant = 'grid', linkSearch = '', 
 
   if (variant === 'list') {
     return (
-      <article className={`hs-card hs-card--list${highlighted ? ' is-highlighted' : ''}`} {...hover}>
+      <article id={`hs-${item.maHomestay}`} className={`hs-card hs-card--list${highlighted ? ' is-highlighted' : ''}`} {...hover}>
         <Link to={to} className="hs-card__media" tabIndex={-1} aria-hidden>
           <HomestayImage src={item.anhBia} seed={item.maHomestay} alt="" />
         </Link>

@@ -9,6 +9,7 @@ import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import './styles/tokens.css';
 import './styles/global.css';
+import './styles/customer-pages.css';
 import './styles/pages.css';
 import App from './App';
 
