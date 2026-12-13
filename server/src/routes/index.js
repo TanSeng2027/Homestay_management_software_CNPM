@@ -17,8 +17,8 @@ router.use('/audit-logs', require('./auditLog.routes'));
 router.use('/moderation', require('./moderation.routes'));
 
 // ===== Trọng – search, review =====
-// router.use('/homestays', require('./search.routes'));
-// router.use('/reviews', require('./review.routes'));
+router.use('/homestays', require('./search.routes'));
+router.use('/reviews', require('./review.routes'));
 
 // ===== Tài – homestay, room, booking, customer =====
 // router.use('/homestays', require('./homestay.routes'));

@@ -1,0 +1,85 @@
+/* Người phụ trách: Nguyễn Đức Trọng
+   Design system Homestay Góc Nhỏ: mọi màu, cỡ chữ, khoảng cách đều lấy từ đây.
+   Trang nào cũng dùng var(--ten-bien), không ghi mã màu trực tiếp để đổi giao diện một chỗ là xong. */
+
+:root {
+  /* Màu chính – xanh ngọc: nút chính, link, mục menu đang chọn */
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-light: #f0fdfa; /* nền nhạt */
+  --color-primary-border: #99f6e4;
+
+  /* Màu nhấn – cam đất: giá tiền, số sao, nút phụ quan trọng */
+  --color-accent: #d97706;
+  --color-accent-light: #fffbeb;
+
+  /* Nền, thẻ, viền, chữ */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-disabled: #94a3b8;
+
+  /* Trạng thái */
+  --color-error: #dc2626;
+  --color-error-light: #fef2f2;
+  --color-warning: #d97706;
+  --color-warning-light: #fffbeb;
+  --color-success: #16a34a;
+  --color-success-light: #f0fdf4;
+  --color-info: #2563eb;
+  --color-info-light: #eff6ff;
+  --color-purple: #7c3aed;
+  --color-purple-light: #f5f3ff;
+  --color-gray-light: #f1f5f9;
+
+  /* Chữ: Be Vietnam Pro – tiêu đề trang 28, tiêu đề thẻ 18, nội dung 14–16, chú thích 12 */
+  --font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-size-page-title: 28px;
+  --font-size-card-title: 18px;
+  --font-size-body: 14px;
+  --font-size-body-lg: 16px;
+  --font-size-caption: 12px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Khoảng cách theo bước 4 px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Bo góc 8 px, bóng đổ rất nhẹ */
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+
+  /* Khung trang */
+  --page-max-width: 1376px; /* 1440 px trừ lề 32 px hai bên */
+  --page-padding: 32px;
+  --sidebar-width: 248px;
+  --header-height: 64px;
+  --control-height: 40px;
+  --control-height-lg: 44px; /* nút thao tác chính của nhân viên tại quầy */
+
+  /* Biểu đồ (MH25, MH26, MH44) */
+  --chart-1: #0d9488;
+  --chart-2: #eb6834;
+  --chart-3: #6250d6;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+
+  --transition: 150ms ease;
+}
