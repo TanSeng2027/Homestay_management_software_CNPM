@@ -1,0 +1,174 @@
+-- Bảng của phần Nam (nhân sự, ca trực, vật tư, phê duyệt, giao ca, thuế doanh thu) – ĐỀ XUẤT để Sang ghép vào schema.sql.
+-- Chạy SAU file của Tài và Nhân (GiaoDichVatTu có khóa ngoại tới Phong).
+-- Thuế suất là số phần trăm, ví dụ 5.00 = 5%.
+SET NAMES utf8mb4;
+
+CREATE TABLE `NhanVien` (
+  `MaNV` VARCHAR(10),
+  `MaND` INTEGER UNIQUE,
+  `HoTen` VARCHAR(100) NOT NULL,
+  `ChucVu` VARCHAR(30) NOT NULL,
+  `SoDienThoai` VARCHAR(15),
+  `Email` VARCHAR(150),
+  `NgayVaoLam` DATE,
+  `DangLamViec` TINYINT(1) NOT NULL DEFAULT true,
+  `NgayTao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `NgayCapNhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`MaNV`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `CaTruc` (
+  `MaCa` VARCHAR(10),
+  `TenCa` VARCHAR(50) NOT NULL,
+  `GioBatDau` VARCHAR(5) NOT NULL,
+  `GioKetThuc` VARCHAR(5) NOT NULL,
+  PRIMARY KEY (`MaCa`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `PhanCa` (
+  `MaPC` INTEGER auto_increment,
+  `MaNV` VARCHAR(10) NOT NULL,
+  `MaCa` VARCHAR(10) NOT NULL,
+  `Ngay` DATE NOT NULL,
+  `GioVao` DATETIME,
+  `GioRa` DATETIME,
+  `TrangThaiChamCong` VARCHAR(20),
+  `NguoiPhan` INTEGER,
+  PRIMARY KEY (`MaPC`),
+  FOREIGN KEY (`MaNV`) REFERENCES `NhanVien` (`MaNV`) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (`MaCa`) REFERENCES `CaTruc` (`MaCa`) ON DELETE NO ACTION ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `PhanCa` ADD UNIQUE INDEX `phan_ca__ma_n_v__ma_ca__ngay` (`MaNV`, `MaCa`, `Ngay`);
+
+ALTER TABLE `PhanCa` ADD INDEX `phan_ca__ngay` (`Ngay`);
+
+CREATE TABLE `LoaiVatTu` (
+  `MaLoaiVT` VARCHAR(20),
+  `TenLoaiVT` VARCHAR(100) NOT NULL,
+  PRIMARY KEY (`MaLoaiVT`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `VatTu` (
+  `MaVT` VARCHAR(10),
+  `TenVT` VARCHAR(150) NOT NULL,
+  `MaLoaiVT` VARCHAR(20) NOT NULL,
+  `DonViTinh` VARCHAR(30) NOT NULL,
+  `NguongToiThieu` INTEGER NOT NULL DEFAULT 0,
+  `DonGia` INTEGER NOT NULL DEFAULT 0,
+  `DangDung` TINYINT(1) NOT NULL DEFAULT true,
+  PRIMARY KEY (`MaVT`),
+  FOREIGN KEY (`MaLoaiVT`) REFERENCES `LoaiVatTu` (`MaLoaiVT`) ON DELETE NO ACTION ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `TonKhoVatTu` (
+  `MaVT` VARCHAR(10),
+  `SoLuongTon` INTEGER NOT NULL DEFAULT 0,
+  `NgayCapNhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`MaVT`),
+  FOREIGN KEY (`MaVT`) REFERENCES `VatTu` (`MaVT`) ON DELETE NO ACTION ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `GiaoDichVatTu` (
+  `MaGDVT` INTEGER auto_increment,
+  `MaPhieu` VARCHAR(20) NOT NULL,
+  `Loai` VARCHAR(10) NOT NULL,
+  `MaVT` VARCHAR(10) NOT NULL,
+  `SoLuong` INTEGER NOT NULL,
+  `DonGia` INTEGER NOT NULL DEFAULT 0,
+  `MaPhong` INTEGER,
+  `NhaCungCap` VARCHAR(150),
+  `GhiChu` VARCHAR(255),
+  `NguoiThucHien` INTEGER,
+  `ThoiGian` DATETIME NOT NULL,
+  PRIMARY KEY (`MaGDVT`),
+  FOREIGN KEY (`MaVT`) REFERENCES `VatTu` (`MaVT`) ON DELETE NO ACTION ON UPDATE CASCADE,
+  FOREIGN KEY (`MaPhong`) REFERENCES `Phong` (`MaPhong`) ON DELETE NO ACTION ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `GiaoDichVatTu` ADD INDEX `giao_dich_vat_tu__ma_v_t` (`MaVT`);
+
+ALTER TABLE `GiaoDichVatTu` ADD INDEX `giao_dich_vat_tu__thoi_gian` (`ThoiGian`);
+
+CREATE TABLE `YeuCauPheDuyet` (
+  `MaYC` INTEGER auto_increment,
+  `Loai` VARCHAR(20) NOT NULL,
+  `MaThamChieu` VARCHAR(20) NOT NULL,
+  `SoTien` INTEGER NOT NULL DEFAULT 0,
+  `LyDo` VARCHAR(500) NOT NULL,
+  `DuLieu` JSON,
+  `NguoiDeXuat` INTEGER,
+  `TrangThai` VARCHAR(20) NOT NULL DEFAULT 'CHO_DUYET',
+  `NguoiDuyet` INTEGER,
+  `YKien` VARCHAR(500),
+  `ThoiGianDuyet` DATETIME,
+  `TrangThaiXuLy` VARCHAR(20),
+  `LichSu` JSON NOT NULL,
+  `NgayTao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `NgayCapNhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`MaYC`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `YeuCauPheDuyet` ADD INDEX `yeu_cau_phe_duyet__trang_thai__loai` (`TrangThai`, `Loai`);
+
+ALTER TABLE `YeuCauPheDuyet` ADD INDEX `yeu_cau_phe_duyet__loai__ma_tham_chieu` (`Loai`, `MaThamChieu`);
+
+CREATE TABLE `GiaoCa` (
+  `MaGC` INTEGER auto_increment,
+  `MaCa` VARCHAR(10) NOT NULL,
+  `Ngay` DATE NOT NULL,
+  `NguoiBanGiao` VARCHAR(10) NOT NULL,
+  `NguoiNhan` VARCHAR(10) NOT NULL,
+  `TienMatHeThong` INTEGER NOT NULL,
+  `TienMatThucDem` INTEGER NOT NULL,
+  `ChenhLech` INTEGER NOT NULL,
+  `NoiDung` TEXT NOT NULL,
+  `GiaiTrinh` TEXT,
+  `TomTat` JSON NOT NULL,
+  `TrangThai` VARCHAR(20) NOT NULL DEFAULT 'CHO_XAC_NHAN',
+  `ThoiGianNhan` DATETIME,
+  `GhiChuNguoiNhan` VARCHAR(500),
+  `ThoiGianGui` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `NgayCapNhat` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`MaGC`),
+  FOREIGN KEY (`MaCa`) REFERENCES `CaTruc` (`MaCa`) ON DELETE NO ACTION ON UPDATE CASCADE,
+  FOREIGN KEY (`NguoiBanGiao`) REFERENCES `NhanVien` (`MaNV`) ON DELETE NO ACTION ON UPDATE CASCADE,
+  FOREIGN KEY (`NguoiNhan`) REFERENCES `NhanVien` (`MaNV`) ON DELETE NO ACTION ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `HangMucDoanhThu` (
+  `MaHangMuc` VARCHAR(20),
+  `TenHangMuc` VARCHAR(100) NOT NULL,
+  `ThueSuatGTGT` DECIMAL(5,2) NOT NULL DEFAULT 0,
+  `ThueSuatTNCN` DECIMAL(5,2) NOT NULL DEFAULT 0,
+  `ThuTu` INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (`MaHangMuc`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `ThueDoanhThu` (
+  `MaBC` INTEGER auto_increment,
+  `LoaiKy` VARCHAR(10) NOT NULL,
+  `Ky` VARCHAR(7) NOT NULL,
+  `TongDoanhThu` INTEGER NOT NULL,
+  `TongThueGTGT` INTEGER NOT NULL,
+  `TongThueTNCN` INTEGER NOT NULL,
+  `NguoiLap` INTEGER,
+  `NgayLap` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`MaBC`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `ThueDoanhThu` ADD INDEX `thue_doanh_thu__loai_ky__ky` (`LoaiKy`, `Ky`);
+
+CREATE TABLE `ChiTietThueDoanhThu` (
+  `MaCT` INTEGER auto_increment,
+  `MaBC` INTEGER NOT NULL,
+  `MaHangMuc` VARCHAR(20) NOT NULL,
+  `DoanhThu` INTEGER NOT NULL,
+  `ThueSuatGTGT` DECIMAL(5,2) NOT NULL,
+  `ThueGTGT` INTEGER NOT NULL,
+  `ThueSuatTNCN` DECIMAL(5,2) NOT NULL,
+  `ThueTNCN` INTEGER NOT NULL,
+  PRIMARY KEY (`MaCT`),
+  FOREIGN KEY (`MaBC`) REFERENCES `ThueDoanhThu` (`MaBC`) ON DELETE NO ACTION ON UPDATE CASCADE,
+  FOREIGN KEY (`MaHangMuc`) REFERENCES `HangMucDoanhThu` (`MaHangMuc`) ON DELETE NO ACTION ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci;
