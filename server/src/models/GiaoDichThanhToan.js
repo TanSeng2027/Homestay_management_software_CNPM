@@ -10,7 +10,7 @@ module.exports = (sequelize, DataTypes) => {
       SoTien: { type: DataTypes.INTEGER, allowNull: false }, // luôn dương, chiều tiền theo MaLoaiGD
       ThoiGian: { type: DataTypes.DATE, allowNull: false },
       NoiDung: { type: DataTypes.STRING(255) },
-      NguoiThu: { type: DataTypes.INTEGER },
+      NguoiThu: { type: DataTypes.STRING(10) },
       TrangThaiDoiSoat: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'CHO_DOI_SOAT' },
       GhiChuDoiSoat: { type: DataTypes.STRING(500) },
     },

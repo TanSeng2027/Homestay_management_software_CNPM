@@ -12,7 +12,7 @@ module.exports = (sequelize, DataTypes) => {
       MaPhong: { type: DataTypes.INTEGER }, // xuất cho phòng
       NhaCungCap: { type: DataTypes.STRING(150) },
       GhiChu: { type: DataTypes.STRING(255) },
-      NguoiThucHien: { type: DataTypes.INTEGER },
+      NguoiThucHien: { type: DataTypes.STRING(10) },
       ThoiGian: { type: DataTypes.DATE, allowNull: false },
     },
     { tableName: 'GiaoDichVatTu', timestamps: false, indexes: [{ fields: ['MaVT'] }, { fields: ['ThoiGian'] }] },

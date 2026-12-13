@@ -1,6 +1,6 @@
 // Người phụ trách: Nguyễn Đức Trọng
 // Đường dẫn phân cấp phía trên tiêu đề trang.
-//   <Breadcrumb items={[{ label: 'Vận hành lưu trú', to: '/reception/room-board' }, { label: 'Trả phòng' }]} />
+//   <Breadcrumb items={[{ label: 'Vận hành lưu trú', to: '/le-tan/so-do-phong' }, { label: 'Trả phòng' }]} />
 import { Link } from 'react-router-dom';
 
 export default function Breadcrumb({ items = [] }) {

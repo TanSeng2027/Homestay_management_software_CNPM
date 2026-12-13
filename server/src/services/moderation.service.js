@@ -10,6 +10,7 @@ const AppError = require('../utils/AppError');
 const { ERR } = require('../constants/errorCodes');
 const { CN } = require('../constants/permissions');
 const auditLogService = require('./auditLog.service');
+const { imagesOf, coverOf } = require('./search.service'); // đọc ảnh từ cột Homestay.HinhAnh
 
 const { AUDIT_ACTION } = auditLogService;
 
@@ -59,14 +60,17 @@ const repo = {
     const rows = await db.query(
       `SELECT h.MaHomestay, h.TenHomestay, h.DiaChi, h.KhuVuc, h.TrangThaiDuyet, h.LyDoTuChoi,
               h.NgayGuiDuyet, h.NgayDuyet, h.MaChuSoHuu, n.HoTen AS TenChuSoHuu,
-              (SELECT a.DuongDan FROM AnhHomestay a WHERE a.MaHomestay = h.MaHomestay
-                ORDER BY a.LaAnhBia DESC, a.ThuTu LIMIT 1) AS AnhBia,
+              h.HinhAnh,
               (SELECT COUNT(*) FROM Phong p WHERE p.MaHomestay = h.MaHomestay) AS SoPhong
          ${from} ${whereSql}
         ORDER BY h.NgayGuiDuyet DESC
         LIMIT ? OFFSET ?`,
       [...params, limit, offset],
     );
+    rows.forEach((r) => {
+      r.anhBia = coverOf(r.hinhAnh);
+      delete r.hinhAnh;
+    });
     const countRow = await db.queryOne(`SELECT COUNT(*) AS Total ${from} ${whereSql}`, params);
     return { rows, total: countRow.total };
   },
@@ -85,15 +89,13 @@ const repo = {
   },
 
   async findHomestayImages(maHomestay) {
-    return db.query(
-      'SELECT MaAnh, DuongDan, LaAnhBia, ThuTu FROM AnhHomestay WHERE MaHomestay = ? ORDER BY LaAnhBia DESC, ThuTu',
-      [maHomestay],
-    );
+    const row = await db.queryOne('SELECT HinhAnh FROM Homestay WHERE MaHomestay = ?', [maHomestay]);
+    return row ? imagesOf(row.hinhAnh).map((img, i) => ({ ...img, thuTu: i + 1 })) : [];
   },
 
   async findHomestayRooms(maHomestay) {
     return db.query(
-      `SELECT p.MaPhong, p.SoPhong, p.Tang, p.SucChua, p.GiaMoiDem, l.TenLoaiPhong
+      `SELECT p.MaPhong, p.SoPhong, p.Tang, p.SucChua, p.GiaPhong AS GiaMoiDem, p.MaTT, l.TenLoaiPhong
          FROM Phong p JOIN LoaiPhong l ON l.MaLoaiPhong = p.MaLoaiPhong
         WHERE p.MaHomestay = ? ORDER BY p.SoPhong`,
       [maHomestay],

@@ -8,9 +8,9 @@ module.exports = (sequelize, DataTypes) => {
       MaHoSo: { type: DataTypes.STRING(10) },
       LoaiCongViec: { type: DataTypes.STRING(30), allowNull: false }, // KIEM_TRA_TRA_PHONG | DON_PHONG
       TrangThai: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'CHO_NHAN' },
-      NguoiYeuCau: { type: DataTypes.INTEGER },
+      NguoiYeuCau: { type: DataTypes.STRING(10) },
       ThoiGianYeuCau: { type: DataTypes.DATE, allowNull: false },
-      NguoiThucHien: { type: DataTypes.INTEGER },
+      NguoiThucHien: { type: DataTypes.STRING(10) },
       ThoiGianBatDau: { type: DataTypes.DATE },
       ThoiGianKetThuc: { type: DataTypes.DATE },
       KetQua: { type: DataTypes.STRING(20) }, // DAT | HU_HONG

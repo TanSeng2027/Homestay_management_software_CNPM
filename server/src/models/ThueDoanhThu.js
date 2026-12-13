@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
       TongDoanhThu: { type: DataTypes.INTEGER, allowNull: false },
       TongThueGTGT: { type: DataTypes.INTEGER, allowNull: false },
       TongThueTNCN: { type: DataTypes.INTEGER, allowNull: false },
-      NguoiLap: { type: DataTypes.INTEGER },
+      NguoiLap: { type: DataTypes.STRING(10) },
     },
     { tableName: 'ThueDoanhThu', timestamps: true, createdAt: 'NgayLap', updatedAt: false, indexes: [{ fields: ['LoaiKy', 'Ky'] }] },
   );

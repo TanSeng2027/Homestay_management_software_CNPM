@@ -11,8 +11,8 @@ module.exports = (sequelize, DataTypes) => {
       CCCDDoiChieu: { type: DataTypes.STRING(20), allowNull: false },
       SoDemTinhTien: { type: DataTypes.INTEGER }, // null = theo đơn; đặt khi khách trả sớm
       GhiChu: { type: DataTypes.TEXT },
-      NguoiNhanPhong: { type: DataTypes.INTEGER },
-      NguoiTraPhong: { type: DataTypes.INTEGER },
+      NguoiNhanPhong: { type: DataTypes.STRING(10) },
+      NguoiTraPhong: { type: DataTypes.STRING(10) },
       TrangThai: { type: DataTypes.STRING(30), allowNull: false, defaultValue: 'DANG_LUU_TRU' },
     },
     { tableName: 'HoSoLuuTru', timestamps: true, createdAt: 'NgayTao', updatedAt: 'NgayCapNhat' },

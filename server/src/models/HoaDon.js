@@ -20,7 +20,7 @@ module.exports = (sequelize, DataTypes) => {
       TenCongTy: { type: DataTypes.STRING(200) },
       MaSoThue: { type: DataTypes.STRING(20) },
       DiaChiXuatHD: { type: DataTypes.STRING(255) },
-      NguoiLap: { type: DataTypes.INTEGER },
+      NguoiLap: { type: DataTypes.STRING(10) },
       NgayThanhToan: { type: DataTypes.DATE },
     },
     { tableName: 'HoaDon', timestamps: true, createdAt: 'NgayLap', updatedAt: 'NgayCapNhat' },

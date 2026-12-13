@@ -7,25 +7,36 @@
 //   router.post('/:id/confirm', auth, can(CN.DAT_PHONG, ACTION.DUYET), controller.confirm);
 //
 // Có thể truyền nhiều cặp, chỉ cần thỏa một: can.any([CN.BAO_CAO, 'xem'], [CN.GIAO_DICH, 'xem'])
+// Hành động viết hoa ('XEM', 'DUYET') cũng được, tự đổi về chữ thường.
 
 const AppError = require('../utils/AppError');
 const { ERR } = require('../constants/errorCodes');
 const { ACTIONS } = require('../constants/permissions');
 const roleService = require('../services/role.service');
 
-function assertAction(hanhDong) {
-  if (!ACTIONS.includes(hanhDong)) {
+function normalizeAction(hanhDong) {
+  const value = typeof hanhDong === 'string' ? hanhDong.toLowerCase() : hanhDong;
+  if (!ACTIONS.includes(value)) {
     throw new Error(`can(): hành động "${hanhDong}" không hợp lệ, dùng một trong ${ACTIONS.join(', ')}`);
+  }
+  return value;
+}
+
+function assertFeature(maCN) {
+  if (typeof maCN !== 'string' || !maCN) {
+    throw new Error('can(): thiếu mã chức năng – kiểm tra tên trong constants/permissions.js');
   }
 }
 
 async function hasPermission(maVT, maCN, hanhDong) {
   const quyen = await roleService.getPermissionMap(maVT);
-  return Boolean(quyen[maCN] && quyen[maCN][hanhDong]);
+  const key = typeof hanhDong === 'string' ? hanhDong.toLowerCase() : hanhDong;
+  return Boolean(quyen[maCN] && quyen[maCN][key]);
 }
 
-function can(maCN, hanhDong) {
-  assertAction(hanhDong);
+function can(maCN, action) {
+  assertFeature(maCN);
+  const hanhDong = normalizeAction(action);
   return async (req, res, next) => {
     try {
       if (!req.user) throw new AppError(ERR.UNAUTHORIZED);
@@ -42,8 +53,11 @@ function can(maCN, hanhDong) {
   };
 }
 
-can.any = (...pairs) => {
-  pairs.forEach(([, hanhDong]) => assertAction(hanhDong));
+can.any = (...input) => {
+  const pairs = input.map(([maCN, hanhDong]) => {
+    assertFeature(maCN);
+    return [maCN, normalizeAction(hanhDong)];
+  });
   return async (req, res, next) => {
     try {
       if (!req.user) throw new AppError(ERR.UNAUTHORIZED);

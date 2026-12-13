@@ -3,7 +3,7 @@ module.exports = (sequelize, DataTypes) => {
     'NhanVien',
     {
       MaNV: { type: DataTypes.STRING(10), primaryKey: true }, // NV000001
-      MaND: { type: DataTypes.INTEGER, unique: true }, // tài khoản đăng nhập (Sang)
+      MaND: { type: DataTypes.STRING(10), unique: true }, // tài khoản đăng nhập (Sang)
       HoTen: { type: DataTypes.STRING(100), allowNull: false },
       ChucVu: { type: DataTypes.STRING(30), allowNull: false }, // LE_TAN, BUONG_PHONG, PHUC_VU, KE_TOAN, QUAN_LY
       SoDienThoai: { type: DataTypes.STRING(15) },
