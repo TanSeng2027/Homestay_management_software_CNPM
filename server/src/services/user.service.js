@@ -8,7 +8,7 @@ const NguoiDung = require('../models/NguoiDung');
 const VaiTro = require('../models/VaiTro');
 const AppError = require('../utils/AppError');
 const { ERR } = require('../constants/errorCodes');
-const { CN } = require('../constants/permissions');
+const { CN, ROLE } = require('../constants/permissions');
 const { generateCode, PREFIX } = require('../utils/codeGenerator');
 const authService = require('./auth.service');
 const auditLogService = require('./auditLog.service');
@@ -34,6 +34,21 @@ async function assertUnique({ email, soDienThoai }, exceptMaND = null) {
     const code = details[0].field === 'email' ? ERR.AUTH_EMAIL_EXISTS : ERR.AUTH_PHONE_EXISTS;
     throw new AppError(code, { details });
   }
+}
+
+/**
+ * Quản trị viên không đụng được tài khoản của quản trị viên khác (sửa, khóa, mở khóa):
+ * lỡ một tài khoản quản trị bị lộ thì kẻ gian cũng không khóa hay chiếm được các tài khoản quản trị còn lại.
+ */
+function assertNotOtherAdmin(actor, target) {
+  if (target.maVT === ROLE.QUAN_TRI && target.maND !== actor.maND) {
+    throw new AppError(ERR.USER_ADMIN_PROTECTED);
+  }
+}
+
+/** Không tạo mới hay nâng tài khoản lên quản trị viên qua hệ thống: kẻ gian chiếm được một tài khoản quản trị cũng không tự cấp thêm được. */
+function assertNotGrantAdmin(maVT) {
+  if (maVT === ROLE.QUAN_TRI) throw new AppError(ERR.USER_ADMIN_ROLE_LOCKED);
 }
 
 function pick(obj, keys) {
@@ -102,6 +117,7 @@ function randomPassword() {
  * trong `matKhauTam` để Quản trị viên báo cho người dùng.
  */
 async function create(actor, { hoTen, email, soDienThoai, maVT, matKhau }) {
+  assertNotGrantAdmin(maVT);
   if (!(await VaiTro.findById(maVT))) throw new AppError(ERR.ROLE_NOT_FOUND);
   await assertUnique({ email, soDienThoai });
 
@@ -124,8 +140,10 @@ async function create(actor, { hoTen, email, soDienThoai, maVT, matKhau }) {
 
 async function update(actor, maND, { hoTen, email, soDienThoai, maVT }) {
   const before = await getUserOrThrow(maND);
+  assertNotOtherAdmin(actor, before);
   if (maVT && maVT !== before.maVT) {
     if (maND === actor.maND) throw new AppError(ERR.USER_CANNOT_CHANGE_OWN_ROLE);
+    assertNotGrantAdmin(maVT);
     if (!(await VaiTro.findById(maVT))) throw new AppError(ERR.ROLE_NOT_FOUND);
   }
   await assertUnique({ email, soDienThoai }, maND);
@@ -141,6 +159,7 @@ async function update(actor, maND, { hoTen, email, soDienThoai, maVT }) {
 async function lock(actor, maND, { lyDo }) {
   if (maND === actor.maND) throw new AppError(ERR.USER_CANNOT_LOCK_SELF);
   const before = await getUserOrThrow(maND);
+  assertNotOtherAdmin(actor, before);
 
   await NguoiDung.update(maND, { trangThai: 'DA_KHOA', lyDoKhoa: lyDo || null });
   await auditLogService.log(actor.maND, AUDIT_ACTION.KHOA, 'NguoiDung', maND,
@@ -151,6 +170,7 @@ async function lock(actor, maND, { lyDo }) {
 
 async function unlock(actor, maND) {
   const before = await getUserOrThrow(maND);
+  assertNotOtherAdmin(actor, before);
 
   await NguoiDung.update(maND, { trangThai: 'HOAT_DONG', lyDoKhoa: null, soLanSai: 0, khoaDen: null });
   await auditLogService.log(actor.maND, AUDIT_ACTION.MO_KHOA, 'NguoiDung', maND,

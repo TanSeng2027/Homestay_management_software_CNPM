@@ -3,7 +3,9 @@
 -- Dữ liệu mẫu Homestay Góc Nhỏ. Chạy sau schema.sql.
 --
 -- Mọi tài khoản mẫu dùng chung mật khẩu: Matkhau@123
---   admin@gocnho.local                 Quản trị viên (chủ homestay)
+--   admin@gocnho.local                 Quản trị viên (chủ homestay, Lữ Chiến Tấn Sang)
+--   tanseng@gocnho.local               Quản trị viên thứ hai (TanSeng)
+--   Quản trị viên không sửa, khóa, mở khóa được tài khoản của nhau.
 --   letan@ … letan4@gocnho.local       Lễ tân (kiêm thu ngân, kế toán)
 --   nhanvien@, nhanvien2@gocnho.local  Nhân viên (phục vụ, buồng phòng)
 --   khach@gocnho.local                 Khách hàng (Nguyễn Văn A)
@@ -107,6 +109,7 @@ INSERT INTO PhanQuyen (MaVT, MaCN, Xem, Them, Sua, Xoa, Duyet, Xuat) VALUES
 -- ---------------------------------------------------------------------
 INSERT INTO NguoiDung (MaND, HoTen, Email, SoDienThoai, MatKhau, MaVT, LanDangNhapCuoi) VALUES
 ('ND000001', 'Lữ Chiến Tấn Sang', 'admin@gocnho.local',     '0909000001', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'QTV', NULL),
+('ND000002', 'TanSeng',           'tanseng@gocnho.local',   '0909000002', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'QTV', NULL),
 ('ND000003', 'Ngô Thanh Hà',      'letan3@gocnho.local',    '0909000003', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL),
 ('ND000004', 'Trần Thị Mai',      'letan@gocnho.local',     '0909000004', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL),
 ('ND000005', 'Lê Văn C',          'nhanvien@gocnho.local',  '0909000005', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'NV',  NULL),

@@ -34,6 +34,8 @@ const ERROR_CODES = {
   USER_NOT_FOUND: { status: 404, message: 'Không tìm thấy tài khoản' },
   USER_CANNOT_LOCK_SELF: { status: 400, message: 'Không thể tự khóa tài khoản của mình' },
   USER_CANNOT_CHANGE_OWN_ROLE: { status: 400, message: 'Không thể tự đổi vai trò của mình' },
+  USER_ADMIN_ROLE_LOCKED: { status: 403, message: 'Không tạo hay nâng tài khoản lên quản trị viên trên hệ thống; quản trị viên chỉ thêm trực tiếp trong cơ sở dữ liệu' },
+  USER_ADMIN_PROTECTED: { status: 403, message: 'Không được sửa, khóa hay mở khóa tài khoản của quản trị viên khác' },
   ROLE_NOT_FOUND: { status: 404, message: 'Không tìm thấy vai trò' },
   ROLE_ADMIN_LOCKOUT: { status: 400, message: 'Quyền của Quản trị viên là mặc định, không sửa được' },
   FUNCTION_NOT_FOUND: { status: 400, message: 'Mã chức năng không tồn tại' },
