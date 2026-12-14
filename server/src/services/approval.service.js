@@ -133,6 +133,10 @@ async function loadContext(row) {
       const hd = m.HoaDon && (await m.HoaDon.findByPk(ref));
       return hd ? { maHD: hd.MaHD, maDP: hd.MaDP, tamTinh: hd.TamTinh, lyDoGiamGia: hd.LyDoGiamGia, phanTram: hd.TamTinh ? Math.round((row.SoTien / hd.TamTinh) * 1000) / 10 : null } : null;
     }
+    case APPROVAL_TYPE.DOI_CHINH_SACH_GIA: {
+      const lp = m.LoaiPhong && (await m.LoaiPhong.findByPk(Number(ref), { include: [{ model: m.Homestay, as: 'homestay', attributes: ['TenHomestay'] }] }));
+      return lp ? { tenLoaiPhong: lp.TenLoaiPhong, homestay: lp.homestay?.TenHomestay, giaCu: row.DuLieu?.giaCu, giaHienTai: lp.GiaCoBan, giaMoi: row.SoTien } : null;
+    }
     case APPROVAL_TYPE.VAT_TU: {
       const vt = m.VatTu && (await m.VatTu.findByPk(ref, { include: [{ model: m.TonKhoVatTu, as: 'tonKho' }] }));
       return vt ? { maVT: vt.MaVT, tenVT: vt.TenVT, donVi: vt.DonViTinh, tonHienTai: vt.tonKho?.SoLuongTon ?? 0, nguong: vt.NguongToiThieu } : null;
@@ -198,7 +202,17 @@ async function decide(maYC, action, yKien, user, extra = {}) {
 
 /** Yêu cầu do người dùng tạo từ màn hình (đổi chính sách giá, đổi ca…). */
 async function createFromUser(data, user) {
-  return db.transaction((t) => create({ ...data, nguoiDeXuat: user.maND }, t));
+  let payload = data;
+  if (data.loai === APPROVAL_TYPE.DOI_CHINH_SACH_GIA) {
+    // Đề xuất đổi giá: maThamChieu là mã loại phòng, soTien là giá mới mỗi đêm
+    const type = await models.LoaiPhong.findByPk(Number(data.maThamChieu));
+    if (!type) throw new AppError('ROOM_TYPE_NOT_FOUND', 'Không tìm thấy loại phòng', 404);
+    const giaMoi = Number(data.soTien);
+    if (!Number.isInteger(giaMoi) || giaMoi < 10000) throw new AppError('PRICE_INVALID', 'Giá mới phải từ 10.000 đ trở lên', 400);
+    if (giaMoi === type.GiaCoBan) throw new AppError('PRICE_UNCHANGED', 'Giá mới đang trùng giá hiện tại', 400);
+    payload = { ...data, maThamChieu: String(type.MaLoaiPhong), duLieu: { tenLoaiPhong: type.TenLoaiPhong, giaCu: type.GiaCoBan, giaMoi } };
+  }
+  return db.transaction((t) => create({ ...payload, nguoiDeXuat: user.maND }, t));
 }
 
 module.exports = { create, onApproved, onRejected, list, getDetail, decide, createFromUser, toPayload };

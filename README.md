@@ -86,12 +86,14 @@ Hệ thống có 4 vai trò:
 
 | Vai trò | Email | Trang mở đầu | Làm gì |
 | --- | --- | --- | --- |
-| Quản trị viên (chủ homestay) | `admin@gocnho.local` | Tổng quan kinh doanh | Tài khoản, phân quyền, tham số, nhật ký; homestay, phòng, dịch vụ, nhân sự; phê duyệt; kiểm duyệt, đánh giá. Đặt phòng, lưu trú, thu tiền, giao dịch **chỉ xem và xuất** |
+| Quản trị viên (chủ homestay) | `admin@gocnho.local`, `tanseng@gocnho.local` | Tổng quan kinh doanh | Tài khoản, phân quyền, tham số, nhật ký; homestay, phòng, dịch vụ, nhân sự; phê duyệt; kiểm duyệt, đánh giá. Đặt phòng, lưu trú, thu tiền, giao dịch **chỉ xem và xuất** |
 | Lễ tân (kiêm kế toán) | `letan@`, `letan2@`, `letan3@`, `letan4@gocnho.local` | Sơ đồ phòng hôm nay | Đặt phòng tại quầy, xác nhận đơn, nhận/trả phòng, thu tiền, hóa đơn, đối soát, hoàn tiền, chốt báo cáo thuế |
 | Nhân viên | `nhanvien@gocnho.local`, `nhanvien2@gocnho.local` | Phòng cần dọn | Ghi nhận dịch vụ cho khách, dọn và kiểm tra phòng, vật tư |
 | Khách hàng | `khach@gocnho.local` | Trang chủ | Tìm, đặt phòng, thanh toán, đánh giá |
 
 Muốn đổi quyền chi tiết thì vào **Phân quyền** bằng tài khoản quản trị viên.
+
+Hai quản trị viên không sửa, khóa, mở khóa được tài khoản của nhau (mỗi người vẫn sửa được hồ sơ của mình). Trên hệ thống cũng không tạo hay nâng tài khoản lên quản trị viên; muốn thêm quản trị viên thì thêm trực tiếp trong cơ sở dữ liệu (`seed.sql`). Lỡ một tài khoản quản trị bị lộ, kẻ gian cũng không khóa, chiếm hay tự tạo thêm tài khoản quản trị.
 
 ## Kịch bản demo
 

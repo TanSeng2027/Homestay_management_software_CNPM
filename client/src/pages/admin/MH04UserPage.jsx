@@ -5,7 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 import useAuth from '../../hooks/useAuth';
 import userApi from '../../services/userApi';
 import { getApiError, getFieldErrors } from '../../services/api';
-import { CN, ACTION, ROLE_OPTIONS } from '../../constants/permissions';
+import { CN, ACTION, ROLE, ROLE_OPTIONS } from '../../constants/permissions';
+
+// Không tạo hay nâng tài khoản lên Quản trị viên trên giao diện (server cũng chặn); quản trị viên chỉ thêm trong CSDL
+const ASSIGNABLE_ROLES = ROLE_OPTIONS.filter((r) => r.value !== ROLE.QUAN_TRI);
 import '../../styles/admin.css';
 
 const PAGE_SIZE = 10;
@@ -32,6 +35,8 @@ function initials(name = '') {
 // ---------------------------------------------------------------------------
 function UserDrawer({ editing, onClose, onSaved }) {
   const isEdit = Boolean(editing);
+  // Sửa hồ sơ quản trị viên (của chính mình): giữ nguyên vai trò, không đổi được
+  const isAdmin = isEdit && editing.maVT === ROLE.QUAN_TRI;
   const [form, setForm] = useState(
     isEdit
       ? { hoTen: editing.hoTen, email: editing.email, soDienThoai: editing.soDienThoai || '', maVT: editing.maVT, matKhau: '' }
@@ -125,13 +130,16 @@ function UserDrawer({ editing, onClose, onSaved }) {
               className={`form-input${errors.maVT ? ' is-invalid' : ''}`}
               value={form.maVT}
               onChange={onChange}
+              disabled={isAdmin}
             >
-              {ROLE_OPTIONS.map((r) => (
+              {(isAdmin ? ROLE_OPTIONS : ASSIGNABLE_ROLES).map((r) => (
                 <option key={r.value} value={r.value}>{r.label}</option>
               ))}
             </select>
             {errors.maVT && <p className="form-error">{errors.maVT}</p>}
-            {form.maVT !== 'KH' && (
+            {isAdmin && <p className="form-hint">Vai trò Quản trị viên không đổi được.</p>}
+            {!isEdit && <p className="form-hint">Không tạo tài khoản Quản trị viên tại đây.</p>}
+            {form.maVT !== 'KH' && !isAdmin && (
               <p className="form-hint">Hồ sơ nhân viên (ca trực, chấm công) liên kết ở màn Nhân viên & phân ca.</p>
             )}
           </div>
@@ -364,7 +372,11 @@ export default function MH04UserPage() {
                   </td>
                   <td className="nowrap">{formatDateTime(u.lanDangNhapCuoi)}</td>
                   <td className="text-right table-actions">
-                    {canEdit && (
+                    {/* Tài khoản quản trị viên khác được bảo vệ: không sửa, khóa, mở khóa (server cũng chặn) */}
+                    {canEdit && u.maVT === ROLE.QUAN_TRI && u.maND !== me.maND && (
+                      <span className="muted" title="Quản trị viên không sửa, khóa được tài khoản của nhau">Được bảo vệ</span>
+                    )}
+                    {canEdit && !(u.maVT === ROLE.QUAN_TRI && u.maND !== me.maND) && (
                       <>
                         <button type="button" className="btn btn-link" onClick={() => setDrawer({ editing: u })}>
                           Sửa

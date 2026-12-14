@@ -8,6 +8,7 @@ const auditLogService = require('./auditLog.service');
 const approvalService = require('./approval.service');
 const paymentService = require('./payment.service');
 const { atTime, addDays } = require('../utils/date');
+const { CN } = require('../constants/permissions');
 const { RECONCILE_STATUS, TRANSACTION_TYPE, APPROVAL_STATUS, APPROVAL_TYPE } = require('../constants/status');
 
 const { GiaoDichThanhToan, YeuCauPheDuyet, DatPhong, KhachHang } = models;
@@ -74,7 +75,8 @@ async function reconcile({ maGDs, trangThai, ghiChu }, user) {
     { where: { MaGD: { [Op.in]: maGDs } } },
   );
   if (!count) throw new AppError('TRANSACTION_NOT_FOUND', 'Không tìm thấy giao dịch', 404);
-  await auditLogService.log(user.maND, 'SUA', 'GiaoDichThanhToan', maGDs.join(','), null, { TrangThaiDoiSoat: trangThai, ghiChu });
+  await auditLogService.log(user.maND, 'SUA', 'GiaoDichThanhToan', maGDs.join(','), null, { TrangThaiDoiSoat: trangThai, ghiChu },
+    { maCN: CN.GIAO_DICH });
   return { soGiaoDich: count, trangThai };
 }
 
@@ -123,7 +125,8 @@ async function processRefund({ maYC, maPT, ghiChu }, user) {
       },
       { transaction: t },
     );
-    await auditLogService.log(user.maND, 'THEM', 'GiaoDichThanhToan', gd.MaGD, null, { maYC, soTien: yc.SoTien });
+    await auditLogService.log(user.maND, 'THEM', 'GiaoDichThanhToan', gd.MaGD, null, { maYC, soTien: yc.SoTien },
+      { maCN: CN.GIAO_DICH });
     return { yeuCau: yc, giaoDich: gd };
   });
 }

@@ -11,10 +11,12 @@
 // - Tham số thứ 7 (tùy chọn): { t, ip, maCN }. Có `t` thì ghi trong cùng transaction: nghiệp vụ
 //   rollback thì nhật ký cũng rollback. Không có `t` thì lỗi ghi nhật ký chỉ in ra console,
 //   không làm hỏng thao tác chính.
+// - Không truyền maCN thì lấy theo bảng (CN_THEO_BANG), để cột "Chức năng" ở MH31 không bị trống.
 
 const NhatKyHeThong = require('../models/NhatKyHeThong');
 const AppError = require('../utils/AppError');
 const { ERR } = require('../constants/errorCodes');
+const { CN } = require('../constants/permissions');
 
 const AUDIT_ACTION = Object.freeze({
   DANG_NHAP: 'DANG_NHAP',
@@ -27,6 +29,33 @@ const AUDIT_ACTION = Object.freeze({
   KHOA: 'KHOA',
   MO_KHOA: 'MO_KHOA',
   DOI_MAT_KHAU: 'DOI_MAT_KHAU',
+});
+
+// Chức năng mặc định theo bảng bị tác động. Bảng dùng chung nhiều chức năng
+// (vd GiaoDichThanhToan: thu tiền CN12, đối soát/hoàn tiền CN18) thì nơi gọi truyền maCN riêng.
+const CN_THEO_BANG = Object.freeze({
+  NguoiDung: CN.TAI_KHOAN,
+  PhanQuyen: CN.PHAN_QUYEN,
+  ThamSo: CN.THAM_SO,
+  Homestay: CN.HOMESTAY,
+  LoaiPhong: CN.PHONG,
+  Phong: CN.PHONG,
+  DichVu: CN.DICH_VU,
+  NhanVien: CN.NHAN_SU,
+  PhanCa: CN.NHAN_SU,
+  DatPhong: CN.DAT_PHONG,
+  KhachHang: CN.KHACH_HANG,
+  HoSoLuuTru: CN.LUU_TRU,
+  HoaDon: CN.THANH_TOAN,
+  GiaoDichThanhToan: CN.THANH_TOAN,
+  SuDungDichVu: CN.GHI_NHAN_DICH_VU,
+  LichSuDonPhong: CN.BUONG_PHONG,
+  VatTu: CN.VAT_TU,
+  GiaoDichVatTu: CN.VAT_TU,
+  GiaoCa: CN.GIAO_CA,
+  YeuCauPheDuyet: CN.PHE_DUYET,
+  ThueDoanhThu: CN.BAO_CAO,
+  DanhGia: CN.QUAN_LY_DANH_GIA,
 });
 
 const SENSITIVE_KEYS = ['matKhau', 'maDatLai', 'token', 'resetToken'];
@@ -50,7 +79,8 @@ function normalizeRecordId(maBanGhi) {
 }
 
 async function log(maND, hanhDong, bang, maBanGhi, truoc = null, sau = null, options = {}) {
-  const { t = null, ip = null, maCN = null } = options;
+  const { t = null, ip = null } = options;
+  const maCN = options.maCN || CN_THEO_BANG[bang] || null;
   const entry = {
     maND,
     maCN,
@@ -111,4 +141,4 @@ function fromReq(req) {
   return { maND: req.user ? req.user.maND : null, ip: req.ip };
 }
 
-module.exports = { log, list, detail, exportCsv, fromReq, AUDIT_ACTION };
+module.exports = { log, list, detail, exportCsv, fromReq, AUDIT_ACTION, CN_THEO_BANG };

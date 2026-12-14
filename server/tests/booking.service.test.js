@@ -16,7 +16,7 @@ jest.mock(
 jest.mock('../src/services/auditLog.service', () => ({ log: jest.fn() }), { virtual: true });
 jest.mock('../src/services/param.service', () => ({ get: jest.fn(async (code) => ({ TS_DP01: 50, TS_DP02: 24 })[code]) }), { virtual: true });
 jest.mock('../src/utils/codeGenerator', () => ({ generate: jest.fn(async () => 'DP000001') }), { virtual: true });
-jest.mock('../src/services/approval.service', () => ({ create: jest.fn(async () => ({ maYC: 1 })) }), { virtual: true });
+jest.mock('../src/services/approval.service', () => ({ create: jest.fn(async () => ({ maYC: 1 })), onApproved: jest.fn(), onRejected: jest.fn() }), { virtual: true });
 jest.mock(
   '../src/services/payment.service',
   () => ({ recordTransaction: jest.fn(), getPaidDeposit: jest.fn(async () => 0), listTransactions: jest.fn(async () => []) }),
