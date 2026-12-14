@@ -20,7 +20,7 @@ import useAuth from '../../hooks/useAuth';
 import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
-const GROUP_TABS = SERVICE_GROUPS.filter((g) => g.value !== 'TOUR');
+const GROUP_TABS = SERVICE_GROUPS; // gồm cả Tour & trải nghiệm (VD Tour săn mây) để lễ tân, nhân viên ghi cho khách
 const nowHHmm = () => formatTime(new Date());
 
 function NewRecordTab({ initialStay }) {

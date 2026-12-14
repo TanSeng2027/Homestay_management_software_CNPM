@@ -3,12 +3,15 @@ import { useCallback, useEffect, useState } from 'react';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import Input from '../../components/Input';
+import Modal from '../../components/Modal';
+import Select from '../../components/Select';
 import Timeline from '../../components/Timeline';
 import Skeleton from '../../components/Skeleton';
 import EmptyState from '../../components/EmptyState';
 import StatusBadge from '../../components/StatusBadge';
 import { toast } from '../../components/Toast';
 import approvalApi from '../../services/approvalApi';
+import roomApi from '../../services/roomApi';
 import formatMoney from '../../utils/formatMoney';
 import formatDate from '../../utils/formatDate';
 import formatDateTime from '../../utils/formatDateTime';
@@ -35,6 +38,7 @@ function ContextInfo({ item }) {
     HOAN_TIEN: [['Đơn', c.maDP], ['Khách', `${c.khach || ''} · ${c.soDienThoai || ''}`], ['Phòng', c.phong], ['Thời gian', `${formatDate(c.ngayNhan)} – ${formatDate(c.ngayTra)}`]],
     DEN_BU: [['Phòng', c.phong], ['Hồ sơ / đơn', `${c.maHoSo || '—'} / ${c.maDP || '—'}`], ['Hư hỏng', c.moTa], ['Kiểm tra lúc', formatDateTime(c.thoiGian)]],
     GIAM_GIA: [['Hóa đơn', c.maHD], ['Đơn', c.maDP], ['Tạm tính', formatMoney(c.tamTinh)], ['Tỷ lệ giảm', c.phanTram != null ? `${c.phanTram}%` : '—']],
+    DOI_CHINH_SACH_GIA: [['Loại phòng', c.tenLoaiPhong], ['Homestay', c.homestay], ['Giá lúc đề xuất', c.giaCu != null ? formatMoney(c.giaCu) : '—'], ['Giá hiện tại', formatMoney(c.giaHienTai)], ['Giá đề xuất / đêm', formatMoney(c.giaMoi)]],
     VAT_TU: [['Vật tư', `${c.maVT} – ${c.tenVT}`], ['Tồn hiện tại', `${c.tonHienTai} ${c.donVi}`], ['Ngưỡng tối thiểu', `${c.nguong} ${c.donVi}`]],
   }[item.Loai];
   if (!rows) return null;
@@ -56,10 +60,78 @@ function ContextInfo({ item }) {
   );
 }
 
+// Lễ tân đề xuất đổi giá một loại phòng; chủ homestay duyệt thì giá mới được áp ngay
+function PriceProposalModal({ open, onClose, onCreated }) {
+  const [types, setTypes] = useState([]);
+  const [form, setForm] = useState({ maLoaiPhong: '', giaMoi: '', lyDo: '' });
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setForm({ maLoaiPhong: '', giaMoi: '', lyDo: '' });
+    roomApi
+      .listTypes()
+      .then(({ data: res }) => setTypes(res.data))
+      .catch((err) => toast.error(getErrorMessage(err)));
+  }, [open]);
+
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const type = types.find((t) => String(t.MaLoaiPhong) === form.maLoaiPhong);
+
+  async function submit() {
+    const giaMoi = Number(form.giaMoi);
+    if (!type) return toast.error('Chọn loại phòng');
+    if (!Number.isInteger(giaMoi) || giaMoi < 10000) return toast.error('Giá mới phải từ 10.000 đ trở lên');
+    if (form.lyDo.trim().length < 3) return toast.error('Nhập lý do đề xuất');
+    setBusy(true);
+    try {
+      await approvalApi.create({ loai: 'DOI_CHINH_SACH_GIA', maThamChieu: String(type.MaLoaiPhong), soTien: giaMoi, lyDo: form.lyDo.trim() });
+      toast.success('Đã gửi đề xuất cho chủ homestay');
+      onCreated();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      title="Đề xuất đổi giá phòng"
+      width={480}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>Hủy</Button>
+          <Button disabled={busy} onClick={submit}>Gửi đề xuất</Button>
+        </>
+      }
+    >
+      <div className="grid">
+        <Select
+          label="Loại phòng"
+          required
+          placeholder="Chọn loại phòng"
+          options={types.map((t) => ({ value: String(t.MaLoaiPhong), label: `${t.TenLoaiPhong} – ${t.homestay?.TenHomestay || ''}` }))}
+          value={form.maLoaiPhong}
+          onChange={set('maLoaiPhong')}
+          hint={type ? `Giá hiện tại: ${formatMoney(type.GiaCoBan)} / đêm` : undefined}
+        />
+        <Input label="Giá mới mỗi đêm (đ)" required type="number" min={10000} step={10000} value={form.giaMoi} onChange={set('giaMoi')} />
+        <Input label="Lý do" required multiline rows={3} placeholder="VD: Mùa cao điểm Tết, các homestay quanh khu đều tăng giá" value={form.lyDo} onChange={set('lyDo')} />
+      </div>
+    </Modal>
+  );
+}
+
 export default function MH22ApprovalPage() {
   const { can } = useAuth();
   // Lễ tân xem được yêu cầu mình gửi nhưng không có quyền duyệt
   const canDecide = can(CN.PHE_DUYET, ACTION.DUYET);
+  // Lễ tân (quyền thêm) đề xuất đổi giá phòng; các loại khác do nghiệp vụ tự tạo (hủy đơn, dọn phòng, trả phòng, kho)
+  const canPropose = can(CN.PHE_DUYET, ACTION.THEM);
+  const [proposing, setProposing] = useState(false);
   const [loai, setLoai] = useState('');
   const [trangThai, setTrangThai] = useState('CHO_DUYET');
   const [data, setData] = useState({ rows: null, counts: {} });
@@ -131,8 +203,22 @@ export default function MH22ApprovalPage() {
           <span>Tài chính &amp; báo cáo</span>
           <span>Phê duyệt</span>
         </div>
-        <h1 className="pg-title">Yêu cầu chờ phê duyệt</h1>
+        <div className="row-between">
+          <h1 className="pg-title">Yêu cầu chờ phê duyệt</h1>
+          {canPropose && <Button onClick={() => setProposing(true)}>+ Đề xuất đổi giá phòng</Button>}
+        </div>
       </div>
+
+      <PriceProposalModal
+        open={proposing}
+        onClose={() => setProposing(false)}
+        onCreated={() => {
+          setProposing(false);
+          setLoai('DOI_CHINH_SACH_GIA');
+          setTrangThai('CHO_DUYET');
+          load();
+        }}
+      />
 
       <div className="row">
         <button type="button" className={`chip ${loai === '' ? 'active' : ''}`} onClick={() => setLoai('')}>Tất cả ({totalPending})</button>
@@ -161,7 +247,7 @@ export default function MH22ApprovalPage() {
             data.rows.map((r) => (
               <button key={r.MaYC} type="button" className={`list-item ${selectedId === r.MaYC ? 'active' : ''}`} onClick={() => setSelectedId(r.MaYC)} style={{ textAlign: 'left' }}>
                 <div className="row-between">
-                  <strong>{approvalTypeLabel(r.Loai)} – {r.MaThamChieu}</strong>
+                  <strong>{approvalTypeLabel(r.Loai)} – {r.DuLieu?.tenLoaiPhong || r.MaThamChieu}</strong>
                   {r.SoTien > 0 && <span className="money">{formatMoney(r.SoTien)}</span>}
                 </div>
                 <div className="muted">
@@ -173,7 +259,7 @@ export default function MH22ApprovalPage() {
         </div>
 
         {selectedId && (
-          <Card title={detail ? `${approvalTypeLabel(detail.Loai)} – ${detail.MaThamChieu}` : 'Chi tiết'} extra={detail && <StatusBadge type="approval" status={detail.TrangThai} />}>
+          <Card title={detail ? `${approvalTypeLabel(detail.Loai)} – ${detail.DuLieu?.tenLoaiPhong || detail.MaThamChieu}` : 'Chi tiết'} extra={detail && <StatusBadge type="approval" status={detail.TrangThai} />}>
             {!detail ? (
               <Skeleton rows={8} />
             ) : (

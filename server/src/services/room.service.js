@@ -5,8 +5,9 @@ const db = require('../config/db');
 const { Phong, LoaiPhong, DatPhong, KhachHang, Homestay } = require('../models');
 const AppError = require('../utils/AppError');
 const auditLogService = require('./auditLog.service');
+const approvalService = require('./approval.service');
 const { isDateString, nightsBetween, addDays, today } = require('../utils/date');
-const { ROOM_STATUS, ROOM_TRANSITIONS, ACTIVE_BOOKING_STATUSES, BOOKING_STATUS } = require('../constants/status');
+const { ROOM_STATUS, ROOM_TRANSITIONS, ACTIVE_BOOKING_STATUSES, BOOKING_STATUS, APPROVAL_TYPE } = require('../constants/status');
 
 const MAX_NIGHTS = 30;
 
@@ -98,7 +99,10 @@ async function listRoomTypes({ maHomestay } = {}) {
   const where = maHomestay ? { MaHomestay: maHomestay } : {};
   const types = await LoaiPhong.findAll({
     where,
-    include: [{ model: Phong, as: 'phongs', attributes: ['MaPhong', 'MaTT'] }],
+    include: [
+      { model: Phong, as: 'phongs', attributes: ['MaPhong', 'MaTT'] },
+      { model: Homestay, as: 'homestay', attributes: ['MaHomestay', 'TenHomestay'] }, // nhiều homestay có loại phòng trùng tên
+    ],
     order: [['GiaCoBan', 'ASC']],
   });
   return types.map((type) => {
@@ -146,6 +150,17 @@ async function updateRoomType(id, data, user) {
   await auditLogService.log(user.maND, 'SUA', 'LoaiPhong', id, before, type.toJSON());
   return type;
 }
+
+// Lễ tân đề xuất đổi giá phòng ở MH22, chủ homestay duyệt thì áp giá mới cho loại phòng (cùng transaction duyệt)
+approvalService.onApproved(APPROVAL_TYPE.DOI_CHINH_SACH_GIA, async (yeuCau, t) => {
+  const type = await LoaiPhong.findByPk(Number(yeuCau.maThamChieu), { transaction: t, lock: t.LOCK.UPDATE });
+  if (!type) throw new AppError('ROOM_TYPE_NOT_FOUND', 'Không tìm thấy loại phòng', 404);
+  const giaCu = type.GiaCoBan;
+  const giaMoi = Number(yeuCau.soTien);
+  await type.update({ GiaCoBan: giaMoi }, { transaction: t });
+  await auditLogService.log(yeuCau.nguoiDuyet, 'SUA', 'LoaiPhong', type.MaLoaiPhong,
+    { GiaCoBan: giaCu }, { GiaCoBan: giaMoi, maYC: yeuCau.maYC }, { t });
+});
 
 async function deleteRoomType(id, user) {
   const type = await LoaiPhong.findByPk(id);
