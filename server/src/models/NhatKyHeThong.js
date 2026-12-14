@@ -92,11 +92,14 @@ async function list(filters = {}, t = null) {
 async function findById(maNK, t = null) {
   return db.queryOne(
     `SELECT k.MaNK, k.ThoiGian, k.MaND, n.HoTen, v.TenVT, k.MaCN, c.TenCN,
-            k.HanhDong, k.Bang, k.MaBanGhi, k.GiaTriTruoc, k.GiaTriSau, k.DiaChiIP
+            k.HanhDong, k.Bang, k.MaBanGhi, k.GiaTriTruoc, k.GiaTriSau, k.DiaChiIP,
+            nb.HoTen AS TenBanGhi
        FROM NhatKyHeThong k
        LEFT JOIN NguoiDung n ON n.MaND = k.MaND
        LEFT JOIN VaiTro v ON v.MaVT = n.MaVT
        LEFT JOIN ChucNang c ON c.MaCN = k.MaCN
+       -- Bản ghi là tài khoản thì lấy kèm họ tên để người xem không phải tra mã
+       LEFT JOIN NguoiDung nb ON k.Bang = 'NguoiDung' AND nb.MaND = k.MaBanGhi
       WHERE k.MaNK = ?`,
     [maNK],
     t,
