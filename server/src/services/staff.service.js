@@ -81,6 +81,10 @@ async function createStaff(data, user) {
 async function updateStaff(maNV, data, user) {
   const staff = await NhanVien.findByPk(maNV);
   if (!staff) throw new AppError('STAFF_NOT_FOUND', 'Không tìm thấy nhân viên', 404);
+  // Tài khoản đăng nhập đã gắn thì không đổi (lịch sử chấm công, giao ca gắn theo tài khoản)
+  if (data.maND !== undefined && staff.MaND && data.maND !== staff.MaND) {
+    throw new AppError('STAFF_ACCOUNT_FIXED', 'Không đổi được tài khoản đăng nhập đã gắn với nhân viên', 409);
+  }
   if (data.maND && data.maND !== staff.MaND && (await NhanVien.count({ where: { MaND: data.maND } }))) {
     throw new AppError('STAFF_ACCOUNT_LINKED', 'Tài khoản này đã gắn với nhân viên khác', 409);
   }
