@@ -98,7 +98,7 @@ function NewRecordTab({ initialStay }) {
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '3fr 6fr 3fr', gap: 24, alignItems: 'start' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 3fr) minmax(0, 6fr) minmax(240px, 3fr)', gap: 24, alignItems: 'start' }}>
       <Card title="Chọn phòng">
         <Input placeholder="Tìm phòng hoặc tên khách" value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="grid" style={{ marginTop: 12, gap: 8 }}>
@@ -122,7 +122,7 @@ function NewRecordTab({ initialStay }) {
         {catalog.length === 0 ? (
           <EmptyState title="Nhóm này chưa có dịch vụ" />
         ) : (
-          <div className="grid cols-3">
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' /* thẻ tối thiểu 150px, giá không chạm mép */ }}>
             {catalog.map((svc) => (
               <button key={svc.MaDV} type="button" className="list-item" onClick={() => addService(svc)} style={{ textAlign: 'left' }}>
                 {svc.HinhAnh ? (
