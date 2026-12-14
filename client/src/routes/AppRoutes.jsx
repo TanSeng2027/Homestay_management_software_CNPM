@@ -12,7 +12,8 @@ import ProtectedRoute from './ProtectedRoute';
 import CustomerLayout from '../layouts/CustomerLayout';
 import StaffLayout from '../layouts/StaffLayout';
 import useAuth from '../hooks/useAuth';
-import { CN, ACTION } from '../constants/permissions';
+import { CN, ACTION, ROLE } from '../constants/permissions';
+import { getHomePath } from '../constants/menu';
 import { PATHS } from '../constants/paths';
 
 // ===== Trang của Sang =====
@@ -81,6 +82,14 @@ function guard(permission, element) {
 }
 
 /** Đường dẫn cũ /danh-gia/:maDP (MH34 của Tài trỏ tới) -> trang đánh giá MH27 của Trọng. */
+// "/" là trang chủ của khách. Nhân viên, quản trị viên đang đăng nhập mở "/" thì về thẳng trang làm việc.
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user && user.maVT && user.maVT !== ROLE.KHACH_HANG) return <Navigate to={getHomePath(user.maVT)} replace />;
+  return <MH06HomePage />;
+}
+
 function ReviewRedirect() {
   const { maDP } = useParams();
   return <Navigate to={`/reviews/new/${encodeURIComponent(maDP)}`} replace />;
@@ -136,14 +145,14 @@ export default function AppRoutes() {
         {/* ---------- Trang khách hàng (header + footer) ---------- */}
         <Route element={<CustomerLayout />}>
           {/* Trọng: "/" MH06, "/search" MH33, "/homestays/:id" MH07, "/policy" MH35, "/notifications" MH36 */}
-          <Route path="/" element={<MH06HomePage />} />
+          <Route path="/" element={<HomeRoute />} />
           <Route path="/search" element={<MH33SearchResultPage />} />
           <Route path="/homestays/:id" element={<MH07HomestayDetailPage />} />
           <Route path="/policy" element={<MH35PolicyPage />} />
-          <Route path="/notifications" element={<MH36NotificationPage kieu="khach" />} />
 
           {/* Cần đăng nhập */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/notifications" element={<MH36NotificationPage kieu="khach" />} />
             <Route path="/profile" element={<MH03ProfilePage />} />
             {/* Tài: MH08 đặt phòng, MH10 đơn của tôi, MH34 chi tiết đơn */}
             <Route path={PATHS.BOOKING} element={<MH08BookingPage />} />

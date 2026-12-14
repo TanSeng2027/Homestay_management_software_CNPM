@@ -37,6 +37,7 @@ const pool = mysql.createPool({
   charset: 'utf8mb4',
   timezone: '+07:00',
   decimalNumbers: true,
+  allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval,
 });
 
 const sequelize = new Sequelize(env.db.database, env.db.user, env.db.password, {
@@ -45,7 +46,7 @@ const sequelize = new Sequelize(env.db.database, env.db.user, env.db.password, {
   dialect: 'mysql',
   timezone: '+07:00',
   logging: false,
-  dialectOptions: { charset: 'utf8mb4', decimalNumbers: true },
+  dialectOptions: { charset: 'utf8mb4', decimalNumbers: true, allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval },
   define: { freezeTableName: true, timestamps: false },
   pool: { max: 10, min: 0, idle: 10000 },
 });

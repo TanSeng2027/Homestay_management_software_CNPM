@@ -7,6 +7,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import NotificationBell from '../components/notifications/NotificationBell';
 import useAuth from '../hooks/useAuth';
 import { buildStaffMenu, CUSTOMER_ACCOUNT_MENU, getHomePath } from '../constants/menu';
+import { ROLE } from '../constants/permissions';
 import SearchInput from '../components/SearchInput';
 import Brand from './Brand';
 import UserMenu from './UserMenu';
@@ -53,7 +54,8 @@ export default function StaffLayout({ children }) {
         <header className="sl-topbar">
           <SearchInput placeholder="Tìm nhanh mã đơn, tên khách, số phòng…" aria-label="Tìm nhanh" />
           <div className="cl-actions">
-            <NotificationBell kieu="nhanVien" viewAllPath="/staff/notifications" />
+            {/* Thông báo mẫu là việc vận hành (đơn mới, phòng cần dọn…); quản trị viên không trực ca nên ẩn */}
+            {user?.maVT !== ROLE.QUAN_TRI && <NotificationBell kieu="nhanVien" viewAllPath="/staff/notifications" />}
             <UserMenu items={accountMenu} showRole />
           </div>
         </header>
