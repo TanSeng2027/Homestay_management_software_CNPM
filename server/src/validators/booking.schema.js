@@ -6,7 +6,7 @@ const phone = Joi.string().pattern(/^0\d{9,10}$/).messages({ 'string.pattern.bas
 const khach = Joi.object({
   hoTen: Joi.string().trim().max(100).required().label('Họ tên khách'),
   soDienThoai: phone.required().label('Số điện thoại'),
-  email: Joi.string().email().max(150).allow('', null).label('Email'),
+  email: Joi.string().email({ tlds: { allow: false } }).max(150).allow('', null).label('Email'),
   cccd: Joi.string().trim().uppercase().pattern(/^[A-Z0-9]{6,20}$/).allow('', null).label('CCCD/hộ chiếu')
     .messages({ 'string.pattern.base': 'CCCD/hộ chiếu gồm 6–20 chữ hoặc số' }),
   quocTich: Joi.string().max(50).allow('', null).label('Quốc tịch'),

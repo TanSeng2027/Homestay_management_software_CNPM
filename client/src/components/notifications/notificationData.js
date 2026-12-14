@@ -1,75 +1,10 @@
 // Người phụ trách: Nguyễn Đức Trọng
-// Dữ liệu thông báo mẫu dành cho khách hàng và nhân viên.
+// Dữ liệu thông báo mẫu dành cho nhân viên (chưa có bảng ThongBao).
+// Thông báo của khách KHÔNG còn là dữ liệu mẫu: được suy ra từ đơn của từng tài khoản (customerNotifications.js).
 // Thông báo nhân viên có `quyen: [mã chức năng, hành động]`: useNotifications lọc theo quyền người đang đăng nhập.
 
 const gioTruoc = (soGio) =>
   new Date(Date.now() - soGio * 60 * 60 * 1000).toISOString();
-
-export const THONG_BAO_KHACH = [
-  {
-    id: 'KH-DP000004-XAC-NHAN',
-    loai: 'DAT_PHONG',
-    tieuDe: 'Đơn DP000004 đã được xác nhận',
-    moTa: 'Đơn đặt phòng của bạn đã được xác nhận thành công. Vui lòng xem lại thông tin đặt phòng.',
-    thoiGian: gioTruoc(1),
-    daDoc: false,
-    link: '/don-cua-toi/DP000004',
-  },
-  {
-    id: 'KH-DP000004-NHAC-LICH',
-    loai: 'DAT_PHONG',
-    tieuDe: 'Nhắc lịch: nhận phòng ngày mai 14:00',
-    moTa: 'Góc Nhỏ nhắc bạn chuẩn bị nhận phòng vào lúc 14:00 ngày mai. Chúc bạn có kỳ nghỉ vui vẻ.',
-    thoiGian: gioTruoc(8),
-    daDoc: false,
-    link: '/don-cua-toi/DP000004',
-  },
-  {
-    id: 'KH-DP000001-DANH-GIA',
-    loai: 'DANH_GIA',
-    tieuDe: 'Hãy đánh giá kỳ lưu trú tại Góc Nhỏ',
-    moTa: 'Chia sẻ trải nghiệm của bạn để giúp Góc Nhỏ cải thiện chất lượng dịch vụ.',
-    thoiGian: gioTruoc(50),
-    daDoc: false,
-    link: '/reviews/new/DP000001',
-  },
-  {
-    id: 'KH-DP000003-THANH-TOAN',
-    loai: 'THANH_TOAN',
-    tieuDe: 'Thanh toán đặt phòng thành công',
-    moTa: 'Góc Nhỏ đã nhận được khoản thanh toán cho đơn đặt phòng DP000003 của bạn.',
-    thoiGian: gioTruoc(62),
-    daDoc: true,
-    link: '/don-cua-toi/DP000003',
-  },
-  {
-    id: 'KH-HE-THONG-001',
-    loai: 'HE_THONG',
-    tieuDe: 'Cập nhật chính sách lưu trú',
-    moTa: 'Một số nội dung trong chính sách lưu trú đã được cập nhật. Bạn vui lòng xem lại trước khi nhận phòng.',
-    thoiGian: gioTruoc(82),
-    daDoc: true,
-    link: '/policy',
-  },
-  {
-    id: 'KH-DP000002-NHAC-LICH',
-    loai: 'DAT_PHONG',
-    tieuDe: 'Nhắc lịch trả phòng',
-    moTa: 'Đơn DP000002 sắp đến thời gian trả phòng. Vui lòng hoàn tất thủ tục trước giờ quy định.',
-    thoiGian: gioTruoc(105),
-    daDoc: false,
-    link: '/don-cua-toi/DP000002',
-  },
-  {
-    id: 'KH-DANH-GIA-PHAN-HOI',
-    loai: 'DANH_GIA',
-    tieuDe: 'Góc Nhỏ đã phản hồi đánh giá của bạn',
-    moTa: 'Cảm ơn bạn đã dành thời gian chia sẻ trải nghiệm. Góc Nhỏ đã gửi phản hồi đến đánh giá của bạn.',
-    thoiGian: gioTruoc(158),
-    daDoc: true,
-    link: '/homestays/1#danh-gia',
-  },
-];
 
 export const THONG_BAO_NHAN_VIEN = [
   {

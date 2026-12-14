@@ -63,8 +63,9 @@ export default function NotificationBell({ kieu = 'khach', viewAllPath = '/notif
     };
   }, [moDropdown]);
 
-  // Vai trò không có thông báo nào liên quan thì không hiện chuông
-  if (items.length === 0) {
+  // Nhân viên: vai trò không có thông báo nào liên quan thì không hiện chuông.
+  // Khách luôn có chuông (tài khoản mới chưa đặt phòng sẽ thấy "Bạn chưa có thông báo nào").
+  if (kieu !== 'khach' && items.length === 0) {
     return null;
   }
 
