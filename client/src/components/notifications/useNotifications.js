@@ -8,6 +8,7 @@ import { donHoanTatGanDay, taoThongBaoKhach } from './customerNotifications';
 import useAuth from '../../hooks/useAuth';
 import bookingApi from '../../services/bookingApi';
 import reviewApi from '../../services/reviewApi';
+import { ROLE } from '../../constants/permissions';
 
 const TEN_SU_KIEN = 'gocnho:noti-changed';
 const KHOA_LUU_TRU = 'gocnho:notifications:read';
@@ -112,7 +113,8 @@ export function useNotifications(kieuVaiTro = 'khach') {
   // Khách: thông báo suy ra từ đơn của chính tài khoản, tải lại mỗi khi đổi trang
   const [thongBaoKhach, setThongBaoKhach] = useState([]);
   useEffect(() => {
-    if (kieuVaiTro !== 'khach' || !user) {
+    // Chỉ tài khoản khách mới có "đơn của tôi"; nhân viên gọi API này sẽ bị 403
+    if (kieuVaiTro !== 'khach' || !user || user.maVT !== ROLE.KHACH_HANG) {
       setThongBaoKhach([]);
       return undefined;
     }
