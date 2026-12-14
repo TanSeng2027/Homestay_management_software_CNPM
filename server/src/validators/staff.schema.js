@@ -1,7 +1,7 @@
 const Joi = require('joi');
 
 const date = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).messages({ 'string.pattern.base': '{{#label}} có dạng YYYY-MM-DD' });
-const ROLES = ['LE_TAN', 'BUONG_PHONG', 'PHUC_VU', 'KE_TOAN', 'QUAN_LY'];
+const ROLES = ['LE_TAN', 'NHAN_VIEN'];
 
 const fields = {
   maND: Joi.string().trim().max(10).allow(null, '').label('Tài khoản đăng nhập'), // NguoiDung.MaND, vd ND000004

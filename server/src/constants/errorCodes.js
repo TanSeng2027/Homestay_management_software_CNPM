@@ -35,7 +35,7 @@ const ERROR_CODES = {
   USER_CANNOT_LOCK_SELF: { status: 400, message: 'Không thể tự khóa tài khoản của mình' },
   USER_CANNOT_CHANGE_OWN_ROLE: { status: 400, message: 'Không thể tự đổi vai trò của mình' },
   ROLE_NOT_FOUND: { status: 404, message: 'Không tìm thấy vai trò' },
-  ROLE_ADMIN_LOCKOUT: { status: 400, message: 'Không thể bỏ quyền phân quyền của Quản trị viên' },
+  ROLE_ADMIN_LOCKOUT: { status: 400, message: 'Quyền của Quản trị viên là mặc định, không sửa được' },
   FUNCTION_NOT_FOUND: { status: 400, message: 'Mã chức năng không tồn tại' },
   PARAM_NOT_FOUND: { status: 404, message: 'Không tìm thấy tham số' },
   PARAM_INVALID_VALUE: { status: 400, message: 'Giá trị tham số không hợp lệ' },

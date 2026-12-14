@@ -1,11 +1,9 @@
-// UC11 – Quản lý thông tin homestay (Chủ Homestay / Quản lý).
+// UC11 – Quản lý thông tin homestay (Quản trị viên, tức chủ homestay).
 // Trạng thái kiểm duyệt do module moderation (Sang) đổi; module này chỉ gửi duyệt.
 const { Homestay, LoaiPhong, Phong } = require('../models');
 const AppError = require('../utils/AppError');
 const auditLogService = require('./auditLog.service');
 const { HOMESTAY_STATUS } = require('../constants/status');
-
-const OWNER_ROLE = 'CHU_HOMESTAY';
 
 function toRow(data) {
   const map = {
@@ -45,19 +43,12 @@ async function findOrFail(id) {
   return homestay;
 }
 
-function assertCanManage(homestay, user) {
-  if (user.vaiTro === OWNER_ROLE && homestay.MaChuSoHuu !== user.maND) {
-    throw new AppError('FORBIDDEN', 'Bạn không quản lý homestay này', 403);
-  }
+/** Chủ homestay là quản trị viên nên người có quyền CN05 quản lý được mọi homestay. */
+async function listForManager() {
+  return Homestay.findAll({ order: [['MaHomestay', 'ASC']] });
 }
 
-/** Chủ homestay thấy homestay của mình; Quản lý thấy tất cả. */
-async function listForManager(user) {
-  const where = user.vaiTro === OWNER_ROLE ? { MaChuSoHuu: user.maND } : {};
-  return Homestay.findAll({ where, order: [['MaHomestay', 'ASC']] });
-}
-
-async function getForManage(id, user) {
+async function getForManage(id) {
   const homestay = await Homestay.findByPk(id, {
     include: [
       { model: LoaiPhong, as: 'loaiPhongs' },
@@ -65,7 +56,6 @@ async function getForManage(id, user) {
     ],
   });
   if (!homestay) throw new AppError('HOMESTAY_NOT_FOUND', 'Không tìm thấy homestay', 404);
-  assertCanManage(homestay, user);
   return homestay;
 }
 
@@ -81,17 +71,15 @@ async function create(data, user) {
 
 async function update(id, data, user) {
   const homestay = await findOrFail(id);
-  assertCanManage(homestay, user);
   const before = homestay.toJSON();
   await homestay.update(toRow(data));
   await auditLogService.log(user.maND, 'SUA', 'Homestay', homestay.MaHomestay, before, homestay.toJSON());
   return homestay;
 }
 
-async function addImages(id, paths, user) {
+async function addImages(id, paths) {
   if (!paths.length) throw new AppError('NO_IMAGE', 'Chưa chọn ảnh hợp lệ (JPG, PNG, WEBP, tối đa 5 MB)', 400);
   const homestay = await findOrFail(id);
-  assertCanManage(homestay, user);
   const images = [...(homestay.HinhAnh || []), ...paths.map((duongDan) => ({ duongDan, laAnhBia: false }))];
   await homestay.update({ HinhAnh: normalizeImages(images) });
   return homestay;
@@ -100,7 +88,6 @@ async function addImages(id, paths, user) {
 /** Gửi kiểm duyệt: chỉ từ Nháp hoặc Bị từ chối, phải đủ thông tin tối thiểu. */
 async function submit(id, user) {
   const homestay = await findOrFail(id);
-  assertCanManage(homestay, user);
 
   const allowed = [HOMESTAY_STATUS.NHAP, HOMESTAY_STATUS.TU_CHOI];
   if (!allowed.includes(homestay.TrangThaiDuyet)) {

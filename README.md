@@ -82,18 +82,16 @@ Mở trình duyệt tại http://localhost:5173.
 
 Mật khẩu chung: **`Matkhau@123`**
 
-| Vai trò | Email | Trang mở đầu sau khi đăng nhập |
-| --- | --- | --- |
-| Khách hàng | `khach@gocnho.local` | Trang chủ |
-| Lễ tân | `letan@gocnho.local`, `letan2@gocnho.local` | Sơ đồ phòng hôm nay |
-| Buồng phòng | `buongphong@gocnho.local` | Phòng cần dọn |
-| Phục vụ | `phucvu@gocnho.local` | Ghi nhận dịch vụ |
-| Kế toán | `ketoan@gocnho.local` | Giao dịch, đối soát |
-| Quản lý | `quanly@gocnho.local` | Tổng quan kinh doanh |
-| Chủ homestay | `chu@gocnho.local`, `chu2@gocnho.local` | Tổng quan kinh doanh |
-| Quản trị viên | `admin@gocnho.local` | Tài khoản |
+Hệ thống có 4 vai trò:
 
-Quản trị viên không có hồ sơ nhân viên, nên hai trang "Giao nhận ca" và "Lịch ca của tôi" sẽ báo "Tài khoản chưa gắn với hồ sơ nhân viên". Đây là đúng thiết kế.
+| Vai trò | Email | Trang mở đầu | Làm gì |
+| --- | --- | --- | --- |
+| Quản trị viên (chủ homestay) | `admin@gocnho.local` | Tổng quan kinh doanh | Tài khoản, phân quyền, tham số, nhật ký; homestay, phòng, dịch vụ, nhân sự; phê duyệt; kiểm duyệt, đánh giá. Đặt phòng, lưu trú, thu tiền, giao dịch **chỉ xem và xuất** |
+| Lễ tân (kiêm kế toán) | `letan@`, `letan2@`, `letan3@`, `letan4@gocnho.local` | Sơ đồ phòng hôm nay | Đặt phòng tại quầy, xác nhận đơn, nhận/trả phòng, thu tiền, hóa đơn, đối soát, hoàn tiền, chốt báo cáo thuế |
+| Nhân viên | `nhanvien@gocnho.local`, `nhanvien2@gocnho.local` | Phòng cần dọn | Ghi nhận dịch vụ cho khách, dọn và kiểm tra phòng, vật tư |
+| Khách hàng | `khach@gocnho.local` | Trang chủ | Tìm, đặt phòng, thanh toán, đánh giá |
+
+Muốn đổi quyền chi tiết thì vào **Phân quyền** bằng tài khoản quản trị viên.
 
 ## Kịch bản demo
 
@@ -112,10 +110,10 @@ Luồng demo gợi ý:
 
 1. **Khách** tìm homestay, đặt phòng, xem đơn trong "Đơn của tôi".
 2. **Lễ tân** xác nhận đơn, rồi nhận phòng cho `DP000012`.
-3. **Phục vụ** ghi dịch vụ cho phòng đang có khách.
+3. **Nhân viên** ghi dịch vụ cho phòng đang có khách.
 4. **Lễ tân** trả phòng `HS000010`: kiểm tra phòng, xem bảng kê, thanh toán, in hóa đơn PDF.
-5. **Buồng phòng** dọn phòng vừa trả.
-6. **Kế toán** đối soát giao dịch; **quản lý** xem tổng quan và báo cáo.
+5. **Nhân viên** dọn phòng vừa trả.
+6. **Lễ tân** đối soát giao dịch; **quản trị viên** duyệt yêu cầu, xem tổng quan và báo cáo.
 
 ## Kiểm tra code
 

@@ -4,7 +4,7 @@
 const Joi = require('joi');
 const { fields } = require('./auth.schema');
 
-const ROLE_CODES = ['KH', 'LT', 'BP', 'FB', 'KT', 'QL', 'CH', 'QTV'];
+const ROLE_CODES = ['KH', 'LT', 'NV', 'QTV'];
 
 const hoTen = Joi.string().trim().min(2).max(100).label('Họ và tên');
 const maVT = Joi.string().valid(...ROLE_CODES).label('Vai trò');

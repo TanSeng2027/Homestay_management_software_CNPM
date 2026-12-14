@@ -87,22 +87,14 @@ const ACTIONS = Object.freeze(Object.values(ACTION));
 
 const ROLE = Object.freeze({
   KHACH_HANG: 'KH',
-  LE_TAN: 'LT',
-  BUONG_PHONG: 'BP',
-  PHUC_VU: 'FB',
-  KE_TOAN: 'KT',
-  QUAN_LY: 'QL',
-  CHU_HOMESTAY: 'CH',
-  QUAN_TRI: 'QTV',
+  LE_TAN: 'LT', // kiêm thu ngân, kế toán
+  NHAN_VIEN: 'NV', // phục vụ khách, buồng phòng
+  QUAN_TRI: 'QTV', // chủ homestay
 });
 
 const STAFF_ROLES = Object.freeze([
   ROLE.LE_TAN,
-  ROLE.BUONG_PHONG,
-  ROLE.PHUC_VU,
-  ROLE.KE_TOAN,
-  ROLE.QUAN_LY,
-  ROLE.CHU_HOMESTAY,
+  ROLE.NHAN_VIEN,
   ROLE.QUAN_TRI,
 ]);
 
