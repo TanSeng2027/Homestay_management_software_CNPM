@@ -13,10 +13,7 @@ export const approvalTypeLabel = (v) => APPROVAL_TYPES.find((t) => t.value === v
 
 export const STAFF_ROLES = [
   { value: 'LE_TAN', label: 'Lễ tân' },
-  { value: 'BUONG_PHONG', label: 'Buồng phòng' },
-  { value: 'PHUC_VU', label: 'Phục vụ F&B' },
-  { value: 'KE_TOAN', label: 'Kế toán' },
-  { value: 'QUAN_LY', label: 'Quản lý' },
+  { value: 'NHAN_VIEN', label: 'Nhân viên' },
 ];
 
 export const roleLabel = (v) => STAFF_ROLES.find((r) => r.value === v)?.label || v;

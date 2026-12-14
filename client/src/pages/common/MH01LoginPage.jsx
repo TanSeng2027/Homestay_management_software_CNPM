@@ -6,12 +6,12 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 import { getApiError, getFieldErrors } from '../../services/api';
-import { getHomePath } from '../../constants/menu';
+import { canOpenPath, getHomePath } from '../../constants/menu';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function MH01LoginPage() {
-  const { login, isAuthenticated, user } = useAuth();
+  const { login, isAuthenticated, user, can } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const notice = location.state && location.state.notice;
@@ -29,9 +29,10 @@ export default function MH01LoginPage() {
     // Bấm "Đăng nhập" từ trang chủ khách: nhân viên về trang làm việc theo vai trò, không quay lại trang chủ
     const skip = ['/login', '/register', '/forgot-password'];
     if (user.maVT !== 'KH') skip.push('/');
-    const target = from && !skip.includes(from) ? from : getHomePath(user.maVT);
+    // Trang cũ có thể thuộc tài khoản đăng nhập trước đó: chỉ quay lại khi tài khoản này có quyền mở
+    const target = from && !skip.includes(from) && canOpenPath(from, can, user) ? from : getHomePath(user.maVT);
     navigate(target, { replace: true });
-  }, [isAuthenticated, user, location.state, navigate]);
+  }, [isAuthenticated, user, can, location.state, navigate]);
 
   const onChange = (e) => {
     const { name, value } = e.target;
