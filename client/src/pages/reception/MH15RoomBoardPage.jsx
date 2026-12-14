@@ -128,7 +128,7 @@ export default function MH15RoomBoardPage() {
               {h.floors.map(([floor, rooms]) => (
                 <div key={floor} style={{ marginBottom: 12 }}>
                   <h4 className="muted" style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600 }}>Tầng {floor}</h4>
-                  <div className="grid" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 12 }}>
+                  <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 12 /* thẻ tối thiểu 140px để nhãn "Đang có khách" không bị cắt */ }}>
                     {rooms.map((room) => (
                       <RoomCard key={room.maPhong} room={room} onClick={setPanel} />
                     ))}
