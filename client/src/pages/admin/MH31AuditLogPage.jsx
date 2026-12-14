@@ -34,6 +34,32 @@ const FUNCTION_OPTIONS = [
   ['CN18', 'Giao dịch & đối soát'], ['CN19', 'Báo cáo'], ['CN20', 'Kiểm duyệt homestay'], ['CN21', 'Quản lý đánh giá'],
 ];
 
+// Tên tiếng Việt của bảng bị tác động (khớp CN_THEO_BANG ở server/src/services/auditLog.service.js)
+const TEN_BANG = {
+  NguoiDung: 'Tài khoản',
+  PhanQuyen: 'Phân quyền',
+  ThamSo: 'Tham số',
+  Homestay: 'Homestay',
+  LoaiPhong: 'Loại phòng',
+  Phong: 'Phòng',
+  DichVu: 'Dịch vụ',
+  NhanVien: 'Nhân viên',
+  PhanCa: 'Phân ca',
+  DatPhong: 'Đơn đặt phòng',
+  KhachHang: 'Khách hàng',
+  HoSoLuuTru: 'Hồ sơ lưu trú',
+  HoaDon: 'Hóa đơn',
+  GiaoDichThanhToan: 'Giao dịch thanh toán',
+  SuDungDichVu: 'Dịch vụ đã dùng',
+  LichSuDonPhong: 'Dọn phòng',
+  VatTu: 'Vật tư',
+  GiaoDichVatTu: 'Phiếu nhập/xuất kho',
+  GiaoCa: 'Giao ca',
+  YeuCauPheDuyet: 'Yêu cầu phê duyệt',
+  ThueDoanhThu: 'Báo cáo thuế',
+  DanhGia: 'Đánh giá',
+};
+
 function pad(n) {
   return String(n).padStart(2, '0');
 }
@@ -86,7 +112,12 @@ function DetailDrawer({ id, onClose }) {
                 <dt>Người dùng</dt><dd>{log.hoTen || 'Hệ thống'}{log.tenVT ? ` – ${log.tenVT}` : ''}</dd>
                 <dt>Chức năng</dt><dd>{log.tenCN || '—'}</dd>
                 <dt>Hành động</dt><dd><ActionChip value={log.hanhDong} /></dd>
-                <dt>Bản ghi</dt><dd>{log.bang ? `${log.bang} · ` : ''}{log.maBanGhi || '—'}</dd>
+                <dt>Bản ghi</dt>
+                <dd>
+                  {log.bang ? `${TEN_BANG[log.bang] || log.bang} · ` : ''}
+                  {log.maBanGhi || '—'}
+                  {log.tenBanGhi ? ` – ${log.tenBanGhi}` : ''}
+                </dd>
                 <dt>Địa chỉ IP</dt><dd className="font-mono">{log.diaChiIP || '—'}</dd>
               </dl>
 
