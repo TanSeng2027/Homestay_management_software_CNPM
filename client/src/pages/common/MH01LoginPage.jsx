@@ -26,7 +26,10 @@ export default function MH01LoginPage() {
   useEffect(() => {
     if (!isAuthenticated) return;
     const from = location.state && location.state.from && location.state.from.pathname;
-    const target = from && !['/login', '/register', '/forgot-password'].includes(from) ? from : getHomePath(user.maVT);
+    // Bấm "Đăng nhập" từ trang chủ khách: nhân viên về trang làm việc theo vai trò, không quay lại trang chủ
+    const skip = ['/login', '/register', '/forgot-password'];
+    if (user.maVT !== 'KH') skip.push('/');
+    const target = from && !skip.includes(from) ? from : getHomePath(user.maVT);
     navigate(target, { replace: true });
   }, [isAuthenticated, user, location.state, navigate]);
 

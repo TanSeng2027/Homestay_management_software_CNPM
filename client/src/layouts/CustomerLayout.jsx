@@ -5,15 +5,21 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import NotificationBell from '../components/notifications/NotificationBell';
 import useAuth from '../hooks/useAuth';
-import { CUSTOMER_ACCOUNT_MENU, CUSTOMER_MENU } from '../constants/menu';
+import { CUSTOMER_ACCOUNT_MENU, CUSTOMER_MENU, getHomePath } from '../constants/menu';
+import { ROLE } from '../constants/permissions';
 import { SITE } from '../constants/site';
 import Brand from './Brand';
 import UserMenu from './UserMenu';
 import './layout.css';
 
 export default function CustomerLayout({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const location = useLocation();
+  // Nhân viên, quản trị viên xem trang khách vẫn cần lối quay về khu làm việc của mình
+  const isStaff = Boolean(user && user.maVT && user.maVT !== ROLE.KHACH_HANG);
+  const accountMenu = isStaff
+    ? [{ label: 'Trang quản lý', path: getHomePath(user.maVT) }, ...CUSTOMER_ACCOUNT_MENU.filter((it) => it.path === '/profile')]
+    : CUSTOMER_ACCOUNT_MENU;
 
   return (
     <div className="cl">
@@ -38,9 +44,10 @@ export default function CustomerLayout({ children }) {
             ))}
           </nav>
           <div className="cl-actions">
-            <NotificationBell kieu="khach" />
+            {/* Thông báo gắn với tài khoản: khách chưa đăng nhập thì không hiện chuông */}
+            {isAuthenticated && <NotificationBell kieu="khach" />}
             {isAuthenticated ? (
-              <UserMenu items={CUSTOMER_ACCOUNT_MENU} />
+              <UserMenu items={accountMenu} />
             ) : (
               <Link to="/login" state={{ from: location }} className="btn btn-primary">
                 Đăng nhập
