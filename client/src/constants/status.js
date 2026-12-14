@@ -64,6 +64,24 @@ export const STATUS = {
     HOAT_DONG: { label: 'Hoạt động', color: 'green' },
     DA_KHOA: { label: 'Đã khóa', color: 'gray' },
   },
+  supply: {
+    DU: { label: 'Đủ', color: 'green' },
+    DUOI_NGUONG: { label: 'Dưới ngưỡng', color: 'red' },
+  },
+  supplyMove: {
+    NHAP: { label: 'Nhập', color: 'green' },
+    XUAT: { label: 'Xuất', color: 'blue' },
+  },
+  attendance: {
+    DUNG_GIO: { label: 'Đúng giờ', color: 'green' },
+    DI_TRE: { label: 'Đi trễ', color: 'orange' },
+    VANG: { label: 'Vắng', color: 'red' },
+  },
+  handover: {
+    CHO_XAC_NHAN: { label: 'Chờ xác nhận', color: 'yellow' },
+    DA_NHAN: { label: 'Đã nhận', color: 'green' },
+    SAI_LECH: { label: 'Có sai lệch', color: 'red' },
+  },
 };
 
 /** "CHO_XAC_NHAN" -> "Cho xac nhan" khi chưa khai báo nhãn (vẫn hiện được, không vỡ trang). */
