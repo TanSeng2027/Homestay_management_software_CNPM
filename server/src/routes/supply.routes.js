@@ -15,7 +15,8 @@ router.post('/supplies', auth, can(P.VAT_TU, 'THEM'), validate(schema.create), c
 router.put('/supplies/:id', auth, can(P.VAT_TU, 'SUA'), validate(schema.update), ctrl.update);
 
 router.get('/supply-transactions', auth, can(P.VAT_TU, 'XEM'), validate(schema.movementQuery, 'query'), ctrl.movements);
-router.post('/supply-transactions/import', auth, can(P.VAT_TU, 'THEM'), validate(schema.importStock), ctrl.importStock);
+// Nhập kho (mua hàng, ghi nhà cung cấp, đơn giá) chỉ người duyệt vật tư làm; nhân viên gửi đề xuất bổ sung
+router.post('/supply-transactions/import', auth, can(P.VAT_TU, 'DUYET'), validate(schema.importStock), ctrl.importStock);
 router.post('/supply-transactions/export', auth, can(P.VAT_TU, 'THEM'), validate(schema.exportStock), ctrl.exportStock);
 
 router.get('/supply-requests', auth, can(P.VAT_TU, 'XEM'), validate(schema.requestQuery, 'query'), ctrl.requests);
