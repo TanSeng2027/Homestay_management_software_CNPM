@@ -25,9 +25,9 @@ import '../../../styles/pages.css';
 
 const METHOD_LABELS = { TIEN_MAT: 'tiền mặt', CHUYEN_KHOAN: 'chuyển khoản', VI_DIEN_TU: 'ví điện tử' };
 const COMPENSATION_TEXT = {
-  CHO_DUYET: 'đã gửi Quản lý duyệt',
-  DA_DUYET: 'Quản lý đã duyệt',
-  TU_CHOI: 'Quản lý từ chối',
+  CHO_DUYET: 'đã gửi chủ homestay duyệt',
+  DA_DUYET: 'Chủ homestay đã duyệt',
+  TU_CHOI: 'Chủ homestay từ chối',
 };
 
 function AddServiceDrawer({ open, maHoSo, onClose, onSaved }) {
@@ -144,7 +144,7 @@ export default function MH17BStayInspectionPage() {
     load();
   }, [load]);
 
-  // Đang chờ Buồng phòng thì tự làm mới để thấy kết quả
+  // Đang chờ nhân viên thì tự làm mới để thấy kết quả
   useEffect(() => {
     if (stay?.TrangThai !== 'DANG_KIEM_TRA') return undefined;
     const timer = setInterval(load, 15000);
@@ -155,7 +155,7 @@ export default function MH17BStayInspectionPage() {
     setSending(true);
     try {
       await housekeepingApi.requestInspection(maHoSo);
-      toast.success('Đã gửi yêu cầu kiểm tra cho Buồng phòng');
+      toast.success('Đã gửi yêu cầu kiểm tra cho nhân viên');
       load();
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -179,7 +179,7 @@ export default function MH17BStayInspectionPage() {
   const timeline = task
     ? [
         { time: formatTime(task.ThoiGianYeuCau), title: 'Lễ tân gửi yêu cầu' },
-        task.ThoiGianBatDau && { time: formatTime(task.ThoiGianBatDau), title: `Buồng phòng nhận việc${task.NguoiThucHien ? ` (NV ${task.NguoiThucHien})` : ''}` },
+        task.ThoiGianBatDau && { time: formatTime(task.ThoiGianBatDau), title: `Nhân viên nhận việc${task.NguoiThucHien ? ` (NV ${task.NguoiThucHien})` : ''}` },
         task.ThoiGianKetThuc && { time: formatTime(task.ThoiGianKetThuc), title: 'Có kết quả' },
       ].filter(Boolean)
     : [];
@@ -234,8 +234,8 @@ export default function MH17BStayInspectionPage() {
           <Card title="Kiểm tra phòng" extra={task && <StatusBadge type="task" status={task.TrangThai} />}>
             {!task ? (
               <div className="grid" style={{ justifyItems: 'start' }}>
-                <p className="muted" style={{ margin: 0 }}>Gửi yêu cầu để Buồng phòng kiểm tra ga gối, thiết bị, minibar, đồ dùng.</p>
-                <Button onClick={requestInspection} disabled={sending}>Gửi yêu cầu kiểm tra cho Buồng phòng</Button>
+                <p className="muted" style={{ margin: 0 }}>Gửi yêu cầu để nhân viên kiểm tra ga gối, thiết bị, minibar, đồ dùng.</p>
+                <Button onClick={requestInspection} disabled={sending}>Gửi yêu cầu kiểm tra cho nhân viên</Button>
               </div>
             ) : (
               <div className="grid">

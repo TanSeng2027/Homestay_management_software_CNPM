@@ -7,6 +7,7 @@ import useAuth from '../../hooks/useAuth';
 import paramApi from '../../services/paramApi';
 import { getApiError } from '../../services/api';
 import { CN, ACTION } from '../../constants/permissions';
+import '../../styles/admin.css';
 
 function pad(n) {
   return String(n).padStart(2, '0');
@@ -146,7 +147,7 @@ export default function MH30ParamPage() {
       {loading && <p className="table-empty">Đang tải tham số…</p>}
 
       {groups.map((g) => (
-        <section className="card" key={g.nhom}>
+        <section className="card param-group" key={g.nhom}>
           <h2 className="card-title">{g.nhom}</h2>
           <table className="table">
             <thead>

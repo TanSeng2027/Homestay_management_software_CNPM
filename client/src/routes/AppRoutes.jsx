@@ -201,9 +201,10 @@ export default function AppRoutes() {
             <Route path={PATHS.ROOM_BOARD} element={guard([CN.LUU_TRU, ACTION.XEM], <MH15RoomBoardPage />)} />
             <Route path={PATHS.CHECK_IN} element={guard([CN.LUU_TRU, ACTION.THEM], <MH16CheckInPage />)} />
             <Route path={PATHS.CHECK_OUT_LIST} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17ACheckoutListPage />)} />
-            <Route path={PATHS.CHECK_OUT_STAY} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17BStayInspectionPage />)} />
-            <Route path={PATHS.CHECK_OUT_BILL} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17CBillPage />)} />
-            <Route path={PATHS.CHECK_OUT_PAY} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17DPaymentPage />)} />
+            {/* Các bước làm thủ tục trả phòng là thao tác (lập hóa đơn, thu tiền) nên cần quyền sửa lưu trú */}
+            <Route path={PATHS.CHECK_OUT_STAY} element={guard([CN.LUU_TRU, ACTION.SUA], <MH17BStayInspectionPage />)} />
+            <Route path={PATHS.CHECK_OUT_BILL} element={guard([CN.LUU_TRU, ACTION.SUA], <MH17CBillPage />)} />
+            <Route path={PATHS.CHECK_OUT_PAY} element={guard([CN.LUU_TRU, ACTION.SUA], <MH17DPaymentPage />)} />
             <Route path={PATHS.CHECK_OUT_DONE} element={guard([CN.LUU_TRU, ACTION.XEM], <MH17EDonePage />)} />
             <Route path={PATHS.INVOICES} element={guard([CN.THANH_TOAN, ACTION.XEM], <MH24InvoicePage />)} />
             <Route

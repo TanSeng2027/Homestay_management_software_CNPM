@@ -69,7 +69,7 @@
   /* Khung trang */
   --page-max-width: 1376px; /* 1440 px trừ lề 32 px hai bên */
   --page-padding: 32px;
-  --sidebar-width: 248px;
+  --sidebar-width: 264px;
   --header-height: 64px;
   --control-height: 40px;
   --control-height-lg: 44px; /* nút thao tác chính của nhân viên tại quầy */

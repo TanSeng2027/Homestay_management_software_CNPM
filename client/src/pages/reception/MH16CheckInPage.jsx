@@ -227,7 +227,7 @@ export default function MH16CheckInPage() {
                     Phòng {booking.phong?.SoPhong} chưa sẵn sàng.{' '}
                     {suggestions.length
                       ? `Gợi ý phòng cùng loại: ${suggestions.map((r) => r.SoPhong).join(', ')}.`
-                      : 'Không còn phòng cùng loại sẵn sàng, liên hệ Buồng phòng.'}
+                      : 'Không còn phòng cùng loại sẵn sàng, liên hệ nhân viên dọn phòng.'}
                   </div>
                 )}
               </div>

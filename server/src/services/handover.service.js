@@ -61,7 +61,7 @@ async function buildSummary(maCa, ngay, t = null) {
   const byMethod = cashByMethod(txs);
   const viecTon = [];
   if (pendingBookings) viecTon.push(`${pendingBookings} đơn chờ xác nhận`);
-  if (pendingApprovals) viecTon.push(`${pendingApprovals} yêu cầu chờ Quản lý duyệt`);
+  if (pendingApprovals) viecTon.push(`${pendingApprovals} yêu cầu chờ chủ homestay duyệt`);
   notes.forEach((s) => viecTon.push(`${s.phong?.SoPhong}: ${String(s.GhiChu).split('\n').pop()}`));
 
   return {

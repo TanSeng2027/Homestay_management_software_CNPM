@@ -7,6 +7,7 @@ import useAuth from '../../hooks/useAuth';
 import moderationApi from '../../services/moderationApi';
 import { getApiError } from '../../services/api';
 import { CN, ACTION } from '../../constants/permissions';
+import '../../styles/admin.css';
 
 const PAGE_SIZE = 10;
 
@@ -231,30 +232,39 @@ export default function MH29ReviewModerationPage() {
       {message && <div className={`alert alert-${message.kind}`} role="status">{message.text}</div>}
 
       <form
-        className="card toolbar"
+        className="card toolbar toolbar--grid"
         onSubmit={(e) => {
           e.preventDefault();
           setQuery({ ...filters, page: 1 });
         }}
       >
-        <select className="form-input" value={filters.soSao} onChange={setFilter('soSao')} aria-label="Số sao">
+        <label className="toolbar__field">
+          Số sao
+        <select className="form-input" value={filters.soSao} onChange={setFilter('soSao')}>
           <option value="">Tất cả số sao</option>
           {[5, 4, 3, 2, 1].map((s) => (
             <option key={s} value={s}>{s} sao</option>
           ))}
         </select>
-        <select className="form-input" value={filters.trangThai} onChange={setFilter('trangThai')} aria-label="Trạng thái">
+        </label>
+        <label className="toolbar__field">
+          Trạng thái
+        <select className="form-input" value={filters.trangThai} onChange={setFilter('trangThai')}>
           <option value="">Tất cả trạng thái</option>
           {STATUS_OPTIONS.map((s) => (
             <option key={s.value} value={s.value}>{s.label}</option>
           ))}
         </select>
-        <select className="form-input" value={filters.maHomestay} onChange={setFilter('maHomestay')} aria-label="Homestay">
+        </label>
+        <label className="toolbar__field">
+          Homestay
+        <select className="form-input" value={filters.maHomestay} onChange={setFilter('maHomestay')}>
           <option value="">Tất cả homestay</option>
           {homestays.map((h) => (
             <option key={h.maHomestay} value={h.maHomestay}>{h.tenHomestay}</option>
           ))}
         </select>
+        </label>
         <label className="toolbar__field">
           Từ ngày
           <input type="date" className="form-input" value={filters.tuNgay} onChange={setFilter('tuNgay')} />

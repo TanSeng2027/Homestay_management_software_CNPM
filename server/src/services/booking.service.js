@@ -362,7 +362,7 @@ async function confirmBooking(maDP, user) {
   return booking;
 }
 
-/** Từ chối đơn chờ xác nhận. Cọc đã nộp được đề xuất hoàn 100% (Quản lý duyệt). */
+/** Từ chối đơn chờ xác nhận. Cọc đã nộp được đề xuất hoàn 100% (chủ homestay duyệt). */
 async function rejectBooking(maDP, lyDo, user) {
   const booking = await db.transaction(async (t) => {
     const b = await lockBooking(maDP, t);
@@ -469,7 +469,7 @@ async function getCancelPreview(maDP, user) {
   return buildCancelPreview(booking);
 }
 
-/** Hủy đơn. Nếu được hoàn tiền thì tạo yêu cầu HOAN_TIEN để Quản lý phê duyệt (Nam). */
+/** Hủy đơn. Nếu được hoàn tiền thì tạo yêu cầu HOAN_TIEN để chủ homestay phê duyệt (Nam). */
 async function cancelBooking(maDP, { maLyDo, ghiChu }, user) {
   let preview;
   const booking = await db.transaction(async (t) => {

@@ -11,6 +11,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/customer-pages.css';
 import './styles/pages.css';
+import './styles/print.css';
 import App from './App';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

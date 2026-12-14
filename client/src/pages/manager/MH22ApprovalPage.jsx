@@ -15,6 +15,8 @@ import formatDateTime from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
 import fileUrl from '../../utils/fileUrl';
 import { APPROVAL_TYPES, approvalTypeLabel, historyLabel, roleLabel } from '../../constants/approval';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const STATUS_TABS = [
@@ -55,12 +57,16 @@ function ContextInfo({ item }) {
 }
 
 export default function MH22ApprovalPage() {
+  const { can } = useAuth();
+  // Lễ tân xem được yêu cầu mình gửi nhưng không có quyền duyệt
+  const canDecide = can(CN.PHE_DUYET, ACTION.DUYET);
   const [loai, setLoai] = useState('');
   const [trangThai, setTrangThai] = useState('CHO_DUYET');
   const [data, setData] = useState({ rows: null, counts: {} });
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [yKien, setYKien] = useState('');
+  const [nhaCungCap, setNhaCungCap] = useState(''); // khi duyệt bổ sung vật tư
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -86,6 +92,7 @@ export default function MH22ApprovalPage() {
     }
     setDetail(null);
     setYKien('');
+    setNhaCungCap('');
     setError('');
     approvalApi
       .get(selectedId)
@@ -98,10 +105,14 @@ export default function MH22ApprovalPage() {
       setError('Nhập ý kiến khi từ chối hoặc trả về');
       return;
     }
+    if (action === 'approve' && detail.Loai === 'VAT_TU' && nhaCungCap.trim().length < 2) {
+      toast.error('Nhập nhà cung cấp trước khi duyệt bổ sung vật tư');
+      return;
+    }
     setBusy(true);
     try {
       const call = { approve: approvalApi.approve, reject: approvalApi.reject, return: approvalApi.returnBack }[action];
-      await call(detail.MaYC, yKien.trim());
+      await call(detail.MaYC, yKien.trim(), action === 'approve' ? nhaCungCap.trim() : undefined);
       toast.success({ approve: 'Đã phê duyệt', reject: 'Đã từ chối', return: 'Đã trả về người đề xuất' }[action]);
       load();
     } catch (err) {
@@ -145,7 +156,7 @@ export default function MH22ApprovalPage() {
           {!data.rows ? (
             <Skeleton rows={6} />
           ) : data.rows.length === 0 ? (
-            <EmptyState title="Không có yêu cầu" description="Yêu cầu mới từ lễ tân, buồng phòng sẽ hiện ở đây." />
+            <EmptyState title="Không có yêu cầu" description="Yêu cầu mới từ lễ tân, nhân viên sẽ hiện ở đây." />
           ) : (
             data.rows.map((r) => (
               <button key={r.MaYC} type="button" className={`list-item ${selectedId === r.MaYC ? 'active' : ''}`} onClick={() => setSelectedId(r.MaYC)} style={{ textAlign: 'left' }}>
@@ -186,8 +197,18 @@ export default function MH22ApprovalPage() {
                   }))}
                 />
 
-                {detail.TrangThai === 'CHO_DUYET' ? (
+                {canDecide && detail.TrangThai === 'CHO_DUYET' ? (
                   <>
+                    {detail.Loai === 'VAT_TU' && (
+                      <Input
+                        label="Nhà cung cấp"
+                        required
+                        placeholder="VD: Cửa hàng Đồ vải Thanh Bình"
+                        value={nhaCungCap}
+                        onChange={(e) => setNhaCungCap(e.target.value)}
+                        hint="Duyệt xong hệ thống nhập kho ngay theo số lượng đề xuất"
+                      />
+                    )}
                     <Input
                       label="Ý kiến người duyệt"
                       multiline

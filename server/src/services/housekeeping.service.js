@@ -1,6 +1,6 @@
 // UC18 – Dọn phòng và kiểm tra phòng khi trả.
-// Lễ tân gửi yêu cầu kiểm tra → Buồng phòng nhận việc → ghi kết quả (Đạt / Có hư hỏng).
-// Phí đền bù gửi Quản lý duyệt qua approvalService (Nam); khi được duyệt mới tính vào hóa đơn.
+// Lễ tân gửi yêu cầu kiểm tra → Nhân viên nhận việc → ghi kết quả (Đạt / Có hư hỏng).
+// Phí đền bù gửi chủ homestay duyệt qua approvalService (Nam); khi được duyệt mới tính vào hóa đơn.
 const { Op } = require('sequelize');
 const db = require('../config/db');
 const models = require('../models');
@@ -64,7 +64,7 @@ async function requestInspection(maHoSo, user) {
   return task;
 }
 
-// ---------- Bảng việc của Buồng phòng (MH19) ----------
+// ---------- Bảng việc của nhân viên (MH19) ----------
 
 async function getTasks() {
   const day = today();
@@ -199,7 +199,7 @@ async function start(maPhong, user) {
  * Ghi kết quả.
  * - Kiểm tra trả phòng: minibar đã dùng ghi thành dịch vụ của hồ sơ; hồ sơ → Sẵn sàng thanh toán.
  * - Dọn phòng: Đạt → phòng Sẵn sàng; Có hư hỏng → phòng Bảo trì.
- * - Có phí đền bù > 0: tạo yêu cầu DEN_BU chờ Quản lý duyệt.
+ * - Có phí đền bù > 0: tạo yêu cầu DEN_BU chờ chủ homestay duyệt.
  */
 async function finish(maPhong, payload, user) {
   const { ketQua, checklist = [], moTaHuHong, phiDenBu = 0, minibar = [], hinhAnh = [] } = payload;

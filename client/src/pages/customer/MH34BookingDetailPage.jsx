@@ -87,7 +87,7 @@ export default function MH34BookingDetailPage() {
         <div className="alert alert-warning">
           Đơn đã hủy lúc {formatDateTime(booking.NgayHuy)}
           {booking.LyDoTuChoi ? ` – Homestay từ chối: ${booking.LyDoTuChoi}` : booking.lyDoHuy ? ` – ${booking.lyDoHuy.TenLyDo}` : ''}.
-          {booking.TienHoanDuKien > 0 && ` Tiền hoàn dự kiến ${formatMoney(booking.TienHoanDuKien)} (chờ Quản lý phê duyệt).`}
+          {booking.TienHoanDuKien > 0 && ` Tiền hoàn dự kiến ${formatMoney(booking.TienHoanDuKien)} (chờ chủ homestay phê duyệt).`}
         </div>
       ) : (
         <Card>

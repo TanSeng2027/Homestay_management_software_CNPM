@@ -1,5 +1,6 @@
 // Người phụ trách: Nguyễn Đức Trọng
 // Dữ liệu thông báo mẫu dành cho khách hàng và nhân viên.
+// Thông báo nhân viên có `quyen: [mã chức năng, hành động]`: useNotifications lọc theo quyền người đang đăng nhập.
 
 const gioTruoc = (soGio) =>
   new Date(Date.now() - soGio * 60 * 60 * 1000).toISOString();
@@ -22,15 +23,6 @@ export const THONG_BAO_KHACH = [
     thoiGian: gioTruoc(8),
     daDoc: false,
     link: '/don-cua-toi/DP000004',
-  },
-  {
-    id: 'KH-DP000005-HOAN-TIEN',
-    loai: 'THANH_TOAN',
-    tieuDe: 'Yêu cầu hoàn tiền DP000005 đã được duyệt – 1.500.000 đ',
-    moTa: 'Yêu cầu hoàn tiền của bạn đã được duyệt. Khoản tiền sẽ được hoàn theo phương thức thanh toán ban đầu.',
-    thoiGian: gioTruoc(27),
-    daDoc: true,
-    link: '/don-cua-toi/DP000005',
   },
   {
     id: 'KH-DP000001-DANH-GIA',
@@ -69,22 +61,13 @@ export const THONG_BAO_KHACH = [
     link: '/don-cua-toi/DP000002',
   },
   {
-    id: 'KH-DP000007-HUY',
-    loai: 'DAT_PHONG',
-    tieuDe: 'Đơn đặt phòng DP000007 đã được hủy',
-    moTa: 'Đơn đặt phòng của bạn đã được hủy thành công. Bạn có thể kiểm tra lại chi tiết trong lịch sử đặt phòng.',
-    thoiGian: gioTruoc(130),
-    daDoc: true,
-    link: '/don-cua-toi/DP000007',
-  },
-  {
     id: 'KH-DANH-GIA-PHAN-HOI',
     loai: 'DANH_GIA',
     tieuDe: 'Góc Nhỏ đã phản hồi đánh giá của bạn',
     moTa: 'Cảm ơn bạn đã dành thời gian chia sẻ trải nghiệm. Góc Nhỏ đã gửi phản hồi đến đánh giá của bạn.',
     thoiGian: gioTruoc(158),
     daDoc: true,
-    link: '/homestays/HM000001#danh-gia',
+    link: '/homestays/1#danh-gia',
   },
 ];
 
@@ -97,6 +80,7 @@ export const THONG_BAO_NHAN_VIEN = [
     thoiGian: gioTruoc(0.5),
     daDoc: false,
     link: '/le-tan/xac-nhan-dat-phong',
+    quyen: ['CN09', 'duyet'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-P203-DON-PHONG',
@@ -105,7 +89,8 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Phòng P203 vừa hoàn tất lượt lưu trú trước đó. Nhân viên buồng phòng vui lòng kiểm tra và dọn phòng.',
     thoiGian: gioTruoc(2),
     daDoc: false,
-    link: null,
+    link: '/buong-phong/phong-can-don',
+    quyen: ['CN14', 'xem'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-CHI-VUOT-HAN-MUC',
@@ -114,7 +99,8 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Một yêu cầu chi phí đang vượt hạn mức được phân quyền. Vui lòng kiểm tra và thực hiện phê duyệt.',
     thoiGian: gioTruoc(5),
     daDoc: false,
-    link: null,
+    link: '/quan-ly/phe-duyet',
+    quyen: ['CN17', 'duyet'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-DP000006-BAO-CAO',
@@ -123,7 +109,8 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Một đánh giá liên quan đến đơn DP000006 đã được khách hàng báo cáo. Vui lòng kiểm tra nội dung.',
     thoiGian: gioTruoc(26),
     daDoc: true,
-    link: null,
+    link: '/admin/reviews',
+    quyen: ['CN21', 'xem'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-CA-CHIEU-BAN-GIAO',
@@ -132,7 +119,8 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Hệ thống ghi nhận ca chiều chưa hoàn tất thao tác bàn giao. Nhân viên phụ trách vui lòng kiểm tra.',
     thoiGian: gioTruoc(44),
     daDoc: false,
-    link: null,
+    link: '/giao-ca',
+    quyen: ['CN16', 'xem'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-DP000008-MOI',
@@ -142,6 +130,7 @@ export const THONG_BAO_NHAN_VIEN = [
     thoiGian: gioTruoc(68),
     daDoc: true,
     link: '/le-tan/xac-nhan-dat-phong',
+    quyen: ['CN09', 'duyet'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-BAO-TRI-001',
@@ -150,7 +139,8 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Khu vực tầng 2 có lịch kiểm tra thiết bị định kỳ. Nhân viên liên quan vui lòng phối hợp thực hiện.',
     thoiGian: gioTruoc(90),
     daDoc: true,
-    link: null,
+    link: '/quan-ly/phong',
+    quyen: ['CN06', 'sua'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-DP000009-THANH-TOAN',
@@ -159,7 +149,8 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Hệ thống đã ghi nhận thanh toán của đơn DP000009. Nhân viên có thể tiếp tục xử lý hồ sơ đặt phòng.',
     thoiGian: gioTruoc(120),
     daDoc: false,
-    link: null,
+    link: '/ke-toan/giao-dich',
+    quyen: ['CN18', 'xem'], // chỉ vai trò có quyền này mới thấy
   },
   {
     id: 'NV-DANH-GIA-MOI',
@@ -168,6 +159,7 @@ export const THONG_BAO_NHAN_VIEN = [
     moTa: 'Một khách hàng vừa gửi đánh giá về chất lượng dịch vụ. Vui lòng kiểm tra nội dung đánh giá.',
     thoiGian: gioTruoc(160),
     daDoc: true,
-    link: null,
+    link: '/admin/reviews',
+    quyen: ['CN21', 'xem'], // chỉ vai trò có quyền này mới thấy
   },
 ];

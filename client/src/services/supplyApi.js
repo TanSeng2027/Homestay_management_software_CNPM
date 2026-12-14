@@ -13,7 +13,7 @@ const supplyApi = {
   exportStock: (body) => api.post('/supply-transactions/export', body),
   requests: (params) => api.get('/supply-requests', { params }),
   createRequest: (body) => api.post('/supply-requests', body),
-  approveRequest: (maYC, yKien) => api.post(`/supply-requests/${maYC}/approve`, { yKien }),
+  approveRequest: (maYC, yKien, nhaCungCap) => api.post(`/supply-requests/${maYC}/approve`, { yKien, nhaCungCap }),
   rejectRequest: (maYC, yKien) => api.post(`/supply-requests/${maYC}/reject`, { yKien }),
 };
 

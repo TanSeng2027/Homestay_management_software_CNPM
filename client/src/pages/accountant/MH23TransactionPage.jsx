@@ -16,6 +16,8 @@ import formatMoney from '../../utils/formatMoney';
 import formatDateTime from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
 import { addDays, todayStr } from '../../utils/dateOnly';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const TYPES = [
@@ -40,6 +42,9 @@ const label = (list, v) => list.find((x) => x.value === v)?.label || v;
 const PAGE_SIZE = 20;
 
 function TransactionsTab() {
+  const { can } = useAuth();
+  // Đối soát (đánh dấu khớp/sai lệch) cần quyền sửa giao dịch (lễ tân); quản trị viên chỉ xem
+  const canReconcile = can(CN.GIAO_DICH, ACTION.SUA);
   const [filters, setFilters] = useState({ tuNgay: addDays(todayStr(), -30), denNgay: todayStr(), loai: '', maPT: '', trangThaiDoiSoat: '', q: '' });
   const [page, setPage] = useState(1);
   const [data, setData] = useState({ rows: [], total: 0, tongHop: { tongThu: 0, tongHoan: 0, soSaiLech: 0 } });
@@ -94,7 +99,7 @@ function TransactionsTab() {
 
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const columns = [
-    {
+    canReconcile && {
       key: 'chon',
       title: <input type="checkbox" aria-label="Chọn tất cả" checked={data.rows.length > 0 && selected.length === data.rows.length} onChange={(e) => setSelected(e.target.checked ? data.rows.map((r) => r.MaGD) : [])} />,
       render: (r) => <input type="checkbox" checked={selected.includes(r.MaGD)} onChange={() => toggle(r.MaGD)} />,
@@ -114,7 +119,7 @@ function TransactionsTab() {
         </span>
       ),
     },
-    {
+    canReconcile && {
       key: 'actions',
       title: 'Thao tác',
       render: (r) => (
@@ -147,7 +152,7 @@ function TransactionsTab() {
       </div>
 
       <Card>
-        {selected.length > 0 && (
+        {canReconcile && selected.length > 0 && (
           <div className="alert alert-info row-between" style={{ marginBottom: 12 }}>
             <span>Đã chọn {selected.length} giao dịch</span>
             <span className="row" style={{ gap: 8 }}>
@@ -156,7 +161,7 @@ function TransactionsTab() {
             </span>
           </div>
         )}
-        <Table columns={columns} data={data.rows} rowKey="MaGD" loading={loading} emptyText="Không có giao dịch trong khoảng lọc" />
+        <Table columns={columns.filter(Boolean)} data={data.rows} rowKey="MaGD" loading={loading} emptyText="Không có giao dịch trong khoảng lọc" />
         <div style={{ marginTop: 16 }}>
           <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onChange={setPage} />
         </div>
@@ -181,6 +186,9 @@ function TransactionsTab() {
 }
 
 function RefundsTab() {
+  const { can } = useAuth();
+  // Thực hiện hoàn tiền cần quyền thêm giao dịch (lễ tân)
+  const canRefund = can(CN.GIAO_DICH, ACTION.THEM);
   const [status, setStatus] = useState('CHO_XU_LY');
   const [rows, setRows] = useState(null);
   const [doing, setDoing] = useState(null);
@@ -236,7 +244,7 @@ function RefundsTab() {
             title: '',
             render: (r) =>
               r.TrangThaiXuLy === 'CHO_XU_LY' ? (
-                <Button size="sm" onClick={() => { setDoing(r); setGhiChu(''); }}>Hoàn tiền</Button>
+                canRefund ? <Button size="sm" onClick={() => { setDoing(r); setGhiChu(''); }}>Hoàn tiền</Button> : <span className="muted">Chờ lễ tân hoàn</span>
               ) : (
                 <span className="muted">{r.DuLieu?.maGD}</span>
               ),

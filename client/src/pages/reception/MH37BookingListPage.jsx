@@ -1,6 +1,6 @@
 // MH37 – Danh sách đơn đặt phòng (lễ tân / quản lý)
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import Input from '../../components/Input';
@@ -20,6 +20,8 @@ import formatDateTime from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
 import { shortDate } from '../../utils/dateOnly';
 import { PATHS } from '../../constants/paths';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const TABS = [
@@ -54,6 +56,11 @@ function downloadCsv(rows) {
 
 function BookingDrawer({ maDP, onClose, onChanged }) {
   const navigate = useNavigate();
+  const { can } = useAuth();
+  // Quản trị viên chỉ xem đơn: ẩn ghi chú, xác nhận, nhận phòng nếu không có quyền
+  const canNote = can(CN.DAT_PHONG, ACTION.SUA);
+  const canConfirm = can(CN.DAT_PHONG, ACTION.DUYET);
+  const canCheckIn = can(CN.LUU_TRU, ACTION.THEM);
   const [booking, setBooking] = useState(null);
   const [note, setNote] = useState('');
 
@@ -140,14 +147,16 @@ function BookingDrawer({ maDP, onClose, onChanged }) {
             ))
           )}
 
-          <Input label="Ghi chú nội bộ" multiline rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-          <div className="row" style={{ justifyContent: 'flex-end' }}>
-            <Button variant="secondary" onClick={saveNote}>Lưu ghi chú</Button>
-            {booking.MaTT === 'CHO_XAC_NHAN' && <Button onClick={confirm}>Xác nhận</Button>}
-            {booking.MaTT === 'DA_XAC_NHAN' && (
-              <Button onClick={() => navigate(`/le-tan/nhan-phong?q=${booking.MaDP}`)}>Nhận phòng</Button>
-            )}
-          </div>
+          <Input label="Ghi chú nội bộ" multiline rows={3} value={note} onChange={(e) => setNote(e.target.value)} disabled={!canNote} />
+          {(canNote || canConfirm || canCheckIn) && (
+            <div className="row" style={{ justifyContent: 'flex-end' }}>
+              {canNote && <Button variant="secondary" onClick={saveNote}>Lưu ghi chú</Button>}
+              {canConfirm && booking.MaTT === 'CHO_XAC_NHAN' && <Button onClick={confirm}>Xác nhận</Button>}
+              {canCheckIn && booking.MaTT === 'DA_XAC_NHAN' && (
+                <Button onClick={() => navigate(`/le-tan/nhan-phong?q=${booking.MaDP}`)}>Nhận phòng</Button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </Modal>
@@ -156,8 +165,15 @@ function BookingDrawer({ maDP, onClose, onChanged }) {
 
 export default function MH37BookingListPage() {
   const navigate = useNavigate();
+  const { can } = useAuth();
+  // ?q= từ ô "Tìm nhanh" trên thanh trên cùng
+  const [searchParams] = useSearchParams();
   const [tab, setTab] = useState('');
-  const [filters, setFilters] = useState({ q: '', tuNgay: '', denNgay: '', maLoaiPhong: '', nguonDat: '' });
+  const [filters, setFilters] = useState({ q: searchParams.get('q') || '', tuNgay: '', denNgay: '', maLoaiPhong: '', nguonDat: '' });
+  useEffect(() => {
+    const q = searchParams.get('q') || '';
+    setFilters((f) => (f.q === q ? f : { ...f, q }));
+  }, [searchParams]);
   const [page, setPage] = useState(1);
   const [result, setResult] = useState({ rows: [], counts: {}, total: 0 });
   const [loading, setLoading] = useState(true);
@@ -195,8 +211,10 @@ export default function MH37BookingListPage() {
 
   const toggleRow = (maDP) => setSelected((s) => (s.includes(maDP) ? s.filter((x) => x !== maDP) : [...s, maDP]));
 
+  // Cột chọn chỉ dùng để xuất Excel nhiều đơn: không có quyền xuất thì bỏ cột
+  const canExport = can(CN.DAT_PHONG, ACTION.XUAT);
   const columns = [
-    {
+    canExport && {
       key: 'chon',
       title: (
         <input
@@ -233,13 +251,17 @@ export default function MH37BookingListPage() {
         <div className="pg-head">
           <h1 className="pg-title">Danh sách đơn đặt phòng</h1>
           <div className="pg-actions">
-            <Button
-              variant="secondary"
-              onClick={() => downloadCsv(selected.length ? result.rows.filter((r) => selected.includes(r.MaDP)) : result.rows)}
-            >
-              Xuất Excel{selected.length ? ` (${selected.length})` : ''}
-            </Button>
-            <Button onClick={() => navigate(PATHS.WALK_IN_BOOKING)}>+ Đặt phòng tại quầy</Button>
+            {canExport && (
+              <Button
+                variant="secondary"
+                onClick={() => downloadCsv(selected.length ? result.rows.filter((r) => selected.includes(r.MaDP)) : result.rows)}
+              >
+                Xuất Excel{selected.length ? ` (${selected.length})` : ''}
+              </Button>
+            )}
+            {can(CN.DAT_PHONG_TRUC_TUYEN, ACTION.THEM) && (
+              <Button onClick={() => navigate(PATHS.WALK_IN_BOOKING)}>+ Đặt phòng tại quầy</Button>
+            )}
           </div>
         </div>
       </div>
@@ -277,7 +299,7 @@ export default function MH37BookingListPage() {
             options={[{ value: '', label: 'Mọi nguồn đặt' }, ...Object.entries(SOURCES).map(([value, label]) => ({ value, label }))]}
           />
         </div>
-        <Table columns={columns} data={result.rows} rowKey="MaDP" loading={loading} onRowClick={(b) => setOpenId(b.MaDP)} emptyText="Không có đơn phù hợp" />
+        <Table columns={columns.filter(Boolean)} data={result.rows} rowKey="MaDP" loading={loading} onRowClick={(b) => setOpenId(b.MaDP)} emptyText="Không có đơn phù hợp" />
         <div style={{ marginTop: 16 }}>
           <Pagination page={page} pageSize={PAGE_SIZE} total={result.total} onChange={setPage} />
         </div>

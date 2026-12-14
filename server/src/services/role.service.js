@@ -84,11 +84,9 @@ async function updateRolePermissions(maVT, quyen, actor) {
     throw new AppError(ERR.FUNCTION_NOT_FOUND, { details: { maCN: unknown } });
   }
 
-  // Không cho Quản trị viên tự khóa mình khỏi màn phân quyền.
-  if (maVT === ROLE.QUAN_TRI) {
-    const pq = quyen.find((q) => q.maCN === CN.PHAN_QUYEN);
-    if (!pq || !pq.xem || !pq.sua) throw new AppError(ERR.ROLE_ADMIN_LOCKOUT);
-  }
+  // Quyền của Quản trị viên cài sẵn trong seed, không sửa qua màn phân quyền
+  // (tránh tự khóa mình hoặc tự cấp thêm quyền nghiệp vụ của lễ tân).
+  if (maVT === ROLE.QUAN_TRI) throw new AppError(ERR.ROLE_ADMIN_LOCKOUT);
 
   const before = await getPermissionList(maVT);
 

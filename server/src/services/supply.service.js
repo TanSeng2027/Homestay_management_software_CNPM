@@ -173,7 +173,12 @@ async function listMovements({ loai, maVT, tuNgay, denNgay, page = 1, pageSize =
     limit,
     offset: (Math.max(Number(page) || 1, 1) - 1) * limit,
   });
-  return { rows, meta: { page: Number(page) || 1, pageSize: limit, total: count } };
+  // Bảng chỉ lưu mã người thực hiện: tra tên để hiển thị
+  const ids = [...new Set(rows.map((r) => r.NguoiThucHien).filter(Boolean))];
+  const users = ids.length ? await db.query('SELECT MaND, HoTen FROM NguoiDung WHERE MaND IN (?)', [ids]) : [];
+  const tenTheoMa = Object.fromEntries(users.map((u) => [u.MaND ?? u.maND, u.HoTen ?? u.hoTen]));
+  const data = rows.map((r) => ({ ...r.toJSON(), tenNguoiThucHien: tenTheoMa[r.NguoiThucHien] || null }));
+  return { rows: data, meta: { page: Number(page) || 1, pageSize: limit, total: count } };
 }
 
 /** Top vật tư xuất nhiều nhất trong tháng, dạng { nhan, giaTri } cho biểu đồ cột. */
@@ -224,10 +229,14 @@ async function listRequests({ chiCuaToi, trangThai } = {}, user) {
   });
 }
 
-// Đề xuất được duyệt: nhập kho số lượng đề xuất
+// Đề xuất được duyệt: nhập kho số lượng đề xuất, ghi nhà cung cấp người duyệt nhập
 approvalService.onApproved(APPROVAL_TYPE.VAT_TU, async (yeuCau, t) => {
+  const nhaCungCap = yeuCau.boSung?.nhaCungCap?.trim();
+  if (!nhaCungCap || nhaCungCap.length < 2) {
+    throw new AppError('SUPPLIER_REQUIRED', 'Nhập nhà cung cấp khi duyệt bổ sung vật tư', 400);
+  }
   await importInTx(
-    { items: [{ maVT: yeuCau.maThamChieu, soLuong: yeuCau.duLieu?.soLuong || 0 }], ghiChu: `Nhập theo đề xuất YC${yeuCau.maYC}` },
+    { nhaCungCap, items: [{ maVT: yeuCau.maThamChieu, soLuong: yeuCau.duLieu?.soLuong || 0 }], ghiChu: `Nhập theo đề xuất YC${yeuCau.maYC}` },
     yeuCau.nguoiDuyet,
     t,
   );

@@ -1,4 +1,4 @@
-// MH19 – Phòng cần dọn (Buồng phòng, UC18)
+// MH19 – Phòng cần dọn (Nhân viên, UC18)
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../../components/Button';
@@ -102,7 +102,7 @@ function WorkDrawer({ task, checklistTemplate, onClose, onDone }) {
       toast.success(
         isInspection
           ? `Đã gửi kết quả kiểm tra ${task.soPhong} cho Lễ tân`
-          : `Phòng ${task.soPhong} ${ketQua === 'DAT' ? 'đã sẵn sàng' : 'chuyển sang Bảo trì và gửi Quản lý duyệt'}`,
+          : `Phòng ${task.soPhong} ${ketQua === 'DAT' ? 'đã sẵn sàng' : 'chuyển sang Bảo trì và gửi chủ homestay duyệt'}`,
       );
       onDone();
     } catch (err) {
@@ -178,8 +178,8 @@ function WorkDrawer({ task, checklistTemplate, onClose, onDone }) {
               <Input label="Phí đền bù đề xuất (đồng)" type="number" min={0} value={phi} onChange={(e) => setPhi(e.target.value)} error={errors.phi} />
               <div className="alert alert-warning">
                 {isInspection
-                  ? 'Phí đền bù gửi Quản lý duyệt, được duyệt mới tính vào hóa đơn của khách.'
-                  : 'Phòng sẽ chuyển sang Bảo trì và gửi Quản lý duyệt.'}
+                  ? 'Phí đền bù gửi chủ homestay duyệt, được duyệt mới tính vào hóa đơn của khách.'
+                  : 'Phòng sẽ chuyển sang Bảo trì và gửi chủ homestay duyệt.'}
               </div>
             </div>
           )}

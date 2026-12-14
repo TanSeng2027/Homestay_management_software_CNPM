@@ -25,6 +25,8 @@ export default function MH43SupplyApprovalPage() {
   const [status, setStatus] = useState('CHO_DUYET');
   const [top, setTop] = useState([]);
   const [rejecting, setRejecting] = useState(null);
+  const [approving, setApproving] = useState(null); // đề xuất đang duyệt: cần nhập nhà cung cấp
+  const [supplier, setSupplier] = useState('');
   const [note, setNote] = useState('');
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [receipt, setReceipt] = useState({ nhaCungCap: '', lines: [EMPTY_LINE] });
@@ -56,10 +58,16 @@ export default function MH43SupplyApprovalPage() {
     loadRequests();
   }, [loadRequests]);
 
-  async function approve(r) {
+  async function approve() {
+    const r = approving;
+    if (supplier.trim().length < 2) {
+      toast.error('Nhập nhà cung cấp');
+      return;
+    }
     try {
-      await supplyApi.approveRequest(r.MaYC);
+      await supplyApi.approveRequest(r.MaYC, '', supplier.trim());
       toast.success(`Đã duyệt, nhập kho ${r.soLuongDeXuat} ${r.donVi} ${r.tenVT}`);
+      setApproving(null);
       loadRequests();
       loadAll();
     } catch (err) {
@@ -97,12 +105,16 @@ export default function MH43SupplyApprovalPage() {
 
   async function saveReceipt() {
     const lines = receipt.lines.filter((l) => l.maVT && Number(l.soLuong) > 0).map((l) => ({ maVT: l.maVT, soLuong: Number(l.soLuong), donGia: Number(l.donGia) || 0 }));
+    if (receipt.nhaCungCap.trim().length < 2) {
+      toast.error('Nhập nhà cung cấp');
+      return;
+    }
     if (!lines.length) {
       toast.error('Thêm ít nhất 1 dòng vật tư');
       return;
     }
     try {
-      const { data } = await supplyApi.importStock({ nhaCungCap: receipt.nhaCungCap, items: lines });
+      const { data } = await supplyApi.importStock({ nhaCungCap: receipt.nhaCungCap.trim(), items: lines });
       toast.success(`Đã lưu phiếu nhập ${data.data.maPhieu}`);
       setReceiptOpen(false);
       setReceipt({ nhaCungCap: '', lines: [EMPTY_LINE] });
@@ -163,7 +175,7 @@ export default function MH43SupplyApprovalPage() {
                 render: (r) =>
                   r.TrangThai === 'CHO_DUYET' && (
                     <div className="row" style={{ gap: 4 }}>
-                      <Button size="sm" onClick={() => approve(r)}>Duyệt</Button>
+                      <Button size="sm" onClick={() => { setApproving(r); setSupplier(''); }}>Duyệt</Button>
                       <Button size="sm" variant="ghost" onClick={() => { setRejecting(r); setNote(''); }}>Từ chối</Button>
                     </div>
                   ),
@@ -175,6 +187,24 @@ export default function MH43SupplyApprovalPage() {
           {top.length ? <BarChart data={top} height={240} horizontal /> : <p className="muted">Chưa xuất vật tư trong tháng.</p>}
         </Card>
       </div>
+
+      <Modal
+        open={Boolean(approving)}
+        title={`Duyệt đề xuất YC${approving?.MaYC || ''}`}
+        width={440}
+        onClose={() => setApproving(null)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setApproving(null)}>Hủy</Button>
+            <Button onClick={approve}>Duyệt và nhập kho</Button>
+          </>
+        }
+      >
+        <p className="muted" style={{ marginTop: 0 }}>
+          Nhập kho {approving?.soLuongDeXuat} {approving?.donVi} {approving?.tenVT}.
+        </p>
+        <Input label="Nhà cung cấp" required placeholder="VD: Cửa hàng Đồ vải Thanh Bình" value={supplier} onChange={(e) => setSupplier(e.target.value)} />
+      </Modal>
 
       <Modal
         open={Boolean(rejecting)}
@@ -205,7 +235,7 @@ export default function MH43SupplyApprovalPage() {
         }
       >
         <div className="grid">
-          <Input label="Nhà cung cấp" value={receipt.nhaCungCap} onChange={(e) => setReceipt((r) => ({ ...r, nhaCungCap: e.target.value }))} />
+          <Input label="Nhà cung cấp" required placeholder="VD: Cửa hàng Đồ vải Thanh Bình" value={receipt.nhaCungCap} onChange={(e) => setReceipt((r) => ({ ...r, nhaCungCap: e.target.value }))} />
           {receipt.lines.map((l, i) => (
             <div key={i} className="row" style={{ alignItems: 'flex-end' }}>
               <div style={{ flex: 2 }}>

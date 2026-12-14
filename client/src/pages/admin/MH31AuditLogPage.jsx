@@ -7,6 +7,7 @@ import useAuth from '../../hooks/useAuth';
 import auditLogApi from '../../services/auditLogApi';
 import { getApiError } from '../../services/api';
 import { CN, ACTION } from '../../constants/permissions';
+import '../../styles/admin.css';
 
 const PAGE_SIZE = 20;
 
@@ -177,7 +178,7 @@ export default function MH31AuditLogPage() {
       </div>
 
       <form
-        className="card toolbar"
+        className="card toolbar toolbar--grid"
         onSubmit={(e) => {
           e.preventDefault();
           setQuery({ ...filters, page: 1 });
@@ -191,26 +192,34 @@ export default function MH31AuditLogPage() {
           Đến ngày
           <input type="date" className="form-input" value={filters.denNgay} onChange={setFilter('denNgay')} />
         </label>
-        <select className="form-input" value={filters.maCN} onChange={setFilter('maCN')} aria-label="Chức năng">
+        <label className="toolbar__field">
+          Chức năng
+        <select className="form-input" value={filters.maCN} onChange={setFilter('maCN')}>
           <option value="">Tất cả chức năng</option>
           {FUNCTION_OPTIONS.map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
           ))}
         </select>
-        <select className="form-input" value={filters.hanhDong} onChange={setFilter('hanhDong')} aria-label="Hành động">
+        </label>
+        <label className="toolbar__field">
+          Hành động
+        <select className="form-input" value={filters.hanhDong} onChange={setFilter('hanhDong')}>
           <option value="">Tất cả hành động</option>
           {ACTION_OPTIONS.map((a) => (
             <option key={a.value} value={a.value}>{a.label}</option>
           ))}
         </select>
+        </label>
+        <label className="toolbar__field toolbar__wide">
+          Tìm kiếm
         <input
           type="search"
-          className="form-input toolbar__search"
+          className="form-input"
           placeholder="Tên người dùng hoặc mã bản ghi"
           value={filters.q}
           onChange={setFilter('q')}
-          aria-label="Tìm"
         />
+        </label>
         <button type="submit" className="btn btn-primary">Lọc</button>
       </form>
 

@@ -14,6 +14,8 @@ import formatMoney from '../../utils/formatMoney';
 import formatDate from '../../utils/formatDate';
 import getErrorMessage from '../../utils/getErrorMessage';
 import { addDays, nightsBetween, shortDate, todayStr, weekday } from '../../utils/dateOnly';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const ROOM_STATUS_OPTIONS = [
@@ -146,6 +148,10 @@ function RoomDrawer({ open, room, types, onClose, onSaved }) {
 }
 
 function RoomListTab() {
+  const { can } = useAuth();
+  // Lễ tân, nhân viên chỉ xem phòng
+  const canCreate = can(CN.PHONG, ACTION.THEM);
+  const canEdit = can(CN.PHONG, ACTION.SUA);
   const [rooms, setRooms] = useState([]);
   const [types, setTypes] = useState([]);
   const [filters, setFilters] = useState({ maLoaiPhong: '', trangThai: '', q: '' });
@@ -183,12 +189,13 @@ function RoomListTab() {
 
   const columns = [
     { key: 'SoPhong', title: 'Mã phòng', render: (r) => <strong>{r.SoPhong}</strong> },
+    { key: 'homestay', title: 'Homestay', render: (r) => r.homestay?.TenHomestay || '—' },
     { key: 'loaiPhong', title: 'Loại phòng', render: (r) => r.loaiPhong?.TenLoaiPhong },
     { key: 'Tang', title: 'Tầng', align: 'center' },
     { key: 'SucChua', title: 'Sức chứa', align: 'center' },
     { key: 'GiaPhong', title: 'Giá/đêm', align: 'right', render: (r) => formatMoney(r.GiaPhong) },
     { key: 'MaTT', title: 'Trạng thái', render: (r) => <StatusBadge type="room" status={r.MaTT} /> },
-    {
+    canEdit && {
       key: 'actions',
       title: 'Thao tác',
       render: (r) => (
@@ -216,9 +223,9 @@ function RoomListTab() {
           />
           <Select value={filters.trangThai} onChange={(e) => setFilters((f) => ({ ...f, trangThai: e.target.value }))} options={ROOM_STATUS_OPTIONS} />
         </div>
-        <Button onClick={() => setDrawer({ open: true, room: null })}>+ Thêm phòng</Button>
+        {canCreate && <Button onClick={() => setDrawer({ open: true, room: null })}>+ Thêm phòng</Button>}
       </div>
-      <Table columns={columns} data={rooms} rowKey="MaPhong" loading={loading} emptyText="Chưa có phòng nào" />
+      <Table columns={columns.filter(Boolean)} data={rooms} rowKey="MaPhong" loading={loading} emptyText="Chưa có phòng nào" />
       <RoomDrawer
         open={drawer.open}
         room={drawer.room}
@@ -282,8 +289,8 @@ function CalendarTab() {
           </div>
           {data.rooms.map((room) => (
             <div key={room.MaPhong} style={{ display: 'grid', gridTemplateColumns: gridTemplate, gridAutoRows: 40, borderBottom: '1px solid #F1F5F9', position: 'relative' }}>
-              <div style={{ padding: 8, gridColumn: 1, gridRow: 1 }}>
-                <strong>{room.SoPhong}</strong> <span className="muted">{room.loaiPhong?.TenLoaiPhong}</span>
+              <div style={{ padding: 8, gridColumn: 1, gridRow: 1, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }} title={room.homestay?.TenHomestay}>
+                <strong>{room.SoPhong}</strong> <span className="muted">{room.homestay?.TenHomestay || room.loaiPhong?.TenLoaiPhong}</span>
               </div>
               {room.bookings.map((b) => {
                 const start = Math.max(0, nightsBetween(from, b.NgayNhan));

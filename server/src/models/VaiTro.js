@@ -8,7 +8,7 @@ async function findAll(t = null) {
     `SELECT v.MaVT, v.TenVT, v.MoTa, v.LaNhanVien,
             (SELECT COUNT(*) FROM NguoiDung n WHERE n.MaVT = v.MaVT) AS SoTaiKhoan
        FROM VaiTro v
-      ORDER BY v.LaNhanVien, FIELD(v.MaVT, 'KH','LT','BP','FB','KT','QL','CH','QTV')`,
+      ORDER BY v.LaNhanVien, FIELD(v.MaVT, 'KH','LT','NV','QTV')`,
     [],
     t,
   );

@@ -16,7 +16,7 @@ exports.create = asyncHandler(async (req, res) => {
 
 const decide = (action) =>
   asyncHandler(async (req, res) => {
-    res.json({ data: await approvalService.decide(req.params.id, action, req.body.yKien, req.user) });
+    res.json({ data: await approvalService.decide(req.params.id, action, req.body.yKien, req.user, { nhaCungCap: req.body.nhaCungCap }) });
   });
 
 exports.approve = decide('approve');

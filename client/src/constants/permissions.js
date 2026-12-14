@@ -49,22 +49,14 @@ export const ACTION_LABELS = [
 
 export const ROLE = Object.freeze({
   KHACH_HANG: 'KH',
-  LE_TAN: 'LT',
-  BUONG_PHONG: 'BP',
-  PHUC_VU: 'FB',
-  KE_TOAN: 'KT',
-  QUAN_LY: 'QL',
-  CHU_HOMESTAY: 'CH',
-  QUAN_TRI: 'QTV',
+  LE_TAN: 'LT', // kiêm thu ngân, kế toán
+  NHAN_VIEN: 'NV', // phục vụ khách, buồng phòng
+  QUAN_TRI: 'QTV', // chủ homestay
 });
 
 export const ROLE_OPTIONS = [
   { value: 'KH', label: 'Khách hàng' },
   { value: 'LT', label: 'Lễ tân' },
-  { value: 'BP', label: 'Buồng phòng' },
-  { value: 'FB', label: 'Phục vụ F&B' },
-  { value: 'KT', label: 'Kế toán' },
-  { value: 'QL', label: 'Quản lý' },
-  { value: 'CH', label: 'Chủ Homestay' },
+  { value: 'NV', label: 'Nhân viên' },
   { value: 'QTV', label: 'Quản trị viên' },
 ];

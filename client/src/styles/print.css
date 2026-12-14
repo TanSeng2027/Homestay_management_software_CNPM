@@ -1,0 +1,95 @@
+/* Người phụ trách: Lữ Chiến Tấn Sang */
+/* Bản in và "Xuất PDF" (window.print): chỉ giữ nội dung trang, bỏ menu, thanh trên, nút và bộ lọc.
+   Trang nào có phần không muốn in thì thêm class "no-print"; phần chỉ hiện khi in thì thêm "print-only". */
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    font-size: 12px;
+  }
+
+  .sl-sidebar,
+  .sl-topbar,
+  .cl-header,
+  .cl-footer,
+  .pg-breadcrumb,
+  .pg-actions,
+  .toast-region,
+  .chart-tooltip,
+  .btn,
+  .chip,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .sl,
+  .sl-body,
+  .sl-main,
+  .cl,
+  .cl-main {
+    display: block !important;
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .pg {
+    gap: 12px !important;
+  }
+
+  .pg-head {
+    display: block !important;
+  }
+
+  .pg-title {
+    font-size: 20px !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  table {
+    font-size: 11px !important;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  /* Lưới nhiều cột thu về 1 cột cho khổ A4 dọc */
+  .grid.cols-2,
+  .grid.cols-3,
+  .split-8-4 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

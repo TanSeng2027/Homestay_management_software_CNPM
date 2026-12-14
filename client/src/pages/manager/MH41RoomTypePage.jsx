@@ -132,7 +132,7 @@ export default function MH41RoomTypePage() {
   const [modal, setModal] = useState({ open: false, type: null });
   const [deleting, setDeleting] = useState(null);
   const { can } = useAuth();
-  // Lễ tân, buồng phòng chỉ có quyền xem loại phòng (CN06) và không có quyền đọc thông tin homestay (CN05).
+  // Lễ tân, nhân viên chỉ có quyền xem loại phòng (CN06) và không có quyền đọc thông tin homestay (CN05).
   const canCreate = can(CN.PHONG, ACTION.THEM);
   const canEdit = can(CN.PHONG, ACTION.SUA);
 

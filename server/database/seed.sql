@@ -3,14 +3,10 @@
 -- Dữ liệu mẫu Homestay Góc Nhỏ. Chạy sau schema.sql.
 --
 -- Mọi tài khoản mẫu dùng chung mật khẩu: Matkhau@123
---   admin@gocnho.local       Quản trị viên
---   chu@gocnho.local         Chủ Homestay
---   quanly@gocnho.local      Quản lý
---   letan@gocnho.local       Lễ tân
---   buongphong@gocnho.local  Buồng phòng
---   phucvu@gocnho.local      Phục vụ F&B
---   ketoan@gocnho.local      Kế toán
---   khach@gocnho.local       Khách hàng (Nguyễn Văn A)
+--   admin@gocnho.local                 Quản trị viên (chủ homestay)
+--   letan@ … letan4@gocnho.local       Lễ tân (kiêm thu ngân, kế toán)
+--   nhanvien@, nhanvien2@gocnho.local  Nhân viên (phục vụ, buồng phòng)
+--   khach@gocnho.local                 Khách hàng (Nguyễn Văn A)
 --
 -- Mỗi người thêm dữ liệu mẫu cho module của mình vào đúng khu vực, không sửa khu vực khác.
 -- =====================================================================
@@ -22,13 +18,9 @@ SET NAMES utf8mb4;
 -- ---------------------------------------------------------------------
 INSERT INTO VaiTro (MaVT, TenVT, MoTa, LaNhanVien) VALUES
 ('KH',  'Khách hàng',     'Tìm kiếm, đặt phòng, thanh toán, đánh giá', 0),
-('LT',  'Lễ tân',         'Xác nhận đơn, nhận phòng, trả phòng, thu tiền', 1),
-('BP',  'Buồng phòng',    'Dọn phòng, kiểm tra phòng, vật tư', 1),
-('FB',  'Phục vụ F&B',    'Ghi nhận dịch vụ ăn uống và dịch vụ khác', 1),
-('KT',  'Kế toán',        'Giao dịch, đối soát, báo cáo doanh thu và thuế', 1),
-('QL',  'Quản lý',        'Vận hành homestay, phê duyệt, nhân sự', 1),
-('CH',  'Chủ Homestay',   'Thông tin homestay, phòng, xem báo cáo', 1),
-('QTV', 'Quản trị viên',  'Tài khoản, phân quyền, tham số, kiểm duyệt', 1);
+('LT',  'Lễ tân',         'Tiếp nhận khách, đặt phòng, nhận/trả phòng, thu tiền, đối soát, báo cáo thuế', 1),
+('NV',  'Nhân viên',      'Phục vụ khách, ghi nhận dịch vụ, dọn phòng, vật tư', 1),
+('QTV', 'Quản trị viên',  'Chủ homestay: hệ thống, homestay, phòng, nhân sự, phê duyệt; nghiệp vụ quầy chỉ xem', 1);
 
 -- ---------------------------------------------------------------------
 -- 2. Chức năng (khớp server/src/constants/permissions.js)
@@ -61,73 +53,49 @@ INSERT INTO ChucNang (MaCN, TenCN, Nhom, ThuTu) VALUES
 -- ---------------------------------------------------------------------
 -- 3. Phân quyền (Xem, Them, Sua, Xoa, Duyet, Xuat)
 -- ---------------------------------------------------------------------
--- Quản trị viên: toàn quyền mọi chức năng
-INSERT INTO PhanQuyen (MaVT, MaCN, Xem, Them, Sua, Xoa, Duyet, Xuat)
-SELECT 'QTV', MaCN, 1, 1, 1, 1, 1, 1 FROM ChucNang;
-
+-- Quản trị viên (chủ homestay): toàn quyền phần hệ thống và tài sản; nghiệp vụ của lễ tân,
+-- nhân viên (đặt phòng, lưu trú, thu tiền, giao dịch) chỉ được xem và xuất, không tự thao tác.
 INSERT INTO PhanQuyen (MaVT, MaCN, Xem, Them, Sua, Xoa, Duyet, Xuat) VALUES
--- Chủ Homestay
-('CH', 'CN05', 1, 1, 1, 0, 0, 0),
-('CH', 'CN06', 1, 1, 1, 1, 0, 0),
-('CH', 'CN07', 1, 1, 1, 1, 0, 0),
-('CH', 'CN08', 1, 1, 1, 1, 0, 0),
-('CH', 'CN09', 1, 0, 0, 0, 0, 1),
-('CH', 'CN10', 1, 0, 0, 0, 0, 1),
-('CH', 'CN11', 1, 0, 0, 0, 0, 0),
-('CH', 'CN12', 1, 0, 0, 0, 0, 1),
-('CH', 'CN15', 1, 0, 0, 0, 0, 0),
-('CH', 'CN17', 1, 0, 0, 0, 1, 0),
-('CH', 'CN18', 1, 0, 0, 0, 0, 1),
-('CH', 'CN19', 1, 0, 0, 0, 0, 1),
-('CH', 'CN21', 1, 0, 0, 0, 0, 0),
-('CH', 'CN22', 1, 0, 0, 0, 0, 0),
--- Quản lý
-('QL', 'CN05', 1, 1, 1, 0, 0, 0),
-('QL', 'CN06', 1, 1, 1, 1, 0, 0),
-('QL', 'CN07', 1, 1, 1, 1, 0, 0),
-('QL', 'CN08', 1, 1, 1, 1, 0, 0),
-('QL', 'CN09', 1, 1, 1, 1, 1, 1),
-('QL', 'CN10', 1, 1, 1, 0, 0, 1),
-('QL', 'CN11', 1, 1, 1, 0, 0, 0),
-('QL', 'CN12', 1, 1, 0, 0, 0, 1),
-('QL', 'CN13', 1, 1, 1, 1, 0, 0),
-('QL', 'CN14', 1, 1, 1, 0, 1, 0),
-('QL', 'CN15', 1, 1, 1, 0, 1, 1),
-('QL', 'CN16', 1, 1, 1, 0, 0, 0),
-('QL', 'CN17', 1, 1, 0, 0, 1, 0),
-('QL', 'CN18', 1, 0, 0, 0, 0, 1),
-('QL', 'CN19', 1, 1, 0, 0, 0, 1),
-('QL', 'CN22', 1, 1, 1, 0, 0, 0),
-('QL', 'CN23', 1, 1, 0, 0, 0, 0),
--- Lễ tân
+('QTV', 'CN01', 1, 1, 1, 1, 1, 1),
+('QTV', 'CN02', 1, 1, 1, 1, 1, 1),
+('QTV', 'CN03', 1, 1, 1, 1, 1, 1),
+('QTV', 'CN04', 1, 0, 0, 0, 0, 1),
+('QTV', 'CN05', 1, 1, 1, 0, 0, 0),
+('QTV', 'CN06', 1, 1, 1, 1, 0, 0),
+('QTV', 'CN07', 1, 1, 1, 1, 0, 0),
+('QTV', 'CN08', 1, 1, 1, 1, 0, 0),
+('QTV', 'CN09', 1, 0, 0, 0, 0, 1),
+('QTV', 'CN10', 1, 0, 0, 0, 0, 1),
+('QTV', 'CN11', 1, 0, 0, 0, 0, 0),
+('QTV', 'CN12', 1, 0, 0, 0, 0, 1),
+('QTV', 'CN15', 1, 1, 1, 0, 1, 1),
+('QTV', 'CN17', 1, 0, 0, 0, 1, 0),
+('QTV', 'CN18', 1, 0, 0, 0, 0, 1),
+('QTV', 'CN19', 1, 0, 0, 0, 0, 1),
+('QTV', 'CN20', 1, 1, 1, 1, 1, 1),
+('QTV', 'CN21', 1, 1, 1, 1, 1, 1),
+('QTV', 'CN22', 1, 0, 0, 0, 0, 0),
+-- Lễ tân: tiếp nhận khách và kế toán (thu tiền, đối soát, hoàn tiền, chốt báo cáo thuế)
 ('LT', 'CN06', 1, 0, 0, 0, 0, 0),
-('LT', 'CN09', 1, 1, 1, 0, 1, 0),
-('LT', 'CN10', 1, 1, 1, 0, 0, 0),
+('LT', 'CN09', 1, 1, 1, 0, 1, 1),
+('LT', 'CN10', 1, 1, 1, 0, 0, 1),
 ('LT', 'CN11', 1, 1, 1, 0, 0, 0),
 ('LT', 'CN12', 1, 1, 0, 0, 0, 1),
 ('LT', 'CN13', 1, 1, 1, 1, 0, 0),
 ('LT', 'CN16', 1, 1, 1, 0, 0, 0),
 ('LT', 'CN17', 1, 1, 0, 0, 0, 0),
+('LT', 'CN18', 1, 1, 1, 0, 0, 1),
+('LT', 'CN19', 1, 1, 0, 0, 0, 1),
 ('LT', 'CN22', 1, 1, 1, 0, 0, 0),
 ('LT', 'CN23', 1, 1, 0, 0, 0, 0),
--- Buồng phòng
-('BP', 'CN06', 1, 0, 0, 0, 0, 0),
-('BP', 'CN14', 1, 1, 1, 0, 0, 0),
-('BP', 'CN15', 1, 1, 0, 0, 0, 0),
-('BP', 'CN16', 1, 1, 1, 0, 0, 0),
-('BP', 'CN23', 1, 1, 0, 0, 0, 0),
--- Phục vụ F&B
-('FB', 'CN07', 1, 0, 0, 0, 0, 0),
-('FB', 'CN13', 1, 1, 1, 0, 0, 0),
-('FB', 'CN16', 1, 1, 1, 0, 0, 0),
-('FB', 'CN23', 1, 1, 0, 0, 0, 0),
--- Kế toán
-('KT', 'CN12', 1, 0, 0, 0, 0, 1),
-('KT', 'CN16', 1, 1, 1, 0, 0, 0),
-('KT', 'CN17', 1, 1, 0, 0, 0, 0),
-('KT', 'CN18', 1, 1, 1, 0, 0, 1),
-('KT', 'CN19', 1, 1, 0, 0, 0, 1),
-('KT', 'CN23', 1, 1, 0, 0, 0, 0),
+-- Nhân viên: phục vụ khách (ghi nhận dịch vụ) và buồng phòng (dọn phòng, vật tư)
+('NV', 'CN06', 1, 0, 0, 0, 0, 0),
+('NV', 'CN07', 1, 0, 0, 0, 0, 0),
+('NV', 'CN13', 1, 1, 1, 0, 0, 0),
+('NV', 'CN14', 1, 1, 1, 0, 0, 0),
+('NV', 'CN15', 1, 1, 0, 0, 0, 0),
+('NV', 'CN16', 1, 1, 1, 0, 0, 0),
+('NV', 'CN23', 1, 1, 0, 0, 0, 0),
 -- Khách hàng: chỉ các chức năng tự phục vụ. Service của Tài/Nhân tự lọc đúng đơn, hóa đơn của khách.
 ('KH', 'CN12', 1, 1, 0, 0, 0, 1),
 ('KH', 'CN22', 1, 1, 1, 0, 0, 0);
@@ -138,16 +106,14 @@ INSERT INTO PhanQuyen (MaVT, MaCN, Xem, Them, Sua, Xoa, Duyet, Xuat) VALUES
 -- 4. Tài khoản mẫu (mật khẩu: Matkhau@123)
 -- ---------------------------------------------------------------------
 INSERT INTO NguoiDung (MaND, HoTen, Email, SoDienThoai, MatKhau, MaVT, LanDangNhapCuoi) VALUES
-('ND000001', 'Lữ Chiến Tấn Sang', 'admin@gocnho.local',      '0909000001', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'QTV', NULL),
-('ND000002', 'Đỗ Minh Quân',      'chu@gocnho.local',        '0909000002', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'CH',  NULL),
-('ND000003', 'Ngô Thanh Hà',      'quanly@gocnho.local',     '0909000003', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'QL',  NULL),
-('ND000004', 'Trần Thị Mai',      'letan@gocnho.local',      '0909000004', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL),
-('ND000005', 'Lê Văn C',          'buongphong@gocnho.local', '0909000005', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'BP',  NULL),
-('ND000006', 'Phạm Thị D',        'phucvu@gocnho.local',     '0909000006', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'FB',  NULL),
-('ND000007', 'Võ Thị Lan',        'ketoan@gocnho.local',     '0909000007', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'KT',  NULL),
-('ND000008', 'Nguyễn Văn A',      'khach@gocnho.local',      '0901234567', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'KH',  NULL),
-('ND000009', 'Trần Thị B',        'letan2@gocnho.local',     '0909000009', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL),
-('ND000010', 'Hoàng Gia Huy',     'chu2@gocnho.local',       '0909000010', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'CH',  NULL);
+('ND000001', 'Lữ Chiến Tấn Sang', 'admin@gocnho.local',     '0909000001', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'QTV', NULL),
+('ND000003', 'Ngô Thanh Hà',      'letan3@gocnho.local',    '0909000003', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL),
+('ND000004', 'Trần Thị Mai',      'letan@gocnho.local',     '0909000004', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL),
+('ND000005', 'Lê Văn C',          'nhanvien@gocnho.local',  '0909000005', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'NV',  NULL),
+('ND000006', 'Phạm Thị D',        'nhanvien2@gocnho.local', '0909000006', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'NV',  NULL),
+('ND000007', 'Võ Thị Lan',        'letan4@gocnho.local',    '0909000007', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL),
+('ND000008', 'Nguyễn Văn A',      'khach@gocnho.local',     '0901234567', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'KH',  NULL),
+('ND000009', 'Trần Thị B',        'letan2@gocnho.local',    '0909000009', '$2a$10$rNIaSmJqrngeglkl4EqZe.n87Xk.t.QFzEgxyzJksQRL3jJt8Gpx6', 'LT',  NULL);
 
 -- ---------------------------------------------------------------------
 -- 5. Tham số hệ thống
@@ -167,7 +133,7 @@ INSERT INTO ThamSo (MaTS, Nhom, MoTa, GiaTri, DonVi, KieuDuLieu, GiaTriMin, GiaT
 ('TS_DP02', 'Đặt phòng', 'Hủy trước giờ nhận phòng để được hoàn cọc', '24', 'giờ', 'SO_NGUYEN', 0, 720, NULL),
 ('TS_DP03', 'Đặt phòng', 'Tỷ lệ hoàn cọc khi hủy đúng hạn',       '100',  '%',     'SO_NGUYEN', 0, 100,  NULL),
 ('TS_DP04', 'Đặt phòng', 'Số đêm tối đa cho một đơn',             '30',   'đêm',   'SO_NGUYEN', 1, 365,  NULL),
-('TS_TC01', 'Thu chi',   'Mức giảm giá cần Quản lý phê duyệt',    '10',   '%',     'SO_NGUYEN', 0, 100,  'Giảm trên mức này phải gửi duyệt'),
+('TS_TC01', 'Thu chi',   'Mức giảm giá cần chủ homestay phê duyệt',    '10',   '%',     'SO_NGUYEN', 0, 100,  'Giảm trên mức này phải gửi duyệt'),
 ('TS_DG01', 'Đánh giá',  'Độ dài ý kiến tối đa',                  '1000', 'ký tự', 'SO_NGUYEN', 100, 5000, NULL),
 ('TS_DG02', 'Đánh giá',  'Số lượt báo cáo để tự ẩn đánh giá',     '3',    'lượt',  'SO_NGUYEN', 1, 100,  NULL),
 ('TS_DG03', 'Đánh giá',  'Hạn gửi đánh giá sau ngày trả phòng',   '14',   'ngày',  'SO_NGUYEN', 1, 90,   NULL);
@@ -201,19 +167,19 @@ INSERT INTO Homestay (MaHomestay, TenHomestay, DiaChi, KhuVuc, MoTa, TienNghi, H
  JSON_ARRAY('Wifi', 'Bếp ăn', 'Thuê xe máy', 'Sân BBQ', 'Chỗ để xe'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000001-1.jpg', 'laAnhBia', TRUE), JSON_OBJECT('duongDan', '/uploads/homestay/HM000001-2.jpg', 'laAnhBia', FALSE), JSON_OBJECT('duongDan', '/uploads/homestay/HM000001-3.jpg', 'laAnhBia', FALSE)),
  '14:00', '12:00',
- '0263 3 888 999', 'lienhe@gocnho.local', 'ND000002', 'DA_DUYET', '2026-09-20 09:00:00', '2026-09-21 10:15:00', 'ND000001'),
+ '0263 3 888 999', 'lienhe@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-20 09:00:00', '2026-09-21 10:15:00', 'ND000001'),
 (2, 'Mây Ngàn Homestay', '45 Đường Trần Hưng Đạo, Phường 10, Đà Lạt, Lâm Đồng', 'Đà Lạt',
  'Nhà gỗ trên đồi, ngắm mây buổi sáng, phù hợp nhóm bạn.',
  JSON_ARRAY('Wifi', 'Bếp ăn', 'Sân BBQ'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000002-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
- '0263 3 777 111', 'mayngan@gocnho.local', 'ND000010', 'CHO_DUYET', '2026-10-05 15:30:00', NULL, NULL),
+ '0263 3 777 111', 'mayngan@gocnho.local', 'ND000001', 'CHO_DUYET', '2026-10-05 15:30:00', NULL, NULL),
 (3, 'Đồi Thông Xanh', '8 Đường Khe Sanh, Phường 10, Đà Lạt, Lâm Đồng', 'Đà Lạt',
  'Bungalow giữa rừng thông, yên tĩnh, có khu cắm trại.',
  JSON_ARRAY('Wifi', 'Chỗ để xe', 'Thuê xe máy'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000003-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '11:00',
- '0263 3 777 222', 'doithong@gocnho.local', 'ND000010', 'CHO_DUYET', '2026-10-07 08:45:00', NULL, NULL);
+ '0263 3 777 222', 'doithong@gocnho.local', 'ND000001', 'CHO_DUYET', '2026-10-07 08:45:00', NULL, NULL);
 
 INSERT INTO LoaiPhong (MaLoaiPhong, MaHomestay, TenLoaiPhong, SucChua, GiaCoBan, DienTich, LoaiGiuong, TienNghi) VALUES
 (1, 1, 'Phòng đơn',            1,  400000, 16.0, '1 giường đơn',        JSON_ARRAY('Wifi', 'Máy sưởi')),
@@ -295,11 +261,11 @@ INSERT INTO DichVu (MaDV, TenDV, NhomDV, DonViTinh, DonGia, MaHangMuc, DangCungC
 -- 10. Nhân sự, ca trực, vật tư (Nam bổ sung)
 -- ---------------------------------------------------------------------
 INSERT INTO NhanVien (MaNV, MaND, HoTen, ChucVu, SoDienThoai, Email, NgayVaoLam) VALUES
-('NV000001', 'ND000003', 'Ngô Thanh Hà', 'QUAN_LY',     '0909000003', 'quanly@gocnho.local',     '2025-01-02'),
+('NV000001', 'ND000003', 'Ngô Thanh Hà', 'LE_TAN',      '0909000003', 'letan3@gocnho.local',     '2025-01-02'),
 ('NV000002', 'ND000004', 'Trần Thị Mai', 'LE_TAN',      '0909000004', 'letan@gocnho.local',      '2025-03-01'),
-('NV000003', 'ND000005', 'Lê Văn C',     'BUONG_PHONG', '0909000005', 'buongphong@gocnho.local', '2025-03-01'),
-('NV000004', 'ND000006', 'Phạm Thị D',   'PHUC_VU',     '0909000006', 'phucvu@gocnho.local',     '2025-04-15'),
-('NV000005', 'ND000007', 'Võ Thị Lan',   'KE_TOAN',     '0909000007', 'ketoan@gocnho.local',     '2025-02-10'),
+('NV000003', 'ND000005', 'Lê Văn C',     'NHAN_VIEN',   '0909000005', 'nhanvien@gocnho.local',   '2025-03-01'),
+('NV000004', 'ND000006', 'Phạm Thị D',   'NHAN_VIEN',   '0909000006', 'nhanvien2@gocnho.local',  '2025-04-15'),
+('NV000005', 'ND000007', 'Võ Thị Lan',   'LE_TAN',      '0909000007', 'letan4@gocnho.local',     '2025-02-10'),
 ('NV000006', 'ND000009', 'Trần Thị B',   'LE_TAN',      '0909000009', 'letan2@gocnho.local',     '2025-06-01');
 
 INSERT INTO CaTruc (MaCa, TenCa, GioBatDau, GioKetThuc) VALUES
@@ -353,37 +319,37 @@ INSERT INTO Homestay (MaHomestay, TenHomestay, DiaChi, KhuVuc, MoTa, TienNghi, H
  JSON_ARRAY('Wifi', 'Hồ bơi', 'Bếp ăn', 'Sân BBQ', 'Chỗ để xe'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000004-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
- '0263 3 777 333', 'suongsom@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-10 09:00:00', '2026-09-11 10:00:00', 'ND000001'),
+ '0263 3 777 333', 'suongsom@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-10 09:00:00', '2026-09-11 10:00:00', 'ND000001'),
 (5, 'Nhà Gỗ Thung Lũng', '5 Đường Mai Anh Đào, Phường 8, Đà Lạt, Lâm Đồng', 'Đà Lạt',
  'Nhà gỗ nhìn ra thung lũng hoa, buổi tối đốt lửa trại, có xe máy cho thuê.',
  JSON_ARRAY('Wifi', 'Thuê xe máy', 'Sân BBQ'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000005-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
- '0263 3 777 444', 'nhago@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-12 09:00:00', '2026-09-13 09:30:00', 'ND000001'),
+ '0263 3 777 444', 'nhago@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-12 09:00:00', '2026-09-13 09:30:00', 'ND000001'),
 (6, 'Cối Xay Gió Homestay', '88 Đường Phù Đổng Thiên Vương, Phường 8, Đà Lạt, Lâm Đồng', 'Đà Lạt',
  'Phòng nhỏ xinh giá mềm, gần chợ đêm, phù hợp khách đi một mình hoặc cặp đôi.',
  JSON_ARRAY('Wifi', 'Bếp ăn'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000006-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
- '0263 3 777 555', 'coixaygio@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-15 09:00:00', '2026-09-16 15:00:00', 'ND000001'),
+ '0263 3 777 555', 'coixaygio@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-15 09:00:00', '2026-09-16 15:00:00', 'ND000001'),
 (7, 'Hoa Cỏ May Garden', '32 Đường Yersin, Phường 10, Đà Lạt, Lâm Đồng', 'Đà Lạt',
  'Khu vườn hoa cỏ may, phòng có ban công, phục vụ bữa sáng tại vườn.',
  JSON_ARRAY('Wifi', 'Bếp ăn', 'Thuê xe máy', 'Chỗ để xe'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000007-1.jpg', 'laAnhBia', TRUE)),
  '13:00', '11:00',
- '0263 3 777 666', 'hoacomay@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-18 09:00:00', '2026-09-19 08:45:00', 'ND000001'),
+ '0263 3 777 666', 'hoacomay@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-18 09:00:00', '2026-09-19 08:45:00', 'ND000001'),
 (8, 'Đồi Chè Cầu Đất Lodge', '120 Quốc lộ 20, Xã Xuân Trường, Đà Lạt, Lâm Đồng', 'Đà Lạt',
  'Nằm giữa đồi chè Cầu Đất, săn mây buổi sáng, có hồ bơi vô cực.',
  JSON_ARRAY('Wifi', 'Hồ bơi', 'Sân BBQ', 'Chỗ để xe'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000008-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
- '0263 3 777 777', 'doiche@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-20 09:00:00', '2026-09-22 10:00:00', 'ND000001'),
+ '0263 3 777 777', 'doiche@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-20 09:00:00', '2026-09-22 10:00:00', 'ND000001'),
 (9, 'Bảo Lộc Tea House', '15 Đường Lê Thị Pha, Phường 1, Bảo Lộc, Lâm Đồng', 'Bảo Lộc',
  'Nhà trà giữa đồi, yên tĩnh, có bếp chung và sân nướng BBQ.',
  JSON_ARRAY('Wifi', 'Bếp ăn', 'Sân BBQ', 'Thuê xe máy'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000009-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
- '0263 3 777 888', 'baoloc@gocnho.local', 'ND000010', 'DA_DUYET', '2026-09-25 09:00:00', '2026-09-26 10:00:00', 'ND000001');
+ '0263 3 777 888', 'baoloc@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-25 09:00:00', '2026-09-26 10:00:00', 'ND000001');
 
 INSERT INTO LoaiPhong (MaLoaiPhong, MaHomestay, TenLoaiPhong, SucChua, GiaCoBan, DienTich, LoaiGiuong, TienNghi) VALUES
 (8, 4, 'Phòng đôi hướng hồ bơi', 2, 1100000, 28.0, '1 giường đôi',        JSON_ARRAY('Wifi', 'Bồn tắm')),
@@ -559,7 +525,7 @@ INSERT INTO SuDungDichVu (MaHoSo, MaDV, SoLuong, DonGia, ThanhTien, ThoiGian, Ng
 UPDATE Phong SET MaTT = 'DANG_CO_KHACH' WHERE MaPhong = 8;
 UPDATE Phong SET MaTT = 'CHO_DON' WHERE MaPhong = 3; -- P103 chờ dọn (thử MH19)
 
--- 12c. Một đề xuất vật tư đang chờ Quản lý duyệt (MH22, MH43)
+-- 12c. Một đề xuất vật tư đang chờ chủ homestay duyệt (MH22, MH43)
 INSERT INTO YeuCauPheDuyet (Loai, MaThamChieu, SoTien, LyDo, DuLieu, NguoiDeXuat, TrangThai, LichSu) VALUES
 ('VAT_TU', 'VT05', 750000, 'Bổ sung 30 chai Dầu gội: tồn kho dưới ngưỡng',
  JSON_OBJECT('soLuong', 30, 'lyDoGoc', 'tồn kho dưới ngưỡng'), 'ND000005', 'CHO_DUYET',
@@ -568,63 +534,63 @@ INSERT INTO YeuCauPheDuyet (Loai, MaThamChieu, SoTien, LyDo, DuLieu, NguoiDeXuat
 
 -- 12d. Lịch phân ca: 3 ngày trước (đã chấm công, có 1 lần đi trễ) và 7 ngày tới
 INSERT INTO PhanCa (MaNV, MaCa, Ngay, GioVao, GioRa, TrangThaiChamCong, NguoiPhan) VALUES
-('NV000001', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000002', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000006', 'CHIEU', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '13:52:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '22:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000003', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000004', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000005', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000001', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000002', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000006', 'CHIEU', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '13:52:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '22:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000003', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000004', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '06:12:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DI_TRE', 'ND000003'),
-('NV000005', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000001', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000002', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000006', 'CHIEU', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '13:52:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '22:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000003', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000004', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000005', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000003'),
-('NV000001', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000003'),
-('NV000002', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000003'),
-('NV000006', 'CHIEU', CURDATE(), NULL, NULL, NULL, 'ND000003'),
-('NV000003', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000003'),
-('NV000004', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000003'),
-('NV000005', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000003'),
-('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000003'),
-('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000003');
+('NV000001', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000002', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000006', 'CHIEU', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '13:52:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '22:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000003', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000004', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000005', 'SANG', DATE_SUB(CURDATE(), INTERVAL 3 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000001', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000002', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000006', 'CHIEU', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '13:52:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '22:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000003', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000004', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '06:12:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DI_TRE', 'ND000001'),
+('NV000005', 'SANG', DATE_SUB(CURDATE(), INTERVAL 2 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000001', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000002', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000006', 'CHIEU', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '13:52:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '22:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000003', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000004', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000005', 'SANG', DATE_SUB(CURDATE(), INTERVAL 1 DAY), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '05:55:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'DUNG_GIO', 'ND000001'),
+('NV000001', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000001'),
+('NV000002', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000001'),
+('NV000006', 'CHIEU', CURDATE(), NULL, NULL, NULL, 'ND000001'),
+('NV000003', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000001'),
+('NV000004', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000001'),
+('NV000005', 'SANG', CURDATE(), NULL, NULL, NULL, 'ND000001'),
+('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 4 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000001', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000002', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000006', 'CHIEU', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000003', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000004', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000001'),
+('NV000005', 'SANG', DATE_ADD(CURDATE(), INTERVAL 6 DAY), NULL, NULL, NULL, 'ND000001');

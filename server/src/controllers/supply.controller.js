@@ -21,5 +21,5 @@ exports.exportStock = ok((req) => supplyService.exportToRoom(req.body, req.user)
 exports.requests = ok((req) => supplyService.listRequests(req.query, req.user));
 exports.createRequest = ok((req) => supplyService.createRequest(req.body, req.user), 201);
 // Duyệt đề xuất đi qua approvalService để dùng chung luật và lịch sử với MH22
-exports.approve = ok((req) => approvalService.decide(req.params.id, 'approve', req.body.yKien, req.user));
+exports.approve = ok((req) => approvalService.decide(req.params.id, 'approve', req.body.yKien, req.user, { nhaCungCap: req.body.nhaCungCap }));
 exports.reject = ok((req) => approvalService.decide(req.params.id, 'reject', req.body.yKien, req.user));

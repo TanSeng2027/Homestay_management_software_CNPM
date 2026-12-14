@@ -1,4 +1,4 @@
-// MH18 – Ghi nhận dịch vụ (Phục vụ F&B, UC17). ?hoSo=HS000001 để chọn sẵn phòng
+// MH18 – Ghi nhận dịch vụ (Nhân viên, lễ tân, UC17). ?hoSo=HS000001 để chọn sẵn phòng
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Button from '../../components/Button';
@@ -16,6 +16,8 @@ import { formatTime } from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
 import fileUrl from '../../utils/fileUrl';
 import { SERVICE_GROUPS } from '../../constants/services';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const GROUP_TABS = SERVICE_GROUPS.filter((g) => g.value !== 'TOUR');
@@ -172,6 +174,10 @@ function NewRecordTab({ initialStay }) {
 }
 
 function RecordedTab() {
+  const { can } = useAuth();
+  // Nhân viên được sửa số lượng nhưng không được hủy dòng (cần quyền xóa)
+  const canEdit = can(CN.GHI_NHAN_DICH_VU, ACTION.SUA);
+  const canCancel = can(CN.GHI_NHAN_DICH_VU, ACTION.XOA);
   const [data, setData] = useState({ dong: [], tongCa: 0 });
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
@@ -232,8 +238,8 @@ function RecordedTab() {
           <span className="muted">Đã hủy</span>
         ) : (
           <div className="row" style={{ gap: 4 }}>
-            <Button size="sm" variant="ghost" onClick={() => { setEditing(r); setQty(String(r.SoLuong)); }}>Sửa</Button>
-            <Button size="sm" variant="ghost" onClick={() => setCancelling(r)}>Hủy dòng</Button>
+            {canEdit && <Button size="sm" variant="ghost" onClick={() => { setEditing(r); setQty(String(r.SoLuong)); }}>Sửa</Button>}
+            {canCancel && <Button size="sm" variant="ghost" onClick={() => setCancelling(r)}>Hủy dòng</Button>}
           </div>
         ),
     },

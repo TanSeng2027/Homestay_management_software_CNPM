@@ -105,7 +105,7 @@ export default function MH17EDonePage() {
               <div className="row" style={{ gap: 6 }}>
                 <strong>{hoSo.phong?.SoPhong}</strong> → <StatusBadge type="room" status={hoSo.phong?.MaTT} />
               </div>
-              <p className="muted" style={{ margin: '4px 0 0' }}>Đã báo Buồng phòng</p>
+              <p className="muted" style={{ margin: '4px 0 0' }}>Đã báo nhân viên dọn phòng</p>
             </Card>
           </div>
 

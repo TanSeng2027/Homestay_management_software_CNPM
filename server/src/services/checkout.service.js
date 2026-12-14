@@ -80,7 +80,7 @@ async function getBillPreview(maHoSo, { giamGia } = {}) {
 
 /**
  * Lập (hoặc lập lại) hóa đơn tạm Chờ thanh toán. Chỉ khi đã có kết quả kiểm tra phòng.
- * Giảm giá vượt ngưỡng: lưu số đề xuất, gửi Quản lý duyệt, tạm chưa trừ.
+ * Giảm giá vượt ngưỡng: lưu số đề xuất, gửi chủ homestay duyệt, tạm chưa trừ.
  */
 async function createInvoice(maHoSo, data, user) {
   const { giamGia = 0, lyDoGiamGia, ghiChu, tenCongTy, maSoThue, diaChi } = data;
@@ -158,7 +158,7 @@ async function payInvoice({ maHD, payments = [], tienKhachDua, choPhepThieu = fa
 
     const bill = await refreshInvoice(invoice, t);
     if (bill.coKhoanChoDuyet) {
-      throw new AppError('INVOICE_PENDING_APPROVAL', 'Còn khoản đền bù hoặc giảm giá chờ Quản lý duyệt', 409);
+      throw new AppError('INVOICE_PENDING_APPROVAL', 'Còn khoản đền bù hoặc giảm giá chờ chủ homestay duyệt', 409);
     }
 
     const daThu = await paymentService.getPaidForInvoice(maHD, t);
@@ -257,7 +257,7 @@ async function updateNights(maHoSo, { soDem, ghiChu }, user) {
   });
 }
 
-/** Quá giờ trả phòng: ghi nhận gia hạn, tạo yêu cầu Quản lý duyệt (loại GIA_HAN). */
+/** Quá giờ trả phòng: ghi nhận gia hạn, tạo yêu cầu chủ homestay duyệt (loại GIA_HAN). */
 async function requestLateCheckout(maHoSo, { soPhut, phiDeXuat = 0, ghiChu }, user) {
   return db.transaction(async (t) => {
     const stay = await stayService.findStay(maHoSo, t, true);

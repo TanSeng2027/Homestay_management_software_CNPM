@@ -8,17 +8,22 @@ import EmptyState from '../../components/EmptyState';
 import BarChart from '../../components/charts/BarChart';
 import { toast } from '../../components/Toast';
 import reportApi from '../../services/reportApi';
-import formatMoney from '../../utils/formatMoney';
+import formatMoney, { formatMoneyShort } from '../../utils/formatMoney';
 import formatDateTime from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
 import exportCsv from '../../utils/exportCsv';
 import { todayStr } from '../../utils/dateOnly';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const pct = (v) => `${Number(v).toLocaleString('vi-VN')}%`;
 const DEFAULT_VALUE = { NGAY: todayStr(), THANG: todayStr().slice(0, 7), NAM: todayStr().slice(0, 4) };
 
 export default function MH25RevenueReportPage() {
+  const { can } = useAuth();
+  // Chốt báo cáo thuế ghi dữ liệu nên cần quyền thêm báo cáo (lễ tân); quản trị viên chỉ xem
+  const canLock = can(CN.BAO_CAO, ACTION.THEM);
   const [loai, setLoai] = useState('TAX'); // REVENUE | TAX
   const [ky, setKy] = useState('THANG');
   const [giaTri, setGiaTri] = useState(DEFAULT_VALUE.THANG);
@@ -73,6 +78,9 @@ export default function MH25RevenueReportPage() {
         </div>
         <div className="pg-head">
           <h1 className="pg-title">Báo cáo doanh thu và thuế</h1>
+          <p className="print-only muted" style={{ margin: 0 }}>
+            Homestay Góc Nhỏ{data?.nhan ? ` · ${data.nhan}` : ''} · In lúc {formatDateTime(new Date())}
+          </p>
           <div className="pg-actions">
             <Button variant="secondary" disabled={!data?.rows?.length} onClick={exportExcel}>Xuất Excel</Button>
             <Button variant="secondary" disabled={!data?.rows?.length} onClick={() => window.print()}>Xuất PDF</Button>
@@ -80,7 +88,7 @@ export default function MH25RevenueReportPage() {
         </div>
       </div>
 
-      <Card>
+      <Card className="no-print">
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div>
             <div className="muted" style={{ marginBottom: 6 }}>Loại báo cáo</div>
@@ -111,7 +119,7 @@ export default function MH25RevenueReportPage() {
       ) : (
         <>
           <Card title={`Doanh thu theo hạng mục – ${data.nhan}`}>
-            <BarChart data={data.bieuDo} height={220} valueFormatter={formatMoney} />
+            <BarChart data={data.bieuDo} height={220} formatValue={formatMoneyShort} />
           </Card>
           <Card
             title={isTax ? `Nghĩa vụ thuế – ${data.nhan}` : `Doanh thu – ${data.nhan}`}
@@ -120,7 +128,7 @@ export default function MH25RevenueReportPage() {
               (data.daChot ? (
                 <span className="muted">Đã chốt lúc {formatDateTime(data.daChot.ngayLap)}</span>
               ) : (
-                query.ky !== 'NGAY' && <Button size="sm" variant="secondary" onClick={lock}>Chốt báo cáo kỳ này</Button>
+                canLock && query.ky !== 'NGAY' && <Button size="sm" variant="secondary" onClick={lock}>Chốt báo cáo kỳ này</Button>
               ))
             }
           >

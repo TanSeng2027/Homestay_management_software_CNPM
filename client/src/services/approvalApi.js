@@ -5,7 +5,7 @@ const approvalApi = {
   list: (params) => api.get('/approvals', { params }),
   get: (maYC) => api.get(`/approvals/${maYC}`),
   create: (body) => api.post('/approvals', body),
-  approve: (maYC, yKien) => api.post(`/approvals/${maYC}/approve`, { yKien }),
+  approve: (maYC, yKien, nhaCungCap) => api.post(`/approvals/${maYC}/approve`, { yKien, nhaCungCap }),
   reject: (maYC, yKien) => api.post(`/approvals/${maYC}/reject`, { yKien }),
   returnBack: (maYC, yKien) => api.post(`/approvals/${maYC}/return`, { yKien }),
 };

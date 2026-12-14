@@ -6,7 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import useAuth from '../../hooks/useAuth';
 import roleApi from '../../services/roleApi';
 import { getApiError } from '../../services/api';
-import { CN, ACTION, ACTION_LABELS } from '../../constants/permissions';
+import { CN, ACTION, ACTION_LABELS, ROLE } from '../../constants/permissions';
+import '../../styles/admin.css';
 
 const ACTION_KEYS = ACTION_LABELS.map((a) => a.key);
 
@@ -38,6 +39,9 @@ export default function MH05PermissionPage() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
+  // Quyền của Quản trị viên là mặc định: xem được nhưng không sửa
+  const locked = selected === ROLE.QUAN_TRI;
+  const editable = canEdit && !locked;
 
   useEffect(() => {
     roleApi
@@ -155,8 +159,12 @@ export default function MH05PermissionPage() {
         <section className="card permission-matrix">
           <h2 className="card-title">
             Quyền của vai trò: {selectedRole ? selectedRole.tenVT : '…'}
-            {!canEdit && <span className="badge badge-gray"> Chỉ xem</span>}
+            {locked && <span className="badge badge-gray"> Mặc định</span>}
+            {!locked && !canEdit && <span className="badge badge-gray"> Chỉ xem</span>}
           </h2>
+          {locked && (
+            <p className="form-hint">Quyền của Quản trị viên được cài sẵn khi khởi tạo hệ thống, chỉ xem, không sửa ở đây.</p>
+          )}
 
           {loading ? (
             <p className="table-empty">Đang tải ma trận quyền…</p>
@@ -183,7 +191,7 @@ export default function MH05PermissionPage() {
                           ref={(el) => {
                             if (el) el.indeterminate = state.some;
                           }}
-                          disabled={!canEdit}
+                          disabled={!editable}
                           onChange={() => toggleGroup(gi)}
                           aria-label={`Chọn cả nhóm ${g.tenNhom}`}
                         />{' '}
@@ -208,7 +216,7 @@ export default function MH05PermissionPage() {
                               <input
                                 type="checkbox"
                                 checked={Boolean(c[k])}
-                                disabled={!canEdit}
+                                disabled={!editable}
                                 onChange={() => toggleCell(gi, ci, k)}
                                 aria-label={`${c.tenCN} – ${ACTION_LABELS.find((a) => a.key === k).label}`}
                               />
@@ -224,7 +232,7 @@ export default function MH05PermissionPage() {
         </section>
       </div>
 
-      {canEdit && changes > 0 && (
+      {editable && changes > 0 && (
         <div className="sticky-action-bar" role="region" aria-label="Thay đổi chưa lưu">
           <span>Có {changes} thay đổi chưa lưu</span>
           <div>

@@ -478,7 +478,7 @@ CREATE TABLE NhanVien (
   MaNV         VARCHAR(10)   NOT NULL,
   MaND         VARCHAR(10)   NULL,
   HoTen        VARCHAR(100)  NOT NULL,
-  ChucVu       VARCHAR(30)   NOT NULL,                -- LE_TAN, BUONG_PHONG, PHUC_VU, KE_TOAN, QUAN_LY
+  ChucVu       VARCHAR(30)   NOT NULL,                -- LE_TAN, NHAN_VIEN
   SoDienThoai  VARCHAR(15)   NULL,
   Email        VARCHAR(150)  NULL,
   NgayVaoLam   DATE          NULL,

@@ -47,7 +47,7 @@ export default function CancelBookingDialog({ booking, onClose, onCancelled }) {
       const { data } = await bookingApi.cancel(booking.MaDP, { maLyDo: Number(maLyDo), ghiChu });
       toast.success(
         data.data.tienHoan > 0
-          ? `Đã hủy đơn ${booking.MaDP}. Khoản hoàn ${formatMoney(data.data.tienHoan)} đang chờ Quản lý phê duyệt.`
+          ? `Đã hủy đơn ${booking.MaDP}. Khoản hoàn ${formatMoney(data.data.tienHoan)} đang chờ chủ homestay phê duyệt.`
           : `Đã hủy đơn ${booking.MaDP}.`,
       );
       onCancelled(data.data);
@@ -103,7 +103,7 @@ export default function CancelBookingDialog({ booking, onClose, onCancelled }) {
             error={error}
           />
           <Input label="Ghi chú" multiline rows={2} value={ghiChu} onChange={(e) => setGhiChu(e.target.value)} />
-          {preview.canPheDuyet && <p className="muted">Khoản hoàn tiền cần Quản lý phê duyệt.</p>}
+          {preview.canPheDuyet && <p className="muted">Khoản hoàn tiền cần chủ homestay phê duyệt.</p>}
         </div>
       )}
     </Modal>

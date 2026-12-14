@@ -1,4 +1,4 @@
-// Mỗi dòng là một việc của Buồng phòng: kiểm tra phòng khi trả hoặc dọn phòng.
+// Mỗi dòng là một việc của nhân viên: kiểm tra phòng khi trả hoặc dọn phòng.
 module.exports = (sequelize, DataTypes) => {
   const LichSuDonPhong = sequelize.define(
     'LichSuDonPhong',

@@ -42,11 +42,18 @@
 .sl { min-height: 100vh; display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
 .sl-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--color-surface); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; }
 .sl-sidebar__brand { height: var(--header-height); display: flex; align-items: center; padding: 0 var(--space-5); border-bottom: 1px solid var(--color-border); flex-shrink: 0; }
-.sl-nav { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-4); }
-.sl-group__label { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); margin-bottom: var(--space-1); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.03em; color: var(--color-text-secondary); }
-.sl-link { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius); color: var(--color-text); font-weight: var(--font-weight-medium); }
+.sl-nav { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+.sl-group__label { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); margin-bottom: var(--space-1); font-size: 12.5px; font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); }
+.sl-group__label svg { flex-shrink: 0; }
+.sl-group__text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.sl-group__toggle { width: 100%; height: 32px; margin-bottom: 2px; border: 0; border-radius: var(--radius); background: transparent; cursor: pointer; font-family: inherit; }
+.sl-group__toggle:hover { background: var(--color-gray-light); color: var(--color-text); }
+.sl-group__chevron { transition: transform 0.15s; transform: rotate(-90deg); }
+.sl-group.is-open .sl-group__chevron { transform: none; }
+.sl-link { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius); color: var(--color-text); font-weight: var(--font-weight-medium); white-space: nowrap; }
 .sl-link:hover { background: var(--color-gray-light); text-decoration: none; }
 .sl-link.active { background: var(--color-primary-light); color: var(--color-primary); font-weight: var(--font-weight-semibold); }
+.sl-link.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-primary); }
 .sl-link svg { flex-shrink: 0; color: var(--color-text-secondary); }
 .sl-link.active svg { color: var(--color-primary); }
 .sl-empty { padding: var(--space-4); color: var(--color-text-secondary); font-size: 13px; }

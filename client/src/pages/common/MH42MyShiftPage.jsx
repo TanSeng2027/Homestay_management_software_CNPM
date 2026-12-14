@@ -98,7 +98,7 @@ export default function MH42MyShiftPage() {
     }
     try {
       await staffApi.shiftChange({ ...change, lyDo: change.lyDo.trim() });
-      toast.success('Đã gửi yêu cầu đổi ca cho Quản lý');
+      toast.success('Đã gửi yêu cầu đổi ca cho chủ homestay');
       setChangeOpen(false);
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -187,7 +187,7 @@ export default function MH42MyShiftPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setChangeOpen(false)}>Hủy</Button>
-            <Button onClick={sendChange}>Gửi Quản lý</Button>
+            <Button onClick={sendChange}>Gửi yêu cầu</Button>
           </>
         }
       >

@@ -11,6 +11,7 @@ import Skeleton from '../../components/Skeleton';
 import StatusBadge from '../../components/StatusBadge';
 import { toast } from '../../components/Toast';
 import staffApi from '../../services/staffApi';
+import userApi from '../../services/userApi';
 import formatDate from '../../utils/formatDate';
 import { formatTime } from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
@@ -35,6 +36,7 @@ function StaffTab() {
   const [editing, setEditing] = useState(null); // null | 'new' | staff
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
+  const [accounts, setAccounts] = useState([]); // tài khoản lễ tân, nhân viên chưa gắn hồ sơ
 
   const load = useCallback(() => {
     staffApi
@@ -53,9 +55,28 @@ function StaffTab() {
     setEditing(staff || 'new');
     setForm(
       staff
-        ? { hoTen: staff.HoTen, chucVu: staff.ChucVu, soDienThoai: staff.SoDienThoai || '', email: staff.Email || '', ngayVaoLam: staff.NgayVaoLam || '', maND: staff.MaND ? String(staff.MaND) : '' }
+        ? { hoTen: staff.HoTen, chucVu: staff.ChucVu, soDienThoai: staff.SoDienThoai || '', email: staff.Email || '', ngayVaoLam: staff.NgayVaoLam || '', maND: staff.MaND || '' }
         : EMPTY,
     );
+    if (!staff) loadAccounts();
+  }
+
+  // Tài khoản đăng nhập chỉ chọn khi tạo hồ sơ, từ các tài khoản lễ tân/nhân viên chưa gắn với ai
+  async function loadAccounts() {
+    try {
+      const [lt, nv] = await Promise.all([userApi.list({ maVT: 'LT', pageSize: 100 }), userApi.list({ maVT: 'NV', pageSize: 100 })]);
+      const linked = new Set((rows || []).map((s) => s.MaND).filter(Boolean));
+      setAccounts([...lt.data, ...nv.data].filter((u) => !linked.has(u.maND)));
+    } catch {
+      setAccounts([]);
+    }
+  }
+
+  function pickAccount(maND) {
+    const u = accounts.find((a) => a.maND === maND);
+    setForm((f) => (u
+      ? { ...f, maND, hoTen: f.hoTen || u.hoTen, email: f.email || u.email, soDienThoai: f.soDienThoai || u.soDienThoai || '', chucVu: u.maVT === 'NV' ? 'NHAN_VIEN' : 'LE_TAN' }
+      : { ...f, maND: '' }));
   }
 
   async function save() {
@@ -64,7 +85,10 @@ function StaffTab() {
     if (form.soDienThoai && !/^0\d{9,10}$/.test(form.soDienThoai)) e.soDienThoai = 'Số điện thoại 10–11 chữ số';
     setErrors(e);
     if (Object.keys(e).length) return;
-    const body = { ...form, hoTen: form.hoTen.trim(), maND: form.maND ? Number(form.maND) : null, ngayVaoLam: form.ngayVaoLam || null };
+    const { maND, ...rest } = form;
+    const body = { ...rest, hoTen: form.hoTen.trim(), ngayVaoLam: form.ngayVaoLam || null };
+    // Tài khoản đăng nhập chỉ gắn lúc tạo, khi sửa không gửi lên
+    if (editing === 'new') body.maND = maND || null;
     try {
       if (editing === 'new') await staffApi.create(body);
       else await staffApi.update(editing.MaNV, body);
@@ -136,7 +160,23 @@ function StaffTab() {
           <Input label="Số điện thoại" value={form.soDienThoai} onChange={set('soDienThoai')} error={errors.soDienThoai} />
           <Input label="Email" value={form.email} onChange={set('email')} />
           <DatePicker label="Ngày vào làm" value={form.ngayVaoLam} onChange={set('ngayVaoLam')} />
-          <Input label="Mã tài khoản đăng nhập (MaND)" type="number" value={form.maND} onChange={set('maND')} hint="Để nhân viên tự chấm công bằng tài khoản của mình" />
+          {editing === 'new' ? (
+            <Select
+              label="Tài khoản đăng nhập"
+              value={form.maND}
+              onChange={(e) => pickAccount(e.target.value)}
+              placeholder="Chưa gắn tài khoản"
+              options={accounts.map((u) => ({ value: u.maND, label: `${u.hoTen} – ${u.email}` }))}
+              hint="Để nhân viên tự chấm công bằng tài khoản của mình. Tạo tài khoản trước ở mục Tài khoản."
+            />
+          ) : (
+            <Input
+              label="Tài khoản đăng nhập"
+              value={editing?.MaND ? `${editing.MaND}${editing.Email ? ` – ${editing.Email}` : ''}` : 'Chưa gắn tài khoản'}
+              disabled
+              hint="Gắn khi tạo hồ sơ, không đổi được."
+            />
+          )}
         </div>
       </Modal>
     </Card>
@@ -147,6 +187,12 @@ function ScheduleTab() {
   const [from, setFrom] = useState(todayStr());
   const [data, setData] = useState(null);
   const [warn, setWarn] = useState(null); // { key, message }
+  // Cảnh báo phân ca tự ẩn sau 10 giây
+  useEffect(() => {
+    if (!warn) return undefined;
+    const timer = setTimeout(() => setWarn(null), 3000);
+    return () => clearTimeout(timer);
+  }, [warn]);
   const [dragging, setDragging] = useState(null);
   const [picker, setPicker] = useState(null); // ô đang chọn bằng bấm chuột
 

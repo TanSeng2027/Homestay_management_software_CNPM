@@ -13,10 +13,15 @@ import { X } from 'lucide-react';
 export default function Modal({ open, title, onClose, footer, children, width, variant = 'modal', closeOnBackdrop = true }) {
   const titleId = useId();
   const panelRef = useRef(null);
+  // Trang thường truyền onClose={() => ...} (hàm mới mỗi lần vẽ lại). Giữ bản mới nhất trong ref để
+  // effect bên dưới chỉ chạy khi mở/đóng; nếu phụ thuộc onClose thì mỗi phím gõ lại focus vào khung
+  // hộp thoại và ô đang nhập mất con trỏ.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose?.();
+    const onKey = (e) => e.key === 'Escape' && onCloseRef.current?.();
     document.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -25,7 +30,7 @@ export default function Modal({ open, title, onClose, footer, children, width, v
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = overflow;
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

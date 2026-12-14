@@ -12,6 +12,8 @@ import formatMoney from '../../utils/formatMoney';
 import getErrorMessage from '../../utils/getErrorMessage';
 import fileUrl from '../../utils/fileUrl';
 import { REVENUE_CATEGORIES, SERVICE_GROUPS, labelOf, serviceCode } from '../../constants/services';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const EMPTY = { tenDV: '', nhomDV: 'AN_UONG', donViTinh: '', donGia: '', maHangMuc: 'AN_UONG', moTa: '' };
@@ -98,6 +100,10 @@ function ServiceDrawer({ open, service, defaultGroup, onClose, onSaved }) {
 }
 
 export default function MH40ServiceCatalogPage() {
+  const { can } = useAuth();
+  // Nhân viên chỉ xem bảng giá
+  const canCreate = can(CN.DICH_VU, ACTION.THEM);
+  const canEdit = can(CN.DICH_VU, ACTION.SUA);
   const [group, setGroup] = useState('AN_UONG');
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -146,12 +152,12 @@ export default function MH40ServiceCatalogPage() {
       title: 'Trạng thái',
       render: (s) => (
         <label className="check">
-          <input type="checkbox" checked={s.DangCungCap} onChange={() => toggle(s)} />
+          <input type="checkbox" checked={s.DangCungCap} onChange={() => toggle(s)} disabled={!canEdit} />
           {s.DangCungCap ? 'Đang cung cấp' : 'Ngừng'}
         </label>
       ),
     },
-    {
+    canEdit && {
       key: 'actions',
       title: 'Thao tác',
       render: (s) => (
@@ -169,7 +175,7 @@ export default function MH40ServiceCatalogPage() {
         </div>
         <div className="pg-head">
           <h1 className="pg-title">Danh mục dịch vụ và bảng giá</h1>
-          <Button onClick={() => setDrawer({ open: true, service: null })}>+ Thêm dịch vụ</Button>
+          {canCreate && <Button onClick={() => setDrawer({ open: true, service: null })}>+ Thêm dịch vụ</Button>}
         </div>
       </div>
 
@@ -182,7 +188,7 @@ export default function MH40ServiceCatalogPage() {
       </div>
 
       <Card>
-        <Table columns={columns} data={services} rowKey="MaDV" loading={loading} emptyText="Nhóm này chưa có dịch vụ" />
+        <Table columns={columns.filter(Boolean)} data={services} rowKey="MaDV" loading={loading} emptyText="Nhóm này chưa có dịch vụ" />
       </Card>
 
       <ServiceDrawer

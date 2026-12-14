@@ -1,6 +1,6 @@
 // Người phụ trách: Lữ Chiến Tấn Sang
 // Xác thực JWT. Gắn req.user = { maND, hoTen, email, maVT, tenVT, vaiTro } khi token hợp lệ.
-//   vaiTro là mã dài (KHACH_HANG, LE_TAN, CHU_HOMESTAY…) tương ứng maVT (KH, LT, CH…).
+//   vaiTro là mã dài (KHACH_HANG, LE_TAN, NHAN_VIEN, QUAN_TRI) tương ứng maVT (KH, LT, NV, QTV).
 //
 //   const { auth, optionalAuth, requireRole } = require('../middlewares/auth');
 //   const auth = require('../middlewares/auth');   // cũng được: export mặc định chính là `auth`

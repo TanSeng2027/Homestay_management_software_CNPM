@@ -144,7 +144,7 @@ export default function MH17CBillPage() {
     const saved = await saveInvoice();
     if (!saved) return;
     if (saved.coKhoanChoDuyet) {
-      toast.warning('Đã lưu hóa đơn tạm. Còn khoản chờ Quản lý duyệt nên chưa thu tiền được.');
+      toast.warning('Đã lưu hóa đơn tạm. Còn khoản chờ chủ homestay duyệt nên chưa thu tiền được.');
       return;
     }
     navigate(toPath(PATHS.CHECK_OUT_PAY, { maHoSo }));
@@ -179,7 +179,7 @@ export default function MH17CBillPage() {
 
       {bill.tienDenBuChoDuyet > 0 && (
         <div className="alert alert-warning row-between">
-          <span>Phí đền bù chưa được duyệt, chưa tính vào tổng. Liên hệ Quản lý duyệt tại mục Phê duyệt.</span>
+          <span>Phí đền bù chưa được duyệt, chưa tính vào tổng. Liên hệ chủ homestay duyệt tại mục Phê duyệt.</span>
           <Button size="sm" variant="secondary" onClick={() => load(giamGia === '' ? undefined : Number(giamGia) || 0)}>Làm mới trạng thái</Button>
         </div>
       )}
@@ -254,7 +254,7 @@ export default function MH17CBillPage() {
               <Input label="Giảm giá (đồng)" type="number" min={0} value={giamGia} onChange={(e) => setGiamGia(e.target.value)} placeholder="0" />
               <Select label="Lý do giảm giá" value={lyDo} placeholder="Chọn lý do" onChange={(e) => setLyDo(e.target.value)} options={DISCOUNT_REASONS} error={errors.lyDo} />
               {overLimit && (
-                <div className="alert alert-warning">Giảm trên {bill.nguongGiamGia}% – cần Quản lý phê duyệt. Chưa trừ vào tổng cho tới khi được duyệt.</div>
+                <div className="alert alert-warning">Giảm trên {bill.nguongGiamGia}% – cần chủ homestay phê duyệt. Chưa trừ vào tổng cho tới khi được duyệt.</div>
               )}
             </div>
             <div className="row-between">

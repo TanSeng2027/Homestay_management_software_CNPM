@@ -2,7 +2,7 @@
 // Lưu người đăng nhập, vai trò và danh sách quyền cho toàn app. Dùng qua hook useAuth():
 //   const { user, isAuthenticated, can, hasRole, login, logout } = useAuth();
 //   can(CN.DAT_PHONG, ACTION.DUYET) -> true/false
-//   hasRole(ROLE.LE_TAN, ROLE.QUAN_LY) -> true/false
+//   hasRole(ROLE.LE_TAN, ROLE.QUAN_TRI) -> true/false
 
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { AUTH_EXPIRED_EVENT, clearToken, getToken, setToken } from '../services/api';

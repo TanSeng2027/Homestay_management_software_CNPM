@@ -115,14 +115,27 @@ export const CUSTOMER_ACCOUNT_MENU = [
 const ROLE_HOME = {
   [ROLE.KHACH_HANG]: '/',
   [ROLE.LE_TAN]: PATHS.ROOM_BOARD,
-  [ROLE.BUONG_PHONG]: PATHS.CLEANING,
-  [ROLE.PHUC_VU]: PATHS.SERVICE_RECORD,
-  [ROLE.KE_TOAN]: PATHS.TRANSACTIONS,
-  [ROLE.QUAN_LY]: PATHS.DASHBOARD,
-  [ROLE.CHU_HOMESTAY]: PATHS.DASHBOARD,
-  [ROLE.QUAN_TRI]: '/admin/users',
+  [ROLE.NHAN_VIEN]: PATHS.CLEANING,
+  [ROLE.QUAN_TRI]: PATHS.DASHBOARD,
 };
 
 export function getHomePath(maVT) {
   return ROLE_HOME[maVT] || '/';
+}
+
+/**
+ * Người dùng có mở được đường dẫn này không, xét theo quyền của mục menu nhân viên tương ứng.
+ * Dùng khi đăng nhập xong muốn quay lại trang cũ: trang cũ có thể là của tài khoản trước
+ * (đăng xuất admin ở /admin/params rồi đăng nhập lễ tân) nên phải kiểm tra lại.
+ * Đường dẫn không thuộc menu nhân viên (trang khách, hồ sơ…) coi là mở được; ProtectedRoute vẫn chặn sau.
+ */
+export function canOpenPath(pathname, can, user) {
+  if (!pathname) return false;
+  const items = STAFF_MENU.flatMap((g) => g.items)
+    .filter((it) => pathname === it.path || pathname.startsWith(`${it.path}/`))
+    .sort((a, b) => b.path.length - a.path.length);
+  if (items.length === 0) return true;
+  const item = items[0];
+  if (item.staffOnly) return Boolean(user && user.laNhanVien);
+  return !item.permission || can(item.permission[0], item.permission[1]);
 }
