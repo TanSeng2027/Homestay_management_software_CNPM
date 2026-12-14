@@ -2,16 +2,34 @@
 // Hook quản lý dữ liệu, trạng thái đã đọc và đồng bộ thông báo.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  THONG_BAO_KHACH,
-  THONG_BAO_NHAN_VIEN,
-} from './notificationData';
+import { useLocation } from 'react-router-dom';
+import { THONG_BAO_NHAN_VIEN } from './notificationData';
+import { donHoanTatGanDay, taoThongBaoKhach } from './customerNotifications';
 import useAuth from '../../hooks/useAuth';
+import bookingApi from '../../services/bookingApi';
+import reviewApi from '../../services/reviewApi';
 
 const TEN_SU_KIEN = 'gocnho:noti-changed';
 const KHOA_LUU_TRU = 'gocnho:notifications:read';
 
 const taoKhoaLuuTru = (kieu) => `${KHOA_LUU_TRU}:${kieu}`;
+
+/** Lấy đơn của khách đang đăng nhập rồi suy ra thông báo (xem customerNotifications.js). */
+async function taiThongBaoKhach() {
+  const lay = (tab) => bookingApi.mine(tab).then((r) => r.data?.data || []).catch(() => []);
+  const [sapToi, hoanTat, daHuy] = await Promise.all([lay('SAP_TOI'), lay('HOAN_TAT'), lay('DA_HUY')]);
+  const now = new Date();
+  const ganDay = donHoanTatGanDay(hoanTat, now);
+  const ketQua = await Promise.all(
+    ganDay.map((don) =>
+      reviewApi
+        .eligibility(don.MaDP)
+        .then((r) => (r.duocDanhGia ? don.MaDP : null))
+        .catch(() => null),
+    ),
+  );
+  return taoThongBaoKhach({ sapToi, hoanTat: ganDay, daHuy, duocDanhGia: new Set(ketQua.filter(Boolean)), now });
+}
 
 const docDanhSachDaDoc = (kieu) => {
   if (typeof window === 'undefined') {
@@ -85,15 +103,35 @@ const capNhatDanhSachDaDoc = (kieu, danhSachId) => {
   phatSuKienThayDoi(kieu, danhSachId);
 };
 
-export function useNotifications(kieu = 'khach') {
-  const { can } = useAuth();
-  // Thông báo nhân viên chỉ hiện cho người có quyền với chức năng liên quan (lễ tân không thấy "phòng cần dọn"…)
+export function useNotifications(kieuVaiTro = 'khach') {
+  const { can, user } = useAuth();
+  const { pathname } = useLocation();
+  // Khóa lưu "đã đọc" gắn với tài khoản đang đăng nhập
+  const kieu = `${kieuVaiTro}:${user?.maND || 'khach-vang-lai'}`;
+
+  // Khách: thông báo suy ra từ đơn của chính tài khoản, tải lại mỗi khi đổi trang
+  const [thongBaoKhach, setThongBaoKhach] = useState([]);
+  useEffect(() => {
+    if (kieuVaiTro !== 'khach' || !user) {
+      setThongBaoKhach([]);
+      return undefined;
+    }
+    let conDung = true;
+    taiThongBaoKhach().then((ds) => {
+      if (conDung) setThongBaoKhach(ds);
+    });
+    return () => {
+      conDung = false;
+    };
+  }, [kieuVaiTro, user, pathname]);
+
+  // Thông báo nhân viên (dữ liệu mẫu) chỉ hiện cho người có quyền với chức năng liên quan
   const nguonThongBao = useMemo(
     () =>
-      kieu === 'nhanVien'
+      kieuVaiTro === 'nhanVien'
         ? THONG_BAO_NHAN_VIEN.filter((tb) => !tb.quyen || can(tb.quyen[0], tb.quyen[1]))
-        : THONG_BAO_KHACH,
-    [kieu, can]
+        : thongBaoKhach,
+    [kieuVaiTro, can, thongBaoKhach]
   );
 
   const [daDocIds, setDaDocIds] = useState(() =>
