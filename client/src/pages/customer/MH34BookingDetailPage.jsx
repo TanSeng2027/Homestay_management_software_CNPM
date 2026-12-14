@@ -13,7 +13,7 @@ import formatMoney from '../../utils/formatMoney';
 import formatDate from '../../utils/formatDate';
 import formatDateTime from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
-import fileUrl from '../../utils/fileUrl';
+import HomestayImage from '../../components/homestay/HomestayImage';
 import { amenityLabel } from '../../constants/amenities';
 import { PATHS } from '../../constants/paths';
 import CancelBookingDialog from './CancelBookingDialog';
@@ -99,7 +99,8 @@ export default function MH34BookingDetailPage() {
         <div className="grid">
           <Card title="Homestay">
             <div className="row" style={{ alignItems: 'flex-start' }}>
-              {cover && <img src={fileUrl(cover.duongDan)} alt={homestay.TenHomestay} style={{ width: 180, height: 120, objectFit: 'cover', borderRadius: 8 }} />}
+              {/* Ảnh lỗi hoặc chưa có thì dùng ảnh minh họa, không để hiện chữ alt */}
+              <HomestayImage src={cover?.duongDan} seed={homestay.MaHomestay} alt={homestay.TenHomestay} style={{ width: 180, height: 120, flexShrink: 0, borderRadius: 8 }} />
               <div>
                 <h3 style={{ margin: 0 }}>{homestay.TenHomestay}</h3>
                 <p className="muted">{homestay.DiaChi}</p>
