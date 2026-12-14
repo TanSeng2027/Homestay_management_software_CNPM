@@ -221,7 +221,7 @@ export default function DevComponentsPage() {
         open={confirm}
         danger
         title="Hủy đặt phòng?"
-        message="Tiền hoàn dự kiến: 600.000 đ (hủy trước 24 giờ). Khoản hoàn tiền cần Quản lý phê duyệt."
+        message="Tiền hoàn dự kiến: 600.000 đ (hủy trước 24 giờ). Khoản hoàn tiền cần chủ homestay phê duyệt."
         confirmText="Xác nhận hủy"
         cancelText="Giữ đơn"
         onConfirm={() => { setConfirm(false); toast.success('Đã gửi yêu cầu hủy'); }}

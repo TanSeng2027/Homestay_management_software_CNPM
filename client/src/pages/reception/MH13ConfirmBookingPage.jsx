@@ -257,7 +257,7 @@ export default function MH13ConfirmBookingPage() {
           error={lyDoError}
         />
         {detail?.tienCocDaThu > 0 && (
-          <p className="muted">Khách đã nộp {formatMoney(detail.tienCocDaThu)} tiền cọc. Hệ thống tạo yêu cầu hoàn tiền chờ Quản lý duyệt.</p>
+          <p className="muted">Khách đã nộp {formatMoney(detail.tienCocDaThu)} tiền cọc. Hệ thống tạo yêu cầu hoàn tiền chờ chủ homestay duyệt.</p>
         )}
       </Modal>
 

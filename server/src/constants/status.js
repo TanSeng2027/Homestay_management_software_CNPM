@@ -70,7 +70,7 @@ module.exports = {
 // ---- Nhân: lưu trú, buồng phòng, hóa đơn, thanh toán ----
 const STAY_STATUS = Object.freeze({
   DANG_LUU_TRU: 'DANG_LUU_TRU', // khách đang ở, chưa yêu cầu kiểm tra phòng
-  DANG_KIEM_TRA: 'DANG_KIEM_TRA', // đã gửi yêu cầu, chờ Buồng phòng
+  DANG_KIEM_TRA: 'DANG_KIEM_TRA', // đã gửi yêu cầu, chờ nhân viên
   SAN_SANG_THANH_TOAN: 'SAN_SANG_THANH_TOAN', // có kết quả kiểm tra, lập hóa đơn được
   DA_TRA_PHONG: 'DA_TRA_PHONG',
 });
@@ -88,7 +88,7 @@ const RECONCILE_STATUS = Object.freeze({ CHO_DOI_SOAT: 'CHO_DOI_SOAT', DA_KHOP: 
 const HOUSEKEEPING_TASK = Object.freeze({ KIEM_TRA_TRA_PHONG: 'KIEM_TRA_TRA_PHONG', DON_PHONG: 'DON_PHONG' });
 const TASK_STATUS = Object.freeze({ CHO_NHAN: 'CHO_NHAN', DANG_LAM: 'DANG_LAM', HOAN_TAT: 'HOAN_TAT' });
 const INSPECTION_RESULT = Object.freeze({ DAT: 'DAT', HU_HONG: 'HU_HONG' });
-// Dùng cho cả phí đền bù và giảm giá cần Quản lý duyệt
+// Dùng cho cả phí đền bù và giảm giá cần chủ homestay duyệt
 const APPROVAL_STATE = Object.freeze({ KHONG: 'KHONG', CHO_DUYET: 'CHO_DUYET', DA_DUYET: 'DA_DUYET', TU_CHOI: 'TU_CHOI' });
 
 Object.assign(module.exports, {

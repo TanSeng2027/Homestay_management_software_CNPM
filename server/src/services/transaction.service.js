@@ -78,7 +78,7 @@ async function reconcile({ maGDs, trangThai, ghiChu }, user) {
   return { soGiaoDich: count, trangThai };
 }
 
-// ---------- Hoàn tiền sau khi Quản lý duyệt ----------
+// ---------- Hoàn tiền sau khi chủ homestay duyệt ----------
 
 // Khi yêu cầu HOAN_TIEN được duyệt: tạo việc hoàn tiền cho kế toán
 approvalService.onApproved(APPROVAL_TYPE.HOAN_TIEN, async (yeuCau, t) => {
@@ -103,7 +103,7 @@ async function listRefunds({ trangThaiXuLy = REFUND_PENDING } = {}) {
   });
 }
 
-/** Kế toán chi hoàn tiền cho yêu cầu đã duyệt: ghi giao dịch HOAN_TIEN theo đơn. */
+/** Lễ tân (kế toán) chi hoàn tiền cho yêu cầu đã duyệt: ghi giao dịch HOAN_TIEN theo đơn. */
 async function processRefund({ maYC, maPT, ghiChu }, user) {
   return db.transaction(async (t) => {
     const yc = await YeuCauPheDuyet.findByPk(maYC, { transaction: t, lock: t.LOCK.UPDATE });

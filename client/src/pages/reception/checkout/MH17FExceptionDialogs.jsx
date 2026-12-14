@@ -62,7 +62,7 @@ export function EarlyCheckoutDialog({ open, stay, onClose, onDone }) {
   );
 }
 
-/** 2) Quá giờ trả phòng: ghi nhận gia hạn (gửi Quản lý duyệt) hoặc bỏ qua. */
+/** 2) Quá giờ trả phòng: ghi nhận gia hạn (gửi chủ homestay duyệt) hoặc bỏ qua. */
 export function LateCheckoutBanner({ stay, onDone }) {
   const [open, setOpen] = useState(false);
   const [phi, setPhi] = useState('');
@@ -74,7 +74,7 @@ export function LateCheckoutBanner({ stay, onDone }) {
   async function submit() {
     try {
       await checkoutApi.lateCheckout(stay.MaHoSo, { soPhut: stay.quaGioPhut, phiDeXuat: Number(phi) || 0, ghiChu });
-      toast.success('Đã ghi nhận gia hạn, chờ Quản lý duyệt');
+      toast.success('Đã ghi nhận gia hạn, chờ chủ homestay duyệt');
       setOpen(false);
       setHidden(true);
       onDone?.();
@@ -100,7 +100,7 @@ export function LateCheckoutBanner({ stay, onDone }) {
         footer={
           <>
             <Button variant="secondary" onClick={() => setOpen(false)}>Hủy</Button>
-            <Button onClick={submit}>Gửi Quản lý duyệt</Button>
+            <Button onClick={submit}>Gửi chủ homestay duyệt</Button>
           </>
         }
       >
@@ -113,13 +113,13 @@ export function LateCheckoutBanner({ stay, onDone }) {
   );
 }
 
-/** 3) Đền bù bị Quản lý từ chối: thông báo, khoản bị gạch và tổng đã tính lại. */
+/** 3) Đền bù bị chủ homestay từ chối: thông báo, khoản bị gạch và tổng đã tính lại. */
 export function CompensationRejectedNotice({ lines = [] }) {
   const rejected = lines.filter((l) => l.loai === 'DEN_BU' && l.trangThai === 'TU_CHOI');
   if (!rejected.length) return null;
   return (
     <div className="alert alert-info">
-      Quản lý từ chối phí đền bù: {rejected.map((l) => `${l.ten.replace(/^Đền bù: /, '')} (${formatMoney(l.thanhTien)})`).join(', ')}. Khoản này đã bị gạch, tổng được tính lại.
+      Chủ homestay từ chối phí đền bù: {rejected.map((l) => `${l.ten.replace(/^Đền bù: /, '')} (${formatMoney(l.thanhTien)})`).join(', ')}. Khoản này đã bị gạch, tổng được tính lại.
     </div>
   );
 }

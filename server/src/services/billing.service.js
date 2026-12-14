@@ -10,7 +10,7 @@ const { APPROVAL_STATE, INVOICE_STATUS } = require('../constants/status');
 
 const { HoSoLuuTru, DatPhong, KhachHang, Phong, SuDungDichVu, DichVu, LichSuDonPhong, HoaDon } = models;
 
-const DEFAULT_DISCOUNT_LIMIT = 10; // % – TS_TC01: giảm quá mức này cần Quản lý duyệt
+const DEFAULT_DISCOUNT_LIMIT = 10; // % – TS_TC01: giảm quá mức này cần chủ homestay duyệt
 
 /** Gom các lần dùng cùng dịch vụ, cùng đơn giá thành một dòng: Thuê xe máy × 2 ngày. */
 function groupServices(usages) {
@@ -85,7 +85,7 @@ function computeBill({ soDem, donGia, dichVus = [], denBus = [], giamGia = 0, gi
   };
 }
 
-/** Giảm giá vượt ngưỡng % trên tạm tính thì cần Quản lý duyệt. Đúng bằng ngưỡng thì không cần. */
+/** Giảm giá vượt ngưỡng % trên tạm tính thì cần chủ homestay duyệt. Đúng bằng ngưỡng thì không cần. */
 function discountNeedsApproval(giamGia, tamTinh, nguong = DEFAULT_DISCOUNT_LIMIT) {
   return toMoney(giamGia) > Math.round((tamTinh * nguong) / 100);
 }

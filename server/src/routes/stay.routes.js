@@ -19,7 +19,7 @@ router.delete('/service-usages/:maSD', auth, can(P.GHI_NHAN_DICH_VU, 'XOA'), ctr
 router.post('/', auth, can(P.NHAN_PHONG, 'THEM'), validate(schema.checkIn), ctrl.checkIn);
 router.get('/:id', auth, can(P.NHAN_PHONG, 'XEM'), ctrl.detail);
 router.post('/:id/services', auth, can(P.GHI_NHAN_DICH_VU, 'THEM'), validate(schema.recordServices), ctrl.recordServices);
-// UC18: lễ tân gửi yêu cầu kiểm tra phòng cho Buồng phòng khi khách trả
+// UC18: lễ tân gửi yêu cầu kiểm tra phòng cho nhân viên khi khách trả
 router.post('/:id/inspection-request', auth, can(P.TRA_PHONG, 'THEM'), housekeepingCtrl.requestInspection);
 
 module.exports = router;
