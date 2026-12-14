@@ -5,8 +5,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import useAuth from '../../hooks/useAuth';
 import moderationApi from '../../services/moderationApi';
-import { API_ORIGIN, getApiError } from '../../services/api';
+import { getApiError } from '../../services/api';
 import { CN, ACTION } from '../../constants/permissions';
+import HomestayImage from '../../components/homestay/HomestayImage';
+import '../../styles/admin.css';
 
 const TABS = [
   { value: 'CHO_DUYET', label: 'Chờ duyệt' },
@@ -39,11 +41,6 @@ function formatDate(value) {
 
 function formatMoney(n) {
   return `${Number(n || 0).toLocaleString('vi-VN')} đ`;
-}
-
-function imageUrl(path) {
-  if (!path) return '';
-  return /^https?:\/\//.test(path) ? path : `${API_ORIGIN}${path}`;
 }
 
 function StatusBadge({ value }) {
@@ -179,9 +176,9 @@ function HomestayDetail({ id, canApprove, onBack, onDecided }) {
           <section className="card">
             <h3 className="card-title">Thư viện ảnh ({data.anh.length})</h3>
             <div className="image-grid">
-              {data.anh.map((a) => (
+              {data.anh.map((a, i) => (
                 <figure key={a.maAnh} className="image-grid__item">
-                  <img src={imageUrl(a.duongDan)} alt={`Ảnh ${data.tenHomestay}`} loading="lazy" />
+                  <HomestayImage src={a.duongDan} seed={data.maHomestay} index={i} alt={`Ảnh ${data.tenHomestay}`} />
                   {Boolean(a.laAnhBia) && <figcaption className="badge badge-blue">Ảnh bìa</figcaption>}
                 </figure>
               ))}
@@ -341,7 +338,8 @@ export default function MH28HomestayModerationPage() {
               rows.map((h) => (
                 <article key={h.maHomestay} className="card card-horizontal">
                   <div className="card-horizontal__media">
-                    {h.anhBia ? <img src={imageUrl(h.anhBia)} alt={`Ảnh bìa ${h.tenHomestay}`} loading="lazy" /> : <div className="image-placeholder">Chưa có ảnh</div>}
+                    {/* Ảnh chưa tải lên hoặc hỏng thì dùng ảnh minh họa, không để lộ chữ thay thế */}
+                    <HomestayImage src={h.anhBia} seed={h.maHomestay} alt={`Ảnh bìa ${h.tenHomestay}`} />
                   </div>
                   <div className="card-horizontal__body">
                     <h2 className="card-title">{h.tenHomestay}</h2>

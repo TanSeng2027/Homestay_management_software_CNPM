@@ -1,0 +1,38 @@
+/* Người phụ trách: Lữ Chiến Tấn Sang
+   Kiểu riêng cho các trang quản trị (MH04, MH05, MH28, MH29, MH30, MH31).
+   Chỉ bổ sung cho global.css, không ghi đè class dùng chung của cả app. */
+
+/* ---------- MH04: ô họ tên có ảnh đại diện ---------- */
+.user-cell { display: flex; align-items: center; gap: var(--space-3); min-width: 180px; }
+.user-cell__name { font-weight: var(--font-weight-medium); white-space: nowrap; }
+.user-cell .avatar { flex-shrink: 0; }
+.table td.nowrap, .table th.nowrap { white-space: nowrap; }
+/* Bảng nhiều cột: thu gọn lề ô và cho cuộn ngang trên màn nhỏ thay vì cắt mất cột Thao tác */
+.table-scroll { overflow-x: auto; }
+.table-scroll .table th, .table-scroll .table td { padding-left: var(--space-3); padding-right: var(--space-3); }
+.table-scroll .chip { padding-left: 10px; padding-right: 10px; }
+
+/* ---------- MH05: danh sách vai trò bên trái ---------- */
+.permission-roles { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2); }
+.permission-roles__item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; padding: var(--space-2) var(--space-3);
+  border: 0; border-radius: var(--radius); background: transparent;
+  font: inherit; color: var(--color-text); text-align: left; cursor: pointer;
+}
+.permission-roles__item > span:first-child { font-weight: var(--font-weight-medium); }
+.permission-roles__item .text-muted { font-size: var(--font-size-caption); }
+.permission-roles__item:hover { background: var(--color-gray-light); }
+.permission-roles__item.active { background: var(--color-primary-light); color: var(--color-primary); box-shadow: inset 3px 0 0 var(--color-primary); }
+.permission-roles__item.active > span:first-child { font-weight: var(--font-weight-semibold); }
+.permission-matrix .card-title { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+
+/* ---------- MH29, MH31: bộ lọc dạng lưới, mọi ô có nhãn và thẳng hàng ---------- */
+.toolbar.toolbar--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-items: end; }
+.toolbar--grid .toolbar__field { min-width: 0; font-size: var(--font-size-caption); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); }
+.toolbar--grid .toolbar__field .form-input { width: 100%; font-weight: normal; color: var(--color-text); }
+.toolbar--grid .toolbar__wide { grid-column: span 2; }
+.toolbar--grid > .btn { justify-self: start; }
+
+/* ---------- MH30: tiêu đề nhóm tham số cách bảng ---------- */
+.param-group .card-title { margin-bottom: var(--space-3); }

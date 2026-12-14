@@ -6,6 +6,7 @@ import useAuth from '../../hooks/useAuth';
 import userApi from '../../services/userApi';
 import { getApiError, getFieldErrors } from '../../services/api';
 import { CN, ACTION, ROLE_OPTIONS } from '../../constants/permissions';
+import '../../styles/admin.css';
 
 const PAGE_SIZE = 10;
 const EMPTY_FORM = { hoTen: '', email: '', soDienThoai: '', maVT: 'LT', matKhau: '' };
@@ -324,6 +325,7 @@ export default function MH04UserPage() {
 
       <div className="card">
         {error && <div className="alert alert-error" role="alert">{error}</div>}
+        <div className="table-scroll">
         <table className="table">
           <thead>
             <tr>
@@ -347,7 +349,10 @@ export default function MH04UserPage() {
               rows.map((u) => (
                 <tr key={u.maND}>
                   <td>
-                    <span className="avatar avatar-sm" aria-hidden="true">{initials(u.hoTen)}</span> {u.hoTen}
+                    <span className="user-cell">
+                      <span className="avatar avatar-sm" aria-hidden="true">{initials(u.hoTen)}</span>
+                      <span className="user-cell__name">{u.hoTen}</span>
+                    </span>
                   </td>
                   <td>{u.email}</td>
                   <td>{u.soDienThoai}</td>
@@ -357,7 +362,7 @@ export default function MH04UserPage() {
                       {u.trangThai === 'HOAT_DONG' ? 'Hoạt động' : 'Đã khóa'}
                     </span>
                   </td>
-                  <td>{formatDateTime(u.lanDangNhapCuoi)}</td>
+                  <td className="nowrap">{formatDateTime(u.lanDangNhapCuoi)}</td>
                   <td className="text-right table-actions">
                     {canEdit && (
                       <>
@@ -380,6 +385,7 @@ export default function MH04UserPage() {
               ))}
           </tbody>
         </table>
+        </div>
 
         <div className="pagination">
           <span className="pagination__info">Tổng {meta.total} tài khoản</span>
