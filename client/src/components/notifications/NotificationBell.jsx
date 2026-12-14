@@ -63,6 +63,11 @@ export default function NotificationBell({ kieu = 'khach', viewAllPath = '/notif
     };
   }, [moDropdown]);
 
+  // Vai trò không có thông báo nào liên quan thì không hiện chuông
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
     <div className="noti-bell" ref={khungChuongRef}>
       <button

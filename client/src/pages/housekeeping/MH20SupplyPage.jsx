@@ -1,4 +1,4 @@
-// MH20 – Vật tư và đồ vải (Buồng phòng, UC19)
+// MH20 – Vật tư và đồ vải (Nhân viên, UC19)
 import { useCallback, useEffect, useState } from 'react';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
@@ -14,6 +14,8 @@ import supplyApi from '../../services/supplyApi';
 import roomApi from '../../services/roomApi';
 import formatDateTime from '../../utils/formatDateTime';
 import getErrorMessage from '../../utils/getErrorMessage';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 function StockBar({ ton, nguong }) {
@@ -63,6 +65,11 @@ function LineEditor({ lines, setLines, items, showStock }) {
 }
 
 export default function MH20SupplyPage() {
+  const { can } = useAuth();
+  // Nhập, xuất, đề xuất đều cần quyền thêm vật tư (nhân viên, quản trị viên)
+  const canWrite = can(CN.VAT_TU, ACTION.THEM);
+  // Người duyệt đề xuất (quản trị viên) tự nhập kho luôn, không cần gửi đề xuất cho chính mình
+  const canPropose = canWrite && !can(CN.VAT_TU, ACTION.DUYET);
   const [tab, setTab] = useState('stock');
   const [types, setTypes] = useState([]);
   const [loai, setLoai] = useState('');
@@ -113,8 +120,9 @@ export default function MH20SupplyPage() {
     setSaving(true);
     try {
       if (dialog === 'import') {
+        if (extra.nhaCungCap.trim().length < 2) throw new Error('Nhập nhà cung cấp');
         if (!items.length) throw new Error('Thêm ít nhất 1 dòng vật tư');
-        const { data } = await supplyApi.importStock({ nhaCungCap: extra.nhaCungCap, items });
+        const { data } = await supplyApi.importStock({ nhaCungCap: extra.nhaCungCap.trim(), items });
         toast.success(`Đã nhập kho – phiếu ${data.data.maPhieu}`);
       } else if (dialog === 'export') {
         if (!extra.maPhong) throw new Error('Chọn phòng');
@@ -124,7 +132,7 @@ export default function MH20SupplyPage() {
       } else {
         if (!extra.maVT || !(Number(extra.soLuong) > 0) || extra.lyDo.trim().length < 3) throw new Error('Chọn vật tư, số lượng và nhập lý do');
         await supplyApi.createRequest({ maVT: extra.maVT, soLuong: Number(extra.soLuong), lyDo: extra.lyDo.trim() });
-        toast.success('Đã gửi đề xuất cho Quản lý');
+        toast.success('Đã gửi đề xuất cho chủ homestay');
       }
       setDialog(null);
       loadStock();
@@ -146,16 +154,18 @@ export default function MH20SupplyPage() {
         </div>
         <div className="pg-head">
           <h1 className="pg-title">Vật tư và đồ vải</h1>
-          <div className="pg-actions">
-            <Button variant="secondary" onClick={() => open('import')}>Nhập kho</Button>
-            <Button variant="secondary" onClick={() => open('export')}>Xuất cho phòng</Button>
-            <Button onClick={() => open('request')}>Đề xuất bổ sung</Button>
-          </div>
+          {canWrite && (
+            <div className="pg-actions">
+              <Button variant="secondary" onClick={() => open('import')}>Nhập kho</Button>
+              <Button variant="secondary" onClick={() => open('export')}>Xuất cho phòng</Button>
+              {canPropose && <Button onClick={() => open('request')}>Đề xuất bổ sung</Button>}
+            </div>
+          )}
         </div>
       </div>
 
       <div className="tabs">
-        {[['stock', 'Tồn kho'], ['history', 'Lịch sử nhập – xuất'], ['mine', 'Đề xuất của tôi']].map(([v, l]) => (
+        {[['stock', 'Tồn kho'], ['history', 'Lịch sử nhập – xuất'], canPropose && ['mine', 'Đề xuất của tôi']].filter(Boolean).map(([v, l]) => (
           <button key={v} type="button" className={`tab ${tab === v ? 'active' : ''}`} onClick={() => setTab(v)}>{l}</button>
         ))}
       </div>
@@ -188,7 +198,7 @@ export default function MH20SupplyPage() {
                 { key: 'NguongToiThieu', title: 'Ngưỡng tối thiểu', align: 'right' },
                 { key: 'bar', title: 'Mức tồn', render: (r) => <StockBar ton={r.soLuongTon} nguong={r.NguongToiThieu} /> },
                 { key: 'tt', title: 'Trạng thái', render: (r) => <StatusBadge type="supply" status={r.duoiNguong ? 'DUOI_NGUONG' : 'DU'} /> },
-                { key: 'act', title: '', render: (r) => r.duoiNguong && <Button size="sm" variant="ghost" onClick={() => open('request', r.MaVT)}>Đề xuất</Button> },
+                { key: 'act', title: '', render: (r) => canPropose && r.duoiNguong && <Button size="sm" variant="ghost" onClick={() => open('request', r.MaVT)}>Đề xuất</Button> },
               ]}
             />
           </Card>
@@ -206,9 +216,9 @@ export default function MH20SupplyPage() {
               { key: 'Loai', title: 'Loại', render: (r) => <StatusBadge type="supplyMove" status={r.Loai} /> },
               { key: 'vt', title: 'Vật tư', render: (r) => `${r.MaVT} – ${r.vatTu?.TenVT}` },
               { key: 'SoLuong', title: 'SL', align: 'right', render: (r) => `${r.SoLuong} ${r.vatTu?.DonViTinh || ''}` },
-              { key: 'phong', title: 'Phòng', render: (r) => r.phong?.SoPhong || '—' },
+              { key: 'doiTac', title: 'Phòng / Nhà cung cấp', render: (r) => (r.Loai === 'NHAP' ? r.NhaCungCap || '—' : r.phong?.SoPhong || '—') },
               { key: 'MaPhieu', title: 'Phiếu' },
-              { key: 'NguoiThucHien', title: 'Người thực hiện', render: (r) => (r.NguoiThucHien ? `#${r.NguoiThucHien}` : '—') },
+              { key: 'NguoiThucHien', title: 'Người thực hiện', render: (r) => r.tenNguoiThucHien || r.NguoiThucHien || '—' },
             ]}
           />
           <div style={{ marginTop: 16 }}>
@@ -230,7 +240,7 @@ export default function MH20SupplyPage() {
               { key: 'sl', title: 'Số lượng', align: 'right', render: (r) => `${r.soLuongDeXuat} ${r.donVi || ''}` },
               { key: 'lyDo', title: 'Lý do', render: (r) => r.DuLieu?.lyDoGoc || r.LyDo },
               { key: 'tt', title: 'Trạng thái', render: (r) => <StatusBadge type="approval" status={r.TrangThai} /> },
-              { key: 'yk', title: 'Ý kiến Quản lý', render: (r) => r.YKien || '—' },
+              { key: 'yk', title: 'Ý kiến chủ homestay', render: (r) => r.YKien || '—' },
             ]}
           />
         </Card>
@@ -244,7 +254,7 @@ export default function MH20SupplyPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setDialog(null)}>Hủy</Button>
-            <Button onClick={submit} disabled={saving}>{dialog === 'request' ? 'Gửi Quản lý' : 'Lưu'}</Button>
+            <Button onClick={submit} disabled={saving}>{dialog === 'request' ? 'Gửi đề xuất' : 'Lưu'}</Button>
           </>
         }
       >
@@ -257,9 +267,9 @@ export default function MH20SupplyPage() {
         ) : (
           <div className="grid">
             {dialog === 'export' && (
-              <Select label="Phòng" required value={extra.maPhong} placeholder="Chọn phòng" onChange={(e) => setExtra((x) => ({ ...x, maPhong: e.target.value }))} options={rooms.map((r) => ({ value: String(r.MaPhong), label: r.SoPhong }))} />
+              <Select label="Phòng" required value={extra.maPhong} placeholder="Chọn phòng" onChange={(e) => setExtra((x) => ({ ...x, maPhong: e.target.value }))} options={rooms.map((r) => ({ value: String(r.MaPhong), label: r.homestay ? `${r.SoPhong} – ${r.homestay.TenHomestay}` : r.SoPhong }))} />
             )}
-            {dialog === 'import' && <Input label="Nhà cung cấp" value={extra.nhaCungCap} onChange={(e) => setExtra((x) => ({ ...x, nhaCungCap: e.target.value }))} />}
+            {dialog === 'import' && <Input label="Nhà cung cấp" required placeholder="VD: Cửa hàng Đồ vải Thanh Bình" value={extra.nhaCungCap} onChange={(e) => setExtra((x) => ({ ...x, nhaCungCap: e.target.value }))} />}
             <LineEditor lines={lines} setLines={setLines} items={items} showStock={dialog === 'export'} />
           </div>
         )}

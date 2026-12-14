@@ -16,6 +16,8 @@ import { formatTime } from '../../../utils/formatDateTime';
 import getErrorMessage from '../../../utils/getErrorMessage';
 import formatDuration from '../../../utils/formatDuration';
 import { PATHS, toPath } from '../../../constants/paths';
+import useAuth from '../../../hooks/useAuth';
+import { CN, ACTION } from '../../../constants/permissions';
 import CheckoutProgress from './CheckoutProgress';
 import '../../../styles/pages.css';
 
@@ -39,6 +41,7 @@ const dayMonthTime = (v) => {
 
 export default function MH17ACheckoutListPage() {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const [data, setData] = useState(null);
   const [tab, setTab] = useState('');
   const [q, setQ] = useState('');
@@ -64,6 +67,9 @@ export default function MH17ACheckoutListPage() {
   const s = data.thongKe;
   const requests = data.khachDi.filter((d) => d.ghiChu && d.trangThai !== 'DA_TRA_PHONG');
   const goStay = (d) => navigate(toPath(PATHS.CHECK_OUT_STAY, { maHoSo: d.maHoSo }));
+  // Làm thủ tục trả phòng cần quyền sửa lưu trú; người chỉ xem (quản trị viên) chỉ thấy trạng thái
+  const canOperate = can(CN.LUU_TRU, ACTION.SUA);
+  const canSeeInvoice = can(CN.THANH_TOAN, ACTION.XEM);
 
   const columns = [
     { key: 'phong', title: 'Phòng', render: (d) => <strong>{d.phong}</strong> },
@@ -92,10 +98,12 @@ export default function MH17ACheckoutListPage() {
       key: 'actions',
       title: 'Thao tác',
       render: (d) => {
+        if (!canOperate && d.trangThai !== 'DA_TRA_PHONG') return <span className="muted">—</span>;
         if (d.trangThai === 'DANG_LUU_TRU') return <Button size="sm" onClick={() => goStay(d)}>Bắt đầu trả phòng</Button>;
         if (d.trangThai === 'DANG_KIEM_TRA') return <Button size="sm" variant="secondary" onClick={() => goStay(d)}>Xem kiểm tra</Button>;
         if (d.trangThai === 'SAN_SANG_THANH_TOAN')
           return <Button size="sm" onClick={() => navigate(toPath(PATHS.CHECK_OUT_BILL, { maHoSo: d.maHoSo }))}>Lập hóa đơn</Button>;
+        if (!canSeeInvoice) return <span className="muted">—</span>;
         return (
           <Button size="sm" variant="ghost" onClick={() => navigate(`${PATHS.INVOICES}?ma=${d.hoaDon?.MaHD || ''}`)}>Xem hóa đơn</Button>
         );

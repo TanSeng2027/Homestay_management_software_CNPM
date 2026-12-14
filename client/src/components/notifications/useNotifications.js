@@ -6,6 +6,7 @@ import {
   THONG_BAO_KHACH,
   THONG_BAO_NHAN_VIEN,
 } from './notificationData';
+import useAuth from '../../hooks/useAuth';
 
 const TEN_SU_KIEN = 'gocnho:noti-changed';
 const KHOA_LUU_TRU = 'gocnho:notifications:read';
@@ -85,8 +86,15 @@ const capNhatDanhSachDaDoc = (kieu, danhSachId) => {
 };
 
 export function useNotifications(kieu = 'khach') {
-  const nguonThongBao =
-    kieu === 'nhanVien' ? THONG_BAO_NHAN_VIEN : THONG_BAO_KHACH;
+  const { can } = useAuth();
+  // Thông báo nhân viên chỉ hiện cho người có quyền với chức năng liên quan (lễ tân không thấy "phòng cần dọn"…)
+  const nguonThongBao = useMemo(
+    () =>
+      kieu === 'nhanVien'
+        ? THONG_BAO_NHAN_VIEN.filter((tb) => !tb.quyen || can(tb.quyen[0], tb.quyen[1]))
+        : THONG_BAO_KHACH,
+    [kieu, can]
+  );
 
   const [daDocIds, setDaDocIds] = useState(() =>
     docDanhSachDaDoc(kieu)

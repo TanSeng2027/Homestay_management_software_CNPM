@@ -14,6 +14,8 @@ import getErrorMessage from '../../utils/getErrorMessage';
 import formatDuration from '../../utils/formatDuration';
 import { PATHS, toPath } from '../../constants/paths';
 import { ROOM_COLORS, ROOM_LABELS } from '../../constants/roomColors';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 function RoomCard({ room, onClick }) {
@@ -48,6 +50,12 @@ function RoomCard({ room, onClick }) {
 
 export default function MH15RoomBoardPage() {
   const navigate = useNavigate();
+  const { can } = useAuth();
+  // Quản trị viên chỉ xem sơ đồ: ẩn các nút thao tác không có quyền
+  const canWalkIn = can(CN.DAT_PHONG_TRUC_TUYEN, ACTION.THEM);
+  const canCheckIn = can(CN.LUU_TRU, ACTION.THEM);
+  const canCheckOut = can(CN.LUU_TRU, ACTION.SUA);
+  const canService = can(CN.GHI_NHAN_DICH_VU, ACTION.THEM);
   const [data, setData] = useState(null);
   const [filter, setFilter] = useState('');
   const [panel, setPanel] = useState(null);
@@ -59,14 +67,22 @@ export default function MH15RoomBoardPage() {
       .catch((err) => toast.error(getErrorMessage(err)));
   }, []);
 
-  const floors = useMemo(() => {
+  // Nhóm theo homestay rồi theo tầng (mỗi homestay đều có thể có phòng P101)
+  const homestays = useMemo(() => {
     if (!data) return [];
     const rooms = data.phong.filter((r) => !filter || r.trangThai === filter);
-    const byFloor = {};
+    const groups = new Map();
     rooms.forEach((r) => {
-      byFloor[r.tang] = [...(byFloor[r.tang] || []), r];
+      const key = r.maHomestay ?? 0;
+      if (!groups.has(key)) groups.set(key, { ten: r.tenHomestay || 'Homestay', floors: {} });
+      const g = groups.get(key);
+      g.floors[r.tang] = [...(g.floors[r.tang] || []), r];
     });
-    return Object.entries(byFloor).sort(([a], [b]) => Number(a) - Number(b));
+    return [...groups.entries()].map(([key, g]) => ({
+      key,
+      ten: g.ten,
+      floors: Object.entries(g.floors).sort(([a], [b]) => Number(a) - Number(b)),
+    }));
   }, [data, filter]);
 
   if (!data) return <Skeleton rows={12} />;
@@ -83,7 +99,7 @@ export default function MH15RoomBoardPage() {
         </div>
         <div className="pg-head">
           <h1 className="pg-title">Sơ đồ phòng hôm nay – {formatDate(data.ngay)}</h1>
-          <Button onClick={() => navigate(PATHS.WALK_IN_BOOKING)}>+ Đặt phòng tại quầy</Button>
+          {canWalkIn && <Button onClick={() => navigate(PATHS.WALK_IN_BOOKING)}>+ Đặt phòng tại quầy</Button>}
         </div>
       </div>
 
@@ -105,16 +121,21 @@ export default function MH15RoomBoardPage() {
               </button>
             ))}
           </div>
-          {floors.length === 0 && <p className="muted">Không có phòng ở trạng thái này.</p>}
-          {floors.map(([floor, rooms]) => (
-            <div key={floor} style={{ marginBottom: 16 }}>
-              <h4 style={{ margin: '0 0 8px' }}>Tầng {floor}</h4>
-              <div className="grid" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 12 }}>
-                {rooms.map((room) => (
-                  <RoomCard key={room.maPhong} room={room} onClick={setPanel} />
-                ))}
-              </div>
-            </div>
+          {homestays.length === 0 && <p className="muted">Không có phòng ở trạng thái này.</p>}
+          {homestays.map((h) => (
+            <section key={h.key} style={{ marginBottom: 20 }}>
+              {homestays.length > 1 && <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>{h.ten}</h3>}
+              {h.floors.map(([floor, rooms]) => (
+                <div key={floor} style={{ marginBottom: 12 }}>
+                  <h4 className="muted" style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 600 }}>Tầng {floor}</h4>
+                  <div className="grid" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 12 }}>
+                    {rooms.map((room) => (
+                      <RoomCard key={room.maPhong} room={room} onClick={setPanel} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
           ))}
         </Card>
 
@@ -129,7 +150,7 @@ export default function MH15RoomBoardPage() {
                     {a.maDP} · {a.soKhach} khách{a.treHen ? ` · trễ hẹn từ ${formatDate(a.ngayNhan)}` : ''}
                   </div>
                 </div>
-                <Button size="sm" onClick={() => goCheckIn(a.maDP)}>Nhận phòng</Button>
+                {canCheckIn && <Button size="sm" onClick={() => goCheckIn(a.maDP)}>Nhận phòng</Button>}
               </div>
             ))}
           </Card>
@@ -147,7 +168,7 @@ export default function MH15RoomBoardPage() {
                 {d.trangThai === 'DA_TRA_PHONG' ? (
                   <StatusBadge type="stay" status={d.trangThai} />
                 ) : (
-                  <Button size="sm" variant="secondary" onClick={() => goCheckOut(d.maHoSo)}>Trả phòng</Button>
+                  canCheckOut && <Button size="sm" variant="secondary" onClick={() => goCheckOut(d.maHoSo)}>Trả phòng</Button>
                 )}
               </div>
             ))}
@@ -155,7 +176,7 @@ export default function MH15RoomBoardPage() {
         </div>
       </div>
 
-      <Modal open={Boolean(panel)} variant="drawer" width={400} title={panel ? `Phòng ${panel.soPhong}` : ''} onClose={() => setPanel(null)}>
+      <Modal open={Boolean(panel)} variant="drawer" width={400} title={panel ? `Phòng ${panel.soPhong}${panel.tenHomestay ? ` – ${panel.tenHomestay}` : ''}` : ''} onClose={() => setPanel(null)}>
         {panel && (
           <div className="grid">
             <dl className="kv" style={{ gridTemplateColumns: '100px 1fr' }}>
@@ -168,17 +189,19 @@ export default function MH15RoomBoardPage() {
               <dt>Đơn / hồ sơ</dt>
               <dd>{panel.maHoSo || panel.maDP || '—'}</dd>
             </dl>
-            {panel.trangThai === 'DA_DAT' && <Button onClick={() => goCheckIn(panel.maDP)}>Nhận phòng</Button>}
+            {canCheckIn && panel.trangThai === 'DA_DAT' && <Button onClick={() => goCheckIn(panel.maDP)}>Nhận phòng</Button>}
             {panel.trangThai === 'DANG_CO_KHACH' && (
               <>
-                <Button onClick={() => goCheckOut(panel.maHoSo)}>Trả phòng</Button>
-                <Button variant="secondary" onClick={() => navigate(`${PATHS.SERVICE_RECORD}?hoSo=${panel.maHoSo}`)}>Ghi nhận dịch vụ</Button>
+                {canCheckOut && <Button onClick={() => goCheckOut(panel.maHoSo)}>Trả phòng</Button>}
+                {canService && (
+                  <Button variant="secondary" onClick={() => navigate(`${PATHS.SERVICE_RECORD}?hoSo=${panel.maHoSo}`)}>Ghi nhận dịch vụ</Button>
+                )}
               </>
             )}
-            {panel.trangThai === 'SAN_SANG' && (
+            {canWalkIn && panel.trangThai === 'SAN_SANG' && (
               <Button variant="secondary" onClick={() => navigate(PATHS.WALK_IN_BOOKING)}>Đặt phòng tại quầy</Button>
             )}
-            {['CHO_DON', 'DANG_DON'].includes(panel.trangThai) && <p className="muted">Phòng đang chờ Buồng phòng xử lý.</p>}
+            {['CHO_DON', 'DANG_DON'].includes(panel.trangThai) && <p className="muted">Phòng đang chờ nhân viên dọn.</p>}
             {panel.trangThai === 'BAO_TRI' && <p className="muted">Phòng đang bảo trì, Quản lý mở lại ở trang Phòng.</p>}
           </div>
         )}

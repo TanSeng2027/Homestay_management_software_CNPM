@@ -16,6 +16,8 @@ import formatMoney from '../../utils/formatMoney';
 import formatDate from '../../utils/formatDate';
 import getErrorMessage from '../../utils/getErrorMessage';
 import { PATHS } from '../../constants/paths';
+import useAuth from '../../hooks/useAuth';
+import { CN, ACTION } from '../../constants/permissions';
 import '../../styles/pages.css';
 
 const PAGE_SIZE = 10;
@@ -91,6 +93,7 @@ function EditCustomerModal({ customer, onClose, onSaved }) {
 
 function CustomerDetail({ maKH, onBack }) {
   const navigate = useNavigate();
+  const { can } = useAuth();
   const [customer, setCustomer] = useState(null);
   const [editing, setEditing] = useState(null);
 
@@ -121,8 +124,12 @@ function CustomerDetail({ maKH, onBack }) {
         <div className="pg-head">
           <h1 className="pg-title">{customer.HoTen}</h1>
           <div className="pg-actions">
-            <Button variant="secondary" onClick={() => setEditing(customer)}>Sửa thông tin</Button>
-            <Button onClick={() => navigate(`${PATHS.WALK_IN_BOOKING}?maKH=${customer.MaKH}`)}>Đặt phòng cho khách này</Button>
+            {can(CN.KHACH_HANG, ACTION.SUA) && (
+              <Button variant="secondary" onClick={() => setEditing(customer)}>Sửa thông tin</Button>
+            )}
+            {can(CN.DAT_PHONG_TRUC_TUYEN, ACTION.THEM) && (
+              <Button onClick={() => navigate(`${PATHS.WALK_IN_BOOKING}?maKH=${customer.MaKH}`)}>Đặt phòng cho khách này</Button>
+            )}
           </div>
         </div>
       </div>
