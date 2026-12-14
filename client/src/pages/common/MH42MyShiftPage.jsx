@@ -28,7 +28,7 @@ function MonthCalendar({ month, rows }) {
   const firstDow = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // 0 = Thứ Hai
   const cells = [...Array(firstDow).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
       {WEEKDAYS.map((w) => (
         <div key={w} className="muted" style={{ textAlign: 'center' }}>{w}</div>
       ))}
@@ -40,7 +40,7 @@ function MonthCalendar({ month, rows }) {
           <div key={date} style={{ minHeight: 64, border: '1px solid #E2E8F0', borderRadius: 6, padding: 4, background: '#fff' }}>
             <div style={{ fontSize: 12 }}>{day}</div>
             {shifts.map((s) => (
-              <div key={s.MaPC} style={{ marginTop: 2, fontSize: 11, color: '#fff', borderRadius: 4, padding: '1px 4px', background: SHIFT_COLORS[s.MaCa] || '#64748B' }}>
+              <div key={s.MaPC} style={{ marginTop: 2, fontSize: 11, color: '#fff', borderRadius: 4, padding: '1px 4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', background: SHIFT_COLORS[s.MaCa] || '#64748B' }}>
                 {s.ca?.TenCa}
               </div>
             ))}
@@ -140,7 +140,15 @@ export default function MH42MyShiftPage() {
         </div>
       </Card>
 
-      <div className="split-8-4">
+      {/* Số liệu tháng một hàng riêng: để chung cột phải 320px thì 3 thẻ bị tràn ra ngoài màn hình */}
+      <div className="grid cols-3">
+        <StatCard label="Số ca" value={s.soCa} />
+        <StatCard label="Đi trễ" value={s.diTre} tone={s.diTre ? 'warning' : 'default'} />
+        <StatCard label="Giờ công" value={s.gioCong} />
+      </div>
+
+      {/* Lịch tháng và bảng 7 ngày xếp dọc: bảng 5 cột cần ~520px, đặt ở cột phải 320px sẽ tràn ngang */}
+      <div className="grid">
         <Card
           title={`Lịch tháng ${month.slice(5)}/${month.slice(0, 4)}`}
           extra={<Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />}
@@ -156,12 +164,7 @@ export default function MH42MyShiftPage() {
           </div>
         </Card>
 
-        <div className="grid">
-          <div className="grid cols-3">
-            <StatCard label="Số ca" value={s.soCa} />
-            <StatCard label="Đi trễ" value={s.diTre} tone={s.diTre ? 'warning' : 'default'} />
-            <StatCard label="Giờ công" value={s.gioCong} />
-          </div>
+        <div>
           <Card title="7 ngày gần nhất">
             <Table
               rowKey="MaPC"
@@ -169,7 +172,7 @@ export default function MH42MyShiftPage() {
               emptyText="Chưa có ca"
               columns={[
                 { key: 'Ngay', title: 'Ngày', render: (r) => formatDate(r.Ngay).slice(0, 5) },
-                { key: 'ca', title: 'Ca', render: (r) => r.ca?.TenCa },
+                { key: 'ca', title: 'Ca', render: (r) => <span style={{ whiteSpace: 'nowrap' }}>{r.ca?.TenCa}</span> },
                 { key: 'v', title: 'Vào', render: (r) => (r.GioVao ? formatTime(r.GioVao) : '—') },
                 { key: 'r', title: 'Ra', render: (r) => (r.GioRa ? formatTime(r.GioRa) : '—') },
                 { key: 't', title: 'Trạng thái', render: (r) => (r.TrangThaiChamCong ? <StatusBadge type="attendance" status={r.TrangThaiChamCong} /> : '—') },
