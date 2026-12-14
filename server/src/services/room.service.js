@@ -151,15 +151,21 @@ async function updateRoomType(id, data, user) {
   return type;
 }
 
-// Lễ tân đề xuất đổi giá phòng ở MH22, chủ homestay duyệt thì áp giá mới cho loại phòng (cùng transaction duyệt)
+// Lễ tân đề xuất đổi giá phòng ở MH22, chủ homestay duyệt thì áp giá mới (cùng transaction duyệt).
+// Giá khách trả lấy theo Phong.GiaPhong, nên đổi cả các phòng đang theo giá của loại phòng;
+// phòng được đặt giá riêng giữ nguyên. Đơn đã đặt giữ đơn giá lúc đặt (ChiTietDatPhong.DonGia).
 approvalService.onApproved(APPROVAL_TYPE.DOI_CHINH_SACH_GIA, async (yeuCau, t) => {
   const type = await LoaiPhong.findByPk(Number(yeuCau.maThamChieu), { transaction: t, lock: t.LOCK.UPDATE });
   if (!type) throw new AppError('ROOM_TYPE_NOT_FOUND', 'Không tìm thấy loại phòng', 404);
   const giaCu = type.GiaCoBan;
   const giaMoi = Number(yeuCau.soTien);
   await type.update({ GiaCoBan: giaMoi }, { transaction: t });
+  const [soPhong] = await Phong.update(
+    { GiaPhong: giaMoi },
+    { where: { MaLoaiPhong: type.MaLoaiPhong, GiaPhong: giaCu }, transaction: t },
+  );
   await auditLogService.log(yeuCau.nguoiDuyet, 'SUA', 'LoaiPhong', type.MaLoaiPhong,
-    { GiaCoBan: giaCu }, { GiaCoBan: giaMoi, maYC: yeuCau.maYC }, { t });
+    { GiaCoBan: giaCu }, { GiaCoBan: giaMoi, soPhongApGia: soPhong, maYC: yeuCau.maYC }, { t });
 });
 
 async function deleteRoomType(id, user) {

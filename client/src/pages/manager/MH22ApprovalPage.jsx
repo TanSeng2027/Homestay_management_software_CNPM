@@ -38,7 +38,7 @@ function ContextInfo({ item }) {
     HOAN_TIEN: [['Đơn', c.maDP], ['Khách', `${c.khach || ''} · ${c.soDienThoai || ''}`], ['Phòng', c.phong], ['Thời gian', `${formatDate(c.ngayNhan)} – ${formatDate(c.ngayTra)}`]],
     DEN_BU: [['Phòng', c.phong], ['Hồ sơ / đơn', `${c.maHoSo || '—'} / ${c.maDP || '—'}`], ['Hư hỏng', c.moTa], ['Kiểm tra lúc', formatDateTime(c.thoiGian)]],
     GIAM_GIA: [['Hóa đơn', c.maHD], ['Đơn', c.maDP], ['Tạm tính', formatMoney(c.tamTinh)], ['Tỷ lệ giảm', c.phanTram != null ? `${c.phanTram}%` : '—']],
-    DOI_CHINH_SACH_GIA: [['Loại phòng', c.tenLoaiPhong], ['Homestay', c.homestay], ['Giá lúc đề xuất', c.giaCu != null ? formatMoney(c.giaCu) : '—'], ['Giá hiện tại', formatMoney(c.giaHienTai)], ['Giá đề xuất / đêm', formatMoney(c.giaMoi)]],
+    DOI_CHINH_SACH_GIA: [['Loại phòng', c.tenLoaiPhong], ['Homestay', c.homestay], ['Giá lúc đề xuất', c.giaCu != null ? formatMoney(c.giaCu) : '—'], ['Giá hiện tại', formatMoney(c.giaHienTai)], ['Giá đề xuất / đêm', formatMoney(c.giaMoi)], ['Phòng áp giá mới', `${c.soPhongTheoGiaLoai ?? 0} / ${c.soPhong ?? 0} phòng (phòng đặt giá riêng giữ nguyên; đơn đã đặt giữ giá cũ)`]],
     VAT_TU: [['Vật tư', `${c.maVT} – ${c.tenVT}`], ['Tồn hiện tại', `${c.tonHienTai} ${c.donVi}`], ['Ngưỡng tối thiểu', `${c.nguong} ${c.donVi}`]],
   }[item.Loai];
   if (!rows) return null;
