@@ -15,6 +15,12 @@ const env = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'homestay_goc_nho',
+    // MySQL 8 xác thực bằng caching_sha2_password. Sau khi MySQL khởi động lại, mysql2 phải xin
+    // khóa RSA của server; bản mysql2 mới chặn việc này nếu không có TLS. Cho phép khi DB ở máy mình.
+    allowPublicKeyRetrieval:
+      process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL !== undefined && process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL !== ''
+        ? process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
+        : ['localhost', '127.0.0.1', '::1'].includes(process.env.DB_HOST || 'localhost'),
   },
 
   jwt: {

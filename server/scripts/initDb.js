@@ -15,6 +15,7 @@ async function run() {
     password: env.db.password,
     multipleStatements: true,
     charset: 'utf8mb4',
+    allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval,
   });
 
   try {

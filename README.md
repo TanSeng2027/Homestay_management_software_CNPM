@@ -183,5 +183,6 @@ Tên trang theo mã màn hình trong tài liệu thiết kế, ví dụ `MH16Che
 | `npm` is not recognized | Chưa cài Node.js, hoặc cài rồi nhưng chưa mở lại VS Code hay terminal |
 | `[db:init] Lỗi: Access denied for user 'root'` | Sai `DB_PASSWORD` trong `server/.env` |
 | `ECONNREFUSED 127.0.0.1:3306` | MySQL chưa chạy: mở Services, bật `MySQL80` |
+| Trang báo "Lỗi máy chủ", log có `caching_sha2_password … RSA public key` | MySQL ở máy khác `localhost`: thêm `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` vào `server/.env` (với `localhost` đã tự bật) |
 | Giao diện báo lỗi mạng hoặc không đăng nhập được | Server chưa chạy ở Terminal 1, hoặc `VITE_API_URL` trong `client/.env` sai |
 | Trang tiện nghi hay loại phòng lỗi khi dùng XAMPP | Chuyển sang MySQL 8 (xem mục 1) |
