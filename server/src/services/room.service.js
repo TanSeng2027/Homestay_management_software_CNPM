@@ -166,10 +166,14 @@ async function listRooms({ maHomestay, maLoaiPhong, trangThai, q } = {}) {
   if (maLoaiPhong) where.MaLoaiPhong = maLoaiPhong;
   if (trangThai) where.MaTT = trangThai;
   if (q) where.SoPhong = { [Op.like]: `%${q}%` };
+  // Có nhiều homestay nên số phòng có thể trùng (mỗi nơi đều có P101): trả kèm tên homestay
   return Phong.findAll({
     where,
-    include: [{ model: LoaiPhong, as: 'loaiPhong', attributes: ['MaLoaiPhong', 'TenLoaiPhong'] }],
-    order: [['SoPhong', 'ASC']],
+    include: [
+      { model: LoaiPhong, as: 'loaiPhong', attributes: ['MaLoaiPhong', 'TenLoaiPhong'] },
+      { model: Homestay, as: 'homestay', attributes: ['MaHomestay', 'TenHomestay'] },
+    ],
+    order: [['MaHomestay', 'ASC'], ['SoPhong', 'ASC']],
   });
 }
 
@@ -267,8 +271,11 @@ async function getCalendar({ tuNgay, soNgay = 14, maHomestay }) {
   const roomWhere = maHomestay ? { MaHomestay: maHomestay } : {};
   const rooms = await Phong.findAll({
     where: roomWhere,
-    include: [{ model: LoaiPhong, as: 'loaiPhong', attributes: ['TenLoaiPhong'] }],
-    order: [['SoPhong', 'ASC']],
+    include: [
+      { model: LoaiPhong, as: 'loaiPhong', attributes: ['TenLoaiPhong'] },
+      { model: Homestay, as: 'homestay', attributes: ['TenHomestay'] },
+    ],
+    order: [['MaHomestay', 'ASC'], ['SoPhong', 'ASC']],
   });
   const bookings = await DatPhong.findAll({
     where: {

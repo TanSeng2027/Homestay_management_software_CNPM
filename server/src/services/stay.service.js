@@ -77,9 +77,9 @@ async function getToday({ ngay } = {}) {
     Phong.findAll({
       include: [
         { model: LoaiPhong, as: 'loaiPhong', attributes: ['TenLoaiPhong'] },
-        { model: Homestay, as: 'homestay', attributes: ['GioTraPhong'] },
+        { model: Homestay, as: 'homestay', attributes: ['GioTraPhong', 'TenHomestay'] },
       ],
-      order: [['SoPhong', 'ASC']],
+      order: [['MaHomestay', 'ASC'], ['SoPhong', 'ASC']],
     }),
     HoSoLuuTru.findAll({ where: { TrangThai: ACTIVE_STAY }, include: stayInclude }),
     HoSoLuuTru.findAll({
@@ -134,6 +134,8 @@ async function getToday({ ngay } = {}) {
       maPhong: r.MaPhong,
       soPhong: r.SoPhong,
       tang: r.Tang,
+      maHomestay: r.MaHomestay,
+      tenHomestay: r.homestay?.TenHomestay,
       loaiPhong: r.loaiPhong?.TenLoaiPhong,
       trangThai: hienThi,
       khach: stay?.khachHang?.HoTen || arrival?.khachHang?.HoTen || null,

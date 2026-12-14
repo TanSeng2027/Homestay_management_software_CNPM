@@ -9,7 +9,7 @@ import Skeleton from '../../components/Skeleton';
 import BarChart from '../../components/charts/BarChart';
 import { toast } from '../../components/Toast';
 import reportApi from '../../services/reportApi';
-import formatMoney from '../../utils/formatMoney';
+import formatMoney, { formatMoneyShort } from '../../utils/formatMoney';
 import getErrorMessage from '../../utils/getErrorMessage';
 import { todayStr } from '../../utils/dateOnly';
 import '../../styles/pages.css';
@@ -82,6 +82,9 @@ export default function MH44OccupancyReportPage() {
         </div>
         <div className="pg-head">
           <h1 className="pg-title">Báo cáo công suất phòng và dịch vụ</h1>
+          <p className="print-only muted" style={{ margin: 0 }}>
+            Homestay Góc Nhỏ{data?.nhan ? ` · ${data.nhan}` : ''} · In lúc {new Date().toLocaleString('vi-VN')}
+          </p>
           <div className="pg-actions">
             <div style={{ width: 170 }}>
               <Input type="month" value={thang} onChange={(e) => setThang(e.target.value)} />
@@ -107,10 +110,10 @@ export default function MH44OccupancyReportPage() {
               <Heatmap days={data.theoNgay} />
             </Card>
             <Card title="Công suất theo loại phòng (%)">
-              <BarChart data={data.theoLoaiPhong} height={260} horizontal valueFormatter={(v) => `${v}%`} />
+              <BarChart data={data.theoLoaiPhong} height={260} horizontal max={100} formatValue={(v) => `${v}%`} />
             </Card>
             <Card title="Doanh thu dịch vụ theo nhóm">
-              {data.dichVuTheoNhom.length ? <BarChart data={data.dichVuTheoNhom} height={260} valueFormatter={formatMoney} /> : <p className="muted">Chưa có doanh thu dịch vụ.</p>}
+              {data.dichVuTheoNhom.length ? <BarChart data={data.dichVuTheoNhom} height={260} formatValue={formatMoneyShort} /> : <p className="muted">Chưa có doanh thu dịch vụ.</p>}
             </Card>
           </div>
 
@@ -120,6 +123,7 @@ export default function MH44OccupancyReportPage() {
               data={rooms}
               columns={[
                 { ...sortable('soPhong', 'Phòng'), render: (r) => <strong>{r.soPhong}</strong> },
+                { ...sortable('tenHomestay', 'Homestay') },
                 { key: 'loaiPhong', title: 'Loại phòng' },
                 { ...sortable('demCoKhach', 'Số đêm có khách', 'right') },
                 { ...sortable('congSuat', 'Công suất %', 'right'), render: (r) => `${r.congSuat}%` },

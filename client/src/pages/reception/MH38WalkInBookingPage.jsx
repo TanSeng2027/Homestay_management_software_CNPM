@@ -173,6 +173,7 @@ export default function MH38WalkInBookingPage() {
                       style={{ textAlign: 'left' }}
                     >
                       <strong>{r.SoPhong}</strong> {r.loaiPhong?.TenLoaiPhong}
+                      {r.homestay && <div className="muted" style={{ fontSize: 12 }}>{r.homestay.TenHomestay}</div>}
                       <div className="money">{formatMoney(r.GiaPhong)}</div>
                       <div className="muted">Tối đa {r.SucChua} khách{tooSmall ? ' – không đủ chỗ' : ''}</div>
                     </button>
@@ -240,7 +241,7 @@ export default function MH38WalkInBookingPage() {
         <Card title="Tóm tắt đơn" className="sticky">
           <dl className="kv" style={{ gridTemplateColumns: '110px 1fr' }}>
             <dt>Phòng</dt>
-            <dd>{room ? `${room.SoPhong} – ${room.loaiPhong?.TenLoaiPhong}` : '—'}</dd>
+            <dd>{room ? `${room.SoPhong} – ${room.loaiPhong?.TenLoaiPhong}${room.homestay ? ` (${room.homestay.TenHomestay})` : ''}` : '—'}</dd>
             <dt>Thời gian</dt>
             <dd>{formatDate(ngayNhan)} → {formatDate(ngayTra)} ({soDem} đêm)</dd>
             <dt>Số khách</dt>

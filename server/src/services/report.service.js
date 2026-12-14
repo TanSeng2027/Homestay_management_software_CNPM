@@ -8,7 +8,7 @@ const auditLogService = require('./auditLog.service');
 const { addDays, atTime, today, nightsBetween } = require('../utils/date');
 const { BOOKING_STATUS, INVOICE_STATUS, APPROVAL_STATUS, HOUSEKEEPING_TASK, INSPECTION_RESULT } = require('../constants/status');
 
-const { HoaDon, ChiTietHoaDon, HangMucDoanhThu, ThueDoanhThu, ChiTietThueDoanhThu, DatPhong, Phong, LoaiPhong, HoSoLuuTru, YeuCauPheDuyet, LichSuDonPhong, KhachHang } = models;
+const { HoaDon, ChiTietHoaDon, HangMucDoanhThu, ThueDoanhThu, ChiTietThueDoanhThu, DatPhong, Phong, LoaiPhong, HoSoLuuTru, YeuCauPheDuyet, LichSuDonPhong, KhachHang, Homestay } = models;
 
 const STAYED = [BOOKING_STATUS.DANG_O, BOOKING_STATUS.HOAN_TAT];
 
@@ -164,7 +164,13 @@ async function saveTaxReport({ ky, giaTri }, user) {
 async function occupancyCore(from, to) {
   const days = nightsBetween(from, to);
   const [rooms, bookings, invoices, created, maintenance] = await Promise.all([
-    Phong.findAll({ include: [{ model: LoaiPhong, as: 'loaiPhong', attributes: ['MaLoaiPhong', 'TenLoaiPhong'] }], order: [['SoPhong', 'ASC']] }),
+    Phong.findAll({
+      include: [
+        { model: LoaiPhong, as: 'loaiPhong', attributes: ['MaLoaiPhong', 'TenLoaiPhong'] },
+        { model: Homestay, as: 'homestay', attributes: ['TenHomestay'] },
+      ],
+      order: [['MaHomestay', 'ASC'], ['SoPhong', 'ASC']],
+    }),
     DatPhong.findAll({ where: { MaTT: { [Op.in]: STAYED }, NgayNhan: { [Op.lt]: to }, NgayTra: { [Op.gt]: from } }, attributes: ['MaDP', 'MaPhong', 'NgayNhan', 'NgayTra'] }),
     HoaDon.findAll({ where: paidInvoiceWhere(from, to), include: [{ model: ChiTietHoaDon, as: 'chiTiets' }, { model: HoSoLuuTru, as: 'hoSo', attributes: ['MaPhong'] }] }),
     DatPhong.findAll({ where: { NgayTao: { [Op.gte]: atTime(from), [Op.lt]: atTime(to) } }, attributes: ['MaTT'] }),
@@ -251,7 +257,7 @@ async function occupancyReport({ thang }) {
     dichVuTheoNhom: Object.entries(cur.serviceGroups).map(([k, v]) => ({ nhan: catName[k] || k, giaTri: v })),
     theoPhong: cur.rooms.map((r) => {
       const p = cur.perRoom[r.MaPhong];
-      return { maPhong: r.MaPhong, soPhong: r.SoPhong, loaiPhong: r.loaiPhong?.TenLoaiPhong, demCoKhach: p.dem, congSuat: Math.round((p.dem / cur.days) * 1000) / 10, doanhThuPhong: p.tienPhong, doanhThuDichVu: p.tienDichVu, soLanBaoTri: p.baoTri };
+      return { maPhong: r.MaPhong, soPhong: r.SoPhong, tenHomestay: r.homestay?.TenHomestay, loaiPhong: r.loaiPhong?.TenLoaiPhong, demCoKhach: p.dem, congSuat: Math.round((p.dem / cur.days) * 1000) / 10, doanhThuPhong: p.tienPhong, doanhThuDichVu: p.tienDichVu, soLanBaoTri: p.baoTri };
     }),
   };
 }
