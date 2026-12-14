@@ -8,7 +8,7 @@ const fields = {
   hoTen: Joi.string().trim().max(100).label('Họ tên'),
   chucVu: Joi.string().valid(...ROLES).label('Chức vụ'),
   soDienThoai: Joi.string().pattern(/^0\d{9,10}$/).allow('', null).label('Số điện thoại'),
-  email: Joi.string().email().max(150).allow('', null).label('Email'),
+  email: Joi.string().email({ tlds: { allow: false } }).max(150).allow('', null).label('Email'),
   ngayVaoLam: date.allow(null).label('Ngày vào làm'),
   dangLamViec: Joi.boolean().label('Đang làm việc'),
 };
