@@ -155,8 +155,11 @@ const ACTIONS = {
   return: { trangThai: APPROVAL_STATUS.TRA_VE, hanhDong: 'TRA_VE', canYKien: true },
 };
 
-/** Duyệt / Từ chối / Trả về. Handler của module liên quan chạy trong cùng transaction. */
-async function decide(maYC, action, yKien, user) {
+/**
+ * Duyệt / Từ chối / Trả về. Handler của module liên quan chạy trong cùng transaction.
+ * `extra`: dữ liệu người duyệt nhập thêm, handler đọc ở `yeuCau.boSung` (VD { nhaCungCap } khi duyệt vật tư).
+ */
+async function decide(maYC, action, yKien, user, extra = {}) {
   const cfg = ACTIONS[action];
   if (!cfg) throw new AppError('APPROVAL_INVALID_ACTION', 'Thao tác không hợp lệ', 400);
   if (cfg.canYKien && !yKien?.trim()) {
@@ -184,7 +187,7 @@ async function decide(maYC, action, yKien, user) {
 
     const handlers = action === 'approve' ? approvedHandlers[yc.Loai] : action === 'reject' ? rejectedHandlers[yc.Loai] : null;
     for (const handler of handlers || []) {
-      await handler(toPayload(yc), t);
+      await handler({ ...toPayload(yc), boSung: extra }, t);
     }
     return yc;
   });

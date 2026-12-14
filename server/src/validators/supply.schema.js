@@ -22,7 +22,7 @@ const line = Joi.object({
 });
 
 const importStock = Joi.object({
-  nhaCungCap: Joi.string().max(150).allow('', null).label('Nhà cung cấp'),
+  nhaCungCap: Joi.string().trim().min(2).max(150).required().label('Nhà cung cấp'),
   items: Joi.array().items(line).min(1).max(50).required().label('Danh sách vật tư'),
   ghiChu: Joi.string().max(255).allow('', null),
 });
@@ -51,6 +51,9 @@ const request = Joi.object({
 });
 
 const requestQuery = Joi.object({ chiCuaToi: Joi.boolean(), trangThai: Joi.string().valid('CHO_DUYET', 'DA_DUYET', 'TU_CHOI', 'TRA_VE') });
-const decide = Joi.object({ yKien: Joi.string().max(500).allow('', null) });
+const decide = Joi.object({
+  yKien: Joi.string().max(500).allow('', null),
+  nhaCungCap: Joi.string().trim().max(150).allow('', null).label('Nhà cung cấp'), // bắt buộc khi duyệt
+});
 
 module.exports = { create, update, listQuery, importStock, exportStock, movementQuery, topQuery, request, requestQuery, decide };

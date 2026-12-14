@@ -18,6 +18,9 @@ const create = Joi.object({
   duLieu: Joi.object().unknown(true),
 });
 
-const decide = Joi.object({ yKien: Joi.string().trim().max(500).allow('', null).label('Ý kiến người duyệt') });
+const decide = Joi.object({
+  yKien: Joi.string().trim().max(500).allow('', null).label('Ý kiến người duyệt'),
+  nhaCungCap: Joi.string().trim().max(150).allow('', null).label('Nhà cung cấp'), // khi duyệt bổ sung vật tư
+});
 
 module.exports = { listQuery, create, decide, TYPES };
