@@ -82,7 +82,7 @@ export default function MH25RevenueReportPage() {
             Homestay Góc Nhỏ{data?.nhan ? ` · ${data.nhan}` : ''} · In lúc {formatDateTime(new Date())}
           </p>
           <div className="pg-actions">
-            <Button variant="secondary" disabled={!data?.rows?.length} onClick={exportExcel}>Xuất Excel</Button>
+            <Button variant="secondary" disabled={!data?.rows?.length} onClick={exportExcel} title="Tệp CSV, mở được bằng Excel">Xuất CSV (Excel)</Button>
             <Button variant="secondary" disabled={!data?.rows?.length} onClick={() => window.print()}>Xuất PDF</Button>
           </div>
         </div>
@@ -121,12 +121,23 @@ export default function MH25RevenueReportPage() {
           <Card title={`Doanh thu theo hạng mục – ${data.nhan}`}>
             <BarChart data={data.bieuDo} height={220} formatValue={formatMoneyShort} />
           </Card>
+          {isTax && data.daChot?.coPhatSinh && (
+            <div className="alert alert-warning" role="status">
+              Bản chốt lúc {formatDateTime(data.daChot.ngayLap)}: doanh thu {formatMoney(data.daChot.tongDoanhThu)}, thuế GTGT {formatMoney(data.daChot.tongThueGTGT)}, thuế TNCN {formatMoney(data.daChot.tongThueTNCN)}.
+              {' '}Bảng dưới là số liệu hiện tại, đã có hóa đơn phát sinh sau khi chốt.
+            </div>
+          )}
           <Card
             title={isTax ? `Nghĩa vụ thuế – ${data.nhan}` : `Doanh thu – ${data.nhan}`}
             extra={
               isTax &&
               (data.daChot ? (
-                <span className="muted">Đã chốt lúc {formatDateTime(data.daChot.ngayLap)}</span>
+                <span className="row" style={{ gap: 8 }}>
+                  <span className="muted">Đã chốt lúc {formatDateTime(data.daChot.ngayLap)}</span>
+                  {data.daChot.coPhatSinh && canLock && query.ky !== 'NGAY' && (
+                    <Button size="sm" variant="secondary" onClick={lock}>Chốt lại</Button>
+                  )}
+                </span>
               ) : (
                 canLock && query.ky !== 'NGAY' && <Button size="sm" variant="secondary" onClick={lock}>Chốt báo cáo kỳ này</Button>
               ))
