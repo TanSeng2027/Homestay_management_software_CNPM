@@ -2,7 +2,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const invoiceService = require('../services/invoice.service');
 
 exports.list = asyncHandler(async (req, res) => {
-  const { rows, meta } = await invoiceService.listInvoices(req.query);
+  const { rows, meta } = await invoiceService.listInvoices(req.query, req.user);
   res.json({ data: rows, meta });
 });
 

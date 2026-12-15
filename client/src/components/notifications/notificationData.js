@@ -21,7 +21,7 @@ export const THONG_BAO_NHAN_VIEN = [
     id: 'NV-P203-DON-PHONG',
     loai: 'HE_THONG',
     tieuDe: 'Phòng P203 cần dọn trước 14:00',
-    moTa: 'Phòng P203 vừa hoàn tất lượt lưu trú trước đó. Nhân viên buồng phòng vui lòng kiểm tra và dọn phòng.',
+    moTa: 'Phòng P203 vừa hoàn tất lượt lưu trú trước đó. Nhân viên vui lòng kiểm tra và dọn phòng.',
     thoiGian: gioTruoc(2),
     daDoc: false,
     link: '/buong-phong/phong-can-don',

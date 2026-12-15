@@ -44,8 +44,8 @@ export default function CustomerLayout({ children }) {
             ))}
           </nav>
           <div className="cl-actions">
-            {/* Thông báo gắn với tài khoản: khách chưa đăng nhập thì không hiện chuông */}
-            {isAuthenticated && <NotificationBell kieu="khach" />}
+            {/* Thông báo gắn với tài khoản khách: chưa đăng nhập hoặc là nhân viên (đang xem trang khách) thì không hiện chuông */}
+            {isAuthenticated && !isStaff && <NotificationBell kieu="khach" />}
             {isAuthenticated ? (
               <UserMenu items={accountMenu} />
             ) : (

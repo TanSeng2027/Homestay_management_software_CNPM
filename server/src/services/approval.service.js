@@ -135,7 +135,13 @@ async function loadContext(row) {
     }
     case APPROVAL_TYPE.DOI_CHINH_SACH_GIA: {
       const lp = m.LoaiPhong && (await m.LoaiPhong.findByPk(Number(ref), { include: [{ model: m.Homestay, as: 'homestay', attributes: ['TenHomestay'] }] }));
-      return lp ? { tenLoaiPhong: lp.TenLoaiPhong, homestay: lp.homestay?.TenHomestay, giaCu: row.DuLieu?.giaCu, giaHienTai: lp.GiaCoBan, giaMoi: row.SoTien } : null;
+      if (!lp) return null;
+      // Phòng đang theo giá loại phòng sẽ được áp giá mới khi duyệt; phòng đặt giá riêng giữ nguyên
+      const phongs = await m.Phong.findAll({ where: { MaLoaiPhong: lp.MaLoaiPhong }, attributes: ['GiaPhong'] });
+      return {
+        tenLoaiPhong: lp.TenLoaiPhong, homestay: lp.homestay?.TenHomestay, giaCu: row.DuLieu?.giaCu, giaHienTai: lp.GiaCoBan, giaMoi: row.SoTien,
+        soPhong: phongs.length, soPhongTheoGiaLoai: phongs.filter((p) => p.GiaPhong === lp.GiaCoBan).length,
+      };
     }
     case APPROVAL_TYPE.VAT_TU: {
       const vt = m.VatTu && (await m.VatTu.findByPk(ref, { include: [{ model: m.TonKhoVatTu, as: 'tonKho' }] }));

@@ -66,8 +66,9 @@ function LineEditor({ lines, setLines, items, showStock }) {
 
 export default function MH20SupplyPage() {
   const { can } = useAuth();
-  // Nhập, xuất, đề xuất đều cần quyền thêm vật tư (nhân viên, quản trị viên)
+  // Xuất cho phòng, đề xuất cần quyền thêm vật tư; nhập kho (mua hàng) chỉ người duyệt vật tư (quản trị viên)
   const canWrite = can(CN.VAT_TU, ACTION.THEM);
+  const canImport = can(CN.VAT_TU, ACTION.DUYET);
   // Người duyệt đề xuất (quản trị viên) tự nhập kho luôn, không cần gửi đề xuất cho chính mình
   const canPropose = canWrite && !can(CN.VAT_TU, ACTION.DUYET);
   const [tab, setTab] = useState('stock');
@@ -156,7 +157,7 @@ export default function MH20SupplyPage() {
           <h1 className="pg-title">Vật tư và đồ vải</h1>
           {canWrite && (
             <div className="pg-actions">
-              <Button variant="secondary" onClick={() => open('import')}>Nhập kho</Button>
+              {canImport && <Button variant="secondary" onClick={() => open('import')}>Nhập kho</Button>}
               <Button variant="secondary" onClick={() => open('export')}>Xuất cho phòng</Button>
               {canPropose && <Button onClick={() => open('request')}>Đề xuất bổ sung</Button>}
             </div>

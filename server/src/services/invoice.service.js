@@ -21,8 +21,16 @@ const invoiceInclude = [
   },
 ];
 
-async function listInvoices({ q, trangThai, page = 1, pageSize = 20 } = {}) {
+async function listInvoices({ q, trangThai, page = 1, pageSize = 20 } = {}, user = null) {
   const where = {};
+  let include = invoiceInclude;
+  // Khách chỉ thấy hóa đơn của đơn mình đặt (nhân viên thấy tất cả)
+  if (user?.vaiTro === CUSTOMER_ROLE) {
+    const customer = await KhachHang.findOne({ where: { MaND: user.maND } });
+    const limitEmpty = Math.min(Number(pageSize) || 20, 100);
+    if (!customer) return { rows: [], meta: { page: Number(page) || 1, pageSize: limitEmpty, total: 0 } };
+    include = invoiceInclude.map((inc) => (inc.as === 'datPhong' ? { ...inc, where: { MaKH: customer.MaKH }, required: true } : inc));
+  }
   if (trangThai) where.MaTT = trangThai;
   if (q) {
     const like = { [Op.like]: `%${q}%` };
@@ -31,7 +39,7 @@ async function listInvoices({ q, trangThai, page = 1, pageSize = 20 } = {}) {
   const limit = Math.min(Number(pageSize) || 20, 100);
   const { rows, count } = await HoaDon.findAndCountAll({
     where,
-    include: invoiceInclude,
+    include,
     order: [['NgayLap', 'DESC']],
     limit,
     offset: (Math.max(Number(page) || 1, 1) - 1) * limit,

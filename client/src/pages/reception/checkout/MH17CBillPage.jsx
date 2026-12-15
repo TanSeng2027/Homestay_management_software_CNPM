@@ -154,6 +154,9 @@ export default function MH17CBillPage() {
 
   const overLimit = bill.giamGiaChoDuyet > 0 || bill.trangThaiGiamGia === 'CHO_DUYET';
   const cell = { padding: '10px 8px', borderBottom: '1px solid #F1F5F9' };
+  // Cột số và tiền không xuống dòng (750.000 đ bị bẻ đôi khi màn hình 1280px)
+  const num = { ...cell, textAlign: 'right', whiteSpace: 'nowrap' };
+  const head = { ...cell, whiteSpace: 'nowrap' };
   let stt = 0;
 
   return (
@@ -187,16 +190,17 @@ export default function MH17CBillPage() {
 
       <div className="split-8-4">
         <Card title={`${bill.khach?.HoTen} · ${formatDate(bill.ngayNhan)} – ${formatDate(bill.ngayTra)}`}>
+          <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
             <thead>
               <tr style={{ textAlign: 'left', color: '#64748B' }}>
-                <th style={cell}>STT</th>
-                <th style={cell}>Khoản mục</th>
-                <th style={cell}>Đơn vị</th>
-                <th style={{ ...cell, textAlign: 'right' }}>Số lượng</th>
-                <th style={{ ...cell, textAlign: 'right' }}>Đơn giá</th>
-                <th style={{ ...cell, textAlign: 'right' }}>Thành tiền</th>
-                <th style={cell}>Ghi chú</th>
+                <th style={head}>STT</th>
+                <th style={{ ...cell, minWidth: 140 }}>Khoản mục</th>
+                <th style={head}>Đơn vị</th>
+                <th style={num}>Số lượng</th>
+                <th style={num}>Đơn giá</th>
+                <th style={num}>Thành tiền</th>
+                <th style={head}>Ghi chú</th>
                 <th style={cell} />
               </tr>
             </thead>
@@ -210,9 +214,9 @@ export default function MH17CBillPage() {
                     <td style={cell}>{stt}</td>
                     <td style={cell}>{l.loai === 'TIEN_PHONG' ? `Tiền phòng ${bill.phong?.SoPhong}` : l.ten}</td>
                     <td style={cell}>{l.donVi}</td>
-                    <td style={{ ...cell, textAlign: 'right' }}>{l.soLuong}</td>
-                    <td style={{ ...cell, textAlign: 'right' }}>{formatMoney(l.donGia)}</td>
-                    <td style={{ ...cell, textAlign: 'right' }}>{formatMoney(l.thanhTien)}</td>
+                    <td style={num}>{l.soLuong}</td>
+                    <td style={num}>{formatMoney(l.donGia)}</td>
+                    <td style={num}>{formatMoney(l.thanhTien)}</td>
                     <td style={cell}>
                       {l.loai === 'TIEN_PHONG' && `${formatDate(bill.ngayNhan).slice(0, 5)}–${formatDate(bill.ngayTra).slice(0, 5)}`}
                       {l.loai === 'DEN_BU' && (
@@ -231,6 +235,7 @@ export default function MH17CBillPage() {
               })}
             </tbody>
           </table>
+          </div>
 
           <div className="grid cols-2" style={{ marginTop: 24 }}>
             <div className="span-2">
@@ -267,7 +272,7 @@ export default function MH17CBillPage() {
             </div>
             <div className="row-between" style={{ borderTop: '1px solid #E2E8F0', paddingTop: 12 }}>
               <strong>{bill.thucThu >= 0 ? 'TỔNG THỰC THU' : 'HOÀN LẠI KHÁCH'}</strong>
-              <span className="money-lg">{formatMoney(Math.abs(bill.thucThu))}</span>
+              <span className="money-lg" style={{ whiteSpace: 'nowrap' }}>{formatMoney(Math.abs(bill.thucThu))}</span>
             </div>
             <Button variant="secondary" onClick={preview} disabled={busy}>Xem trước hóa đơn</Button>
             <Button size="lg" onClick={next} disabled={busy}>Tiếp tục thanh toán</Button>

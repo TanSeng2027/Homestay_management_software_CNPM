@@ -19,8 +19,9 @@
 .sticky { position: sticky; top: 24px; }
 .span-2 { grid-column: span 2; }
 
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border, #E2E8F0); }
-.tab { padding: 10px 16px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--color-text-secondary, #64748B); border-bottom: 2px solid transparent; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border, #E2E8F0); overflow-x: auto; scrollbar-width: thin; }
+/* Tab không xuống dòng; nhiều tab hơn chỗ thì thanh tab cuộn ngang */
+.tab { padding: 10px 16px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--color-text-secondary, #64748B); border-bottom: 2px solid transparent; white-space: nowrap; flex-shrink: 0; }
 .tab.active { color: var(--color-primary, #0F766E); border-bottom-color: var(--color-primary, #0F766E); font-weight: 600; }
 .tab .count { margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--color-primary-light, #F0FDFA); font-size: 12px; }
 
