@@ -36,6 +36,7 @@ export const STATUS = {
     CHO_DUYET: { label: 'Chờ duyệt', color: 'yellow' },
     DA_DUYET: { label: 'Đã duyệt', color: 'green' },
     TU_CHOI: { label: 'Từ chối', color: 'red' },
+    TRA_VE: { label: 'Trả về bổ sung', color: 'blue' },
     KHONG: { label: 'Không cần duyệt', color: 'gray' },
   },
   reconcile: {
