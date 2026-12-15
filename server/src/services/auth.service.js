@@ -124,6 +124,7 @@ async function login({ email, matKhau }, { ip } = {}) {
   if (!user) throw new AppError(ERR.AUTH_INVALID_CREDENTIALS);
 
   if (user.trangThai === 'DA_KHOA') throw new AppError(ERR.AUTH_ACCOUNT_LOCKED);
+  if (await NguoiDung.isInactiveStaff(user)) throw new AppError(ERR.AUTH_STAFF_INACTIVE);
 
   const { TS_TK02: maxSai, TS_TK03: phutKhoa } = await paramService.getMany(['TS_TK02', 'TS_TK03']);
 
