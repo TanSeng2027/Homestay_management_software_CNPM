@@ -19,6 +19,16 @@ function monthRange(month = today().slice(0, 7)) {
 
 const isLow = (ton, nguong) => ton < nguong;
 
+/** DuLieu của đề xuất: cột JSON, nhưng có driver trả về chuỗi – đọc an toàn để không ra "null chai". */
+function readDuLieu(v) {
+  if (typeof v !== 'string') return v || {};
+  try { return JSON.parse(v) || {}; } catch { return {}; }
+}
+const soLuongCuaDeXuat = (duLieu) => {
+  const n = Number(readDuLieu(duLieu).soLuong);
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+
 // ---------- Danh mục, tồn kho ----------
 
 async function listSupplyTypes() {
@@ -223,7 +233,7 @@ async function listRequests({ chiCuaToi, trangThai } = {}, user) {
       tenVT: it?.TenVT,
       donVi: it?.DonViTinh,
       tonHienTai: it?.tonKho?.SoLuongTon ?? 0,
-      soLuongDeXuat: r.DuLieu?.soLuong ?? null,
+      soLuongDeXuat: soLuongCuaDeXuat(r.DuLieu),
       nguoiDeXuatTen: staff.find((s) => s.MaND === r.NguoiDeXuat)?.HoTen || null,
     };
   });
@@ -235,8 +245,11 @@ approvalService.onApproved(APPROVAL_TYPE.VAT_TU, async (yeuCau, t) => {
   if (!nhaCungCap || nhaCungCap.length < 2) {
     throw new AppError('SUPPLIER_REQUIRED', 'Nhập nhà cung cấp khi duyệt bổ sung vật tư', 400);
   }
+  // Không nhập kho 0 khi đề xuất thiếu số lượng: báo lỗi để người duyệt từ chối và nhân viên gửi lại
+  const soLuong = soLuongCuaDeXuat(yeuCau.duLieu);
+  if (!soLuong) throw new AppError('SUPPLY_REQUEST_INVALID', 'Đề xuất không có số lượng hợp lệ, hãy từ chối để nhân viên gửi lại', 400);
   await importInTx(
-    { nhaCungCap, items: [{ maVT: yeuCau.maThamChieu, soLuong: yeuCau.duLieu?.soLuong || 0 }], ghiChu: `Nhập theo đề xuất YC${yeuCau.maYC}` },
+    { nhaCungCap, items: [{ maVT: yeuCau.maThamChieu, soLuong }], ghiChu: `Nhập theo đề xuất YC${yeuCau.maYC}` },
     yeuCau.nguoiDuyet,
     t,
   );
