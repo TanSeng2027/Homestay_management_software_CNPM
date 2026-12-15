@@ -171,7 +171,7 @@ export default function MH17DPaymentPage() {
                 </div>
               )}
 
-              {!split && method !== 'TIEN_MAT' && <TransferInfo amount={due} content={`${maHoSo} ${invoice.hoSo?.phong?.SoPhong || ''}`.trim()} />}
+              {!split && method !== 'TIEN_MAT' && <TransferInfo amount={due} content={`${maHoSo} ${invoice.hoSo?.phong?.SoPhong || ''}`.trim()} method={method} />}
 
               {split ? (
                 <div className="grid">
