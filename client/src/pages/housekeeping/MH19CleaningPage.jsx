@@ -1,5 +1,5 @@
 // MH19 – Phòng cần dọn (Nhân viên, UC18)
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../../components/Button';
 import Input from '../../components/Input';
@@ -16,6 +16,7 @@ import { formatTime } from '../../utils/formatDateTime';
 import '../../styles/pages.css';
 
 const SUPPLY_REQUEST_PATH = '/buong-phong/vat-tu'; // MH20 của Nam
+const MINIBAR_UNITS = ['chai', 'lon', 'ly', 'gói', 'hộp', 'cốc'];
 
 function minutesSince(value) {
   return value ? Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000)) : 0;
@@ -62,10 +63,15 @@ function WorkDrawer({ task, checklistTemplate, onClose, onDone }) {
   const [, tick] = useState(0);
 
   const isInspection = task?.loai === 'KIEM_TRA_TRA_PHONG';
+  // Danh sách tự làm mới mỗi phút tạo object mới: chỉ đặt lại biểu mẫu khi mở VIỆC KHÁC,
+  // không xóa phần đang nhập (hư hỏng, phí, minibar) mỗi lần tải lại.
+  const taskKey = task ? `${task.maPhong}|${task.loai}|${task.batDau}` : null;
+  const templateRef = useRef(checklistTemplate);
+  templateRef.current = checklistTemplate;
 
   useEffect(() => {
     if (!task) return undefined;
-    const names = checklistTemplate[task.loai] || [];
+    const names = templateRef.current?.[task.loai] || [];
     setChecklist(names.map((ten) => ({ ten, dat: true })));
     setKetQua('DAT');
     setMoTa('');
@@ -74,15 +80,25 @@ function WorkDrawer({ task, checklistTemplate, onClose, onDone }) {
     setMinibar([]);
     setErrors({});
     if (isInspection) {
-      serviceApi.list({ nhomDV: 'AN_UONG', dangCungCap: true }).then(({ data }) => setMinibarOptions(data.data)).catch(() => {});
+      serviceApi
+        .list({ nhomDV: 'AN_UONG', dangCungCap: true })
+        .then(({ data }) => {
+          // Minibar chỉ gồm đồ đóng sẵn (chai, lon, ly, gói…), không gồm suất ăn, lẩu, set BBQ
+          const doUong = data.data.filter((s) => MINIBAR_UNITS.includes(String(s.DonViTinh || '').toLowerCase()));
+          setMinibarOptions(doUong.length ? doUong : data.data);
+        })
+        .catch(() => {});
     }
     const timer = setInterval(() => tick((n) => n + 1), 30000); // cập nhật đồng hồ
     return () => clearInterval(timer);
-  }, [task, checklistTemplate, isInspection]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskKey]);
 
   async function handleFinish() {
     const e = {};
     if (ketQua === 'HU_HONG' && !moTa.trim()) e.moTa = 'Mô tả hư hỏng là bắt buộc';
+    const chuaXong = checklist.filter((x) => !x.dat).map((x) => x.ten);
+    if (ketQua === 'DAT' && chuaXong.length) e.checklist = `Còn mục chưa xong: ${chuaXong.join(', ')}. Làm xong hoặc chọn "Có hư hỏng".`;
     if (phi && !(Number(phi) >= 0)) e.phi = 'Phí đền bù không hợp lệ';
     setErrors(e);
     if (Object.keys(e).length) return;
@@ -138,6 +154,7 @@ function WorkDrawer({ task, checklistTemplate, onClose, onDone }) {
                 {item.ten}
               </label>
             ))}
+            {errors.checklist && <p className="error-text" role="alert">{errors.checklist}</p>}
           </div>
 
           {isInspection && (
@@ -148,7 +165,7 @@ function WorkDrawer({ task, checklistTemplate, onClose, onDone }) {
                   <div style={{ flex: 1 }}>
                     <Select
                       value={String(row.maDV || '')}
-                      placeholder="Chọn đồ uống"
+                      placeholder="Chọn đồ minibar"
                       onChange={(e) => setMinibar((list) => list.map((x, j) => (j === i ? { ...x, maDV: Number(e.target.value) } : x)))}
                       options={minibarOptions.map((s) => ({ value: String(s.MaDV), label: s.TenDV }))}
                     />
