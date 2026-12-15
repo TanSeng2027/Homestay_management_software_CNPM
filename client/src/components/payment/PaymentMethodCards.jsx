@@ -28,9 +28,14 @@ export default function PaymentMethodCards({ value, onChange, methods = PAYMENT_
 }
 
 /** Khối hiển thị mã QR và thông tin tài khoản khi chọn chuyển khoản / ví điện tử */
-export function TransferInfo({ amount, content }) {
+export function TransferInfo({ amount, content, method }) {
   return (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'center', padding: 16, border: '1px solid #E2E8F0', borderRadius: 8 }}>
+    <div style={{ padding: 16, border: '1px solid #E2E8F0', borderRadius: 8 }}>
+      {method === 'VI_DIEN_TU' && (
+        // Ví MoMo, ZaloPay… quét được mã VietQR: tiền chuyển vào tài khoản ngân hàng bên dưới
+        <p className="muted" style={{ marginTop: 0 }}>Mở ứng dụng ví (MoMo, ZaloPay…), chọn quét mã QR. Ví chuyển tiền vào tài khoản ngân hàng của homestay bên dưới.</p>
+      )}
+    <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
       <img src={vietQrUrl(amount, content)} alt="Mã QR chuyển khoản" width={160} height={160} style={{ borderRadius: 8, background: '#F8FAFC' }} />
       <dl className="kv" style={{ gridTemplateColumns: '110px 1fr' }}>
         <dt>Ngân hàng</dt>
@@ -44,6 +49,7 @@ export function TransferInfo({ amount, content }) {
         <dt>Nội dung</dt>
         <dd><strong>{content}</strong></dd>
       </dl>
+    </div>
     </div>
   );
 }
