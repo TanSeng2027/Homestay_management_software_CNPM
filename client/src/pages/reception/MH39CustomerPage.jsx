@@ -170,7 +170,7 @@ function CustomerDetail({ maKH, onBack }) {
               columns={[
                 { key: 'MaDP', title: 'Mã đơn' },
                 { key: 'phong', title: 'Phòng', render: (b) => b.phong?.SoPhong },
-                { key: 'ngay', title: 'Ngày', render: (b) => `${formatDate(b.NgayNhan)} – ${formatDate(b.NgayTra)}` },
+                { key: 'ngay', title: 'Ngày', render: (b) => `${formatDate(b.NgayNhan)} – ${formatDate(b.NgayTraThucTe || b.NgayTra)}` },
                 { key: 'TongTienPhong', title: 'Tiền phòng', align: 'right', render: (b) => formatMoney(b.TongTienPhong) },
                 { key: 'MaTT', title: 'Trạng thái', render: (b) => <StatusBadge type="booking" status={b.MaTT} /> },
               ]}
