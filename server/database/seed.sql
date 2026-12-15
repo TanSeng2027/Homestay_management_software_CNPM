@@ -347,12 +347,12 @@ INSERT INTO Homestay (MaHomestay, TenHomestay, DiaChi, KhuVuc, MoTa, TienNghi, H
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000008-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
  '0263 3 777 777', 'doiche@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-20 09:00:00', '2026-09-22 10:00:00', 'ND000001'),
-(9, 'Bảo Lộc Tea House', '15 Đường Lê Thị Pha, Phường 1, Bảo Lộc, Lâm Đồng', 'Bảo Lộc',
+(9, 'Trại Mát Tea House', '15 Đường Trại Mát, Phường 11, Đà Lạt, Lâm Đồng', 'Đà Lạt',
  'Nhà trà giữa đồi, yên tĩnh, có bếp chung và sân nướng BBQ.',
  JSON_ARRAY('Wifi', 'Bếp ăn', 'Sân BBQ', 'Thuê xe máy'),
  JSON_ARRAY(JSON_OBJECT('duongDan', '/uploads/homestay/HM000009-1.jpg', 'laAnhBia', TRUE)),
  '14:00', '12:00',
- '0263 3 777 888', 'baoloc@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-25 09:00:00', '2026-09-26 10:00:00', 'ND000001');
+ '0263 3 777 888', 'traimat@gocnho.local', 'ND000001', 'DA_DUYET', '2026-09-25 09:00:00', '2026-09-26 10:00:00', 'ND000001');
 
 INSERT INTO LoaiPhong (MaLoaiPhong, MaHomestay, TenLoaiPhong, SucChua, GiaCoBan, DienTich, LoaiGiuong, TienNghi) VALUES
 (8, 4, 'Phòng đôi hướng hồ bơi', 2, 1100000, 28.0, '1 giường đôi',        JSON_ARRAY('Wifi', 'Bồn tắm')),
@@ -527,6 +527,101 @@ INSERT INTO SuDungDichVu (MaHoSo, MaDV, SoLuong, DonGia, ThanhTien, ThoiGian, Ng
 
 UPDATE Phong SET MaTT = 'DANG_CO_KHACH' WHERE MaPhong = 8;
 UPDATE Phong SET MaTT = 'CHO_DON' WHERE MaPhong = 3; -- P103 chờ dọn (thử MH19)
+
+-- 12e. Đơn đã hoàn tất trong 9 tuần qua (sinh tự động) – để Tổng quan và báo cáo công suất, doanh thu có số liệu thật.
+--      Mỗi phòng (trừ phòng bảo trì) mỗi tuần có tối đa 2 lượt khách, khoảng 3/4 số lượt có khách:
+--      công suất tháng trước khoảng 45–50%, tháng này thấp hơn vì mới qua nửa tháng.
+--      Mọi đơn đều kết thúc trước hôm nay 3 ngày và không trùng lịch với các đơn mẫu ở trên,
+--      nên không ảnh hưởng sơ đồ phòng hôm nay hay các đơn để demo. Không dùng KH000001 (khach@) để "Đơn của tôi" gọn.
+INSERT INTO KhachHang (MaKH, MaND, HoTen, SoDienThoai, Email, CCCD, GhiChu) VALUES
+('KH000005', NULL, 'Võ Thị Mai',       '0912000005', 'vothimai@example.com',    NULL, NULL),
+('KH000006', NULL, 'Đỗ Hoàng Nam',     '0912000006', 'hoangnam@example.com',    NULL, NULL),
+('KH000007', NULL, 'Bùi Ngọc Anh',     '0912000007', 'ngocanh@example.com',     NULL, NULL),
+('KH000008', NULL, 'Hoàng Gia Huy',    '0912000008', 'giahuy@example.com',      NULL, NULL),
+('KH000009', NULL, 'Phan Thanh Tâm',   '0912000009', 'thanhtam@example.com',    NULL, NULL),
+('KH000010', NULL, 'Ngô Bảo Châu',     '0912000010', 'baochau@example.com',     NULL, NULL),
+('KH000011', NULL, 'Dương Minh Thư',   '0912000011', 'minhthu@example.com',     NULL, NULL),
+('KH000012', NULL, 'Lý Quốc Việt',     '0912000012', 'quocviet@example.com',    NULL, NULL),
+('KH000013', NULL, 'Trịnh Khánh Linh', '0912000013', 'khanhlinh@example.com',   NULL, NULL),
+('KH000014', NULL, 'Mai Đức Phúc',     '0912000014', 'ducphuc@example.com',     NULL, NULL);
+
+CREATE TEMPORARY TABLE SinhDon (
+  stt INT PRIMARY KEY, MaPhong INT, SoPhong VARCHAR(10), GiaPhong INT, SucChua INT,
+  NgayNhan DATE, NgayTra DATE, SoDem INT, MaKH VARCHAR(10), CoAnSang TINYINT
+);
+
+INSERT INTO SinhDon (stt, MaPhong, SoPhong, GiaPhong, SucChua, NgayNhan, NgayTra, SoDem, MaKH, CoAnSang)
+WITH RECURSIVE tuan (w) AS (SELECT 1 UNION ALL SELECT w + 1 FROM tuan WHERE w < 9),
+luot (s) AS (SELECT 0 UNION ALL SELECT 1),
+ung AS (
+  SELECT p.MaPhong, p.SoPhong, p.GiaPhong, p.SucChua, t.w, l.s,
+         DATE_ADD(DATE_SUB(CURDATE(), INTERVAL (7 * t.w + 2) DAY), INTERVAL (3 * l.s) DAY) AS NgayNhan,
+         2 + l.s * MOD(p.MaPhong + t.w, 2) AS SoDem
+    FROM Phong p CROSS JOIN tuan t CROSS JOIN luot l
+   WHERE p.MaTT <> 'BAO_TRI' AND MOD(p.MaPhong * 7 + t.w * 3 + l.s * 5, 4) < 3
+)
+SELECT ROW_NUMBER() OVER (ORDER BY u.NgayNhan, u.MaPhong) AS stt,
+       u.MaPhong, u.SoPhong, u.GiaPhong, u.SucChua, u.NgayNhan, DATE_ADD(u.NgayNhan, INTERVAL u.SoDem DAY), u.SoDem,
+       CONCAT('KH', LPAD(2 + MOD(u.MaPhong * 3 + u.w * 5 + u.s, 13), 6, '0')),
+       MOD(u.MaPhong + u.w + u.s, 3) = 0
+  FROM ung u
+ WHERE NOT EXISTS (SELECT 1 FROM DatPhong d
+                    WHERE d.MaPhong = u.MaPhong
+                      AND d.NgayNhan < DATE_ADD(u.NgayNhan, INTERVAL u.SoDem DAY)
+                      AND d.NgayTra > u.NgayNhan);
+
+-- Mã nối tiếp các mã mẫu ở trên: DP000014…, HS000011…, HD000010…
+INSERT INTO DatPhong (MaDP, MaKH, MaPhong, NgayNhan, NgayTra, SoDem, SoNguoiLon, SoTreEm, DonGia, TongTienPhong, TienCoc,
+                      NguonDat, MaTT, NguoiXacNhan, NgayXacNhan)
+SELECT CONCAT('DP', LPAD(13 + stt, 6, '0')), MaKH, MaPhong, NgayNhan, NgayTra, SoDem, LEAST(2, SucChua), 0,
+       GiaPhong, GiaPhong * SoDem, ROUND(GiaPhong * SoDem / 2),
+       ELT(1 + MOD(stt, 3), 'WEBSITE', 'TAI_QUAY', 'DIEN_THOAI'), 'HOAN_TAT',
+       'ND000004', TIMESTAMP(DATE_SUB(NgayNhan, INTERVAL 7 DAY), '09:00:00')
+  FROM SinhDon;
+
+INSERT INTO GiaoDichThanhToan (MaGD, MaHD, MaDP, MaLoaiGD, MaPT, SoTien, ThoiGian, NoiDung, NguoiThu, TrangThaiDoiSoat)
+SELECT CONCAT('TXN-SINH-COC-', LPAD(stt, 4, '0')), NULL, CONCAT('DP', LPAD(13 + stt, 6, '0')), 'THU_COC',
+       IF(MOD(stt, 2) = 0, 'CHUYEN_KHOAN', 'VI_DIEN_TU'), ROUND(GiaPhong * SoDem / 2),
+       TIMESTAMP(DATE_SUB(NgayNhan, INTERVAL 7 DAY), '09:00:00'),
+       CONCAT('Thu cọc đơn DP', LPAD(13 + stt, 6, '0')), 'ND000004', 'DA_KHOP'
+  FROM SinhDon;
+
+INSERT INTO HoSoLuuTru (MaHoSo, MaDP, MaPhong, MaKH, GioNhanThucTe, GioTraThucTe, CCCDDoiChieu, SoDemTinhTien,
+                        NguoiNhanPhong, NguoiTraPhong, TrangThai)
+SELECT CONCAT('HS', LPAD(10 + stt, 6, '0')), CONCAT('DP', LPAD(13 + stt, 6, '0')), MaPhong, MaKH,
+       TIMESTAMP(NgayNhan, '14:20:00'), TIMESTAMP(NgayTra, '11:05:00'), CONCAT('0791888', LPAD(stt, 5, '0')), SoDem,
+       'ND000004', 'ND000004', 'DA_TRA_PHONG'
+  FROM SinhDon;
+
+INSERT INTO SuDungDichVu (MaHoSo, MaDV, SoLuong, DonGia, ThanhTien, ThoiGian, NguoiGhi)
+SELECT CONCAT('HS', LPAD(10 + stt, 6, '0')), 1, 2, 80000, 160000, TIMESTAMP(DATE_ADD(NgayNhan, INTERVAL 1 DAY), '08:00:00'), 'ND000006'
+  FROM SinhDon WHERE CoAnSang = 1;
+
+INSERT INTO HoaDon (MaHD, MaHoSo, MaDP, TienPhong, TienDichVu, TienDenBu, TamTinh, GiamGia, TrangThaiGiamGia,
+                    TienCocTru, ThucThu, MaTT, NguoiLap, NgayThanhToan, NgayLap)
+SELECT CONCAT('HD', LPAD(9 + stt, 6, '0')), CONCAT('HS', LPAD(10 + stt, 6, '0')), CONCAT('DP', LPAD(13 + stt, 6, '0')),
+       GiaPhong * SoDem, 160000 * CoAnSang, 0, GiaPhong * SoDem + 160000 * CoAnSang, 0, 'KHONG',
+       ROUND(GiaPhong * SoDem / 2), GiaPhong * SoDem + 160000 * CoAnSang - ROUND(GiaPhong * SoDem / 2),
+       'DA_THANH_TOAN', 'ND000004', TIMESTAMP(NgayTra, '11:00:00'), TIMESTAMP(NgayTra, '10:50:00')
+  FROM SinhDon;
+
+INSERT INTO ChiTietHoaDon (MaHD, STT, LoaiKhoan, TenKhoan, DonVi, SoLuong, DonGia, ThanhTien, MaHangMuc)
+SELECT CONCAT('HD', LPAD(9 + stt, 6, '0')), 1, 'TIEN_PHONG', CONCAT('Tiền phòng ', SoPhong), 'đêm', SoDem, GiaPhong, GiaPhong * SoDem, 'TIEN_PHONG'
+  FROM SinhDon;
+INSERT INTO ChiTietHoaDon (MaHD, STT, LoaiKhoan, TenKhoan, DonVi, SoLuong, DonGia, ThanhTien, MaHangMuc)
+SELECT CONCAT('HD', LPAD(9 + stt, 6, '0')), 2, 'DICH_VU', 'Ăn sáng', 'suất', 2, 80000, 160000, 'AN_UONG'
+  FROM SinhDon WHERE CoAnSang = 1;
+
+INSERT INTO GiaoDichThanhToan (MaGD, MaHD, MaDP, MaLoaiGD, MaPT, SoTien, ThoiGian, NoiDung, NguoiThu, TrangThaiDoiSoat)
+SELECT CONCAT('TXN-SINH-TT-', LPAD(stt, 4, '0')), CONCAT('HD', LPAD(9 + stt, 6, '0')), CONCAT('DP', LPAD(13 + stt, 6, '0')), 'THANH_TOAN',
+       IF(MOD(stt, 2) = 0, 'TIEN_MAT', 'CHUYEN_KHOAN'), GiaPhong * SoDem + 160000 * CoAnSang - ROUND(GiaPhong * SoDem / 2),
+       TIMESTAMP(NgayTra, '11:00:00'), CONCAT('Thanh toán hóa đơn HD', LPAD(9 + stt, 6, '0')), 'ND000004', 'DA_KHOP'
+  FROM SinhDon;
+
+DROP TEMPORARY TABLE SinhDon;
+
+-- Ngày tạo đơn: trước ngày nhận 8 ngày (trước cả lúc thu cọc), thay vì lúc chạy db:init
+UPDATE DatPhong SET NgayTao = TIMESTAMP(DATE_SUB(NgayNhan, INTERVAL 8 DAY), '20:15:00');
 
 -- 12c. Một đề xuất vật tư đang chờ chủ homestay duyệt (MH22, MH43)
 INSERT INTO YeuCauPheDuyet (Loai, MaThamChieu, SoTien, LyDo, DuLieu, NguoiDeXuat, TrangThai, LichSu) VALUES
