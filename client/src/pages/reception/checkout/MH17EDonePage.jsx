@@ -1,5 +1,5 @@
 // MH17E – Hoàn tất trả phòng (UC16, bước 5). Đường dẫn: /le-tan/tra-phong/:maHoSo/hoan-tat
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Button from '../../../components/Button';
 import Card from '../../../components/Card';
@@ -24,6 +24,8 @@ export default function MH17EDonePage() {
   const [summary, setSummary] = useState(null);
   const [invoice, setInvoice] = useState(null);
   const [email, setEmail] = useState('');
+  // StrictMode (chế độ dev) chạy effect 2 lần: chỉ báo "Đã trả phòng" một lần
+  const toasted = useRef(false);
 
   useEffect(() => {
     checkoutApi
@@ -35,7 +37,10 @@ export default function MH17EDonePage() {
           const res = await invoiceApi.get(data.data.hoaDon.MaHD);
           setInvoice(res.data.data);
         }
-        if (location.state?.justDone) toast.success(`Đã trả phòng ${data.data.hoSo.phong?.SoPhong} – phòng chuyển sang Chờ dọn`);
+        if (location.state?.justDone && !toasted.current) {
+          toasted.current = true;
+          toast.success(`Đã trả phòng ${data.data.hoSo.phong?.SoPhong} – phòng chuyển sang Chờ dọn`);
+        }
       })
       .catch((err) => toast.error(getErrorMessage(err)));
   }, [maHoSo, location.state]);
