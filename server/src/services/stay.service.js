@@ -150,7 +150,8 @@ async function getToday({ ngay } = {}) {
     thongKe: {
       khachDen: arrivals.length,
       khachDi: departures.length,
-      phongTrong: rooms.filter((r) => r.MaTT === ROOM_STATUS.SAN_SANG).length,
+      // Không tính phòng sẵn sàng nhưng có khách đến hôm nay (thẻ hiện "Đã đặt"): khớp với bộ lọc Sẵn sàng
+      phongTrong: roomCards.filter((c) => c.trangThai === ROOM_STATUS.SAN_SANG).length,
       tongPhong: rooms.length,
       choDon: rooms.filter((r) => r.MaTT === ROOM_STATUS.CHO_DON).length,
       daTra: departures.filter((d) => d.trangThai === STAY_STATUS.DA_TRA_PHONG).length,
