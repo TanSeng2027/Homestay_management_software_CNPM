@@ -43,6 +43,16 @@ async function findAuthByEmail(email, t = null) {
   return db.queryOne(`SELECT ${AUTH_COLUMNS} ${FROM} WHERE n.Email = ?`, [email], t);
 }
 
+/**
+ * Tài khoản Lễ tân / Nhân viên gắn với hồ sơ nhân viên đã nghỉ việc (MH14 DangLamViec = 0) thì không được dùng.
+ * Quản trị viên và khách không xét. Truy vấn riêng để không đổi câu FROM chung (NhanVien cũng có HoTen, Email…).
+ */
+async function isInactiveStaff(user, t = null) {
+  if (!user || !['LT', 'NV'].includes(user.maVT)) return false;
+  const row = await db.queryOne('SELECT DangLamViec FROM NhanVien WHERE MaND = ? LIMIT 1', [user.maND], t);
+  return Boolean(row) && !Number(row.dangLamViec);
+}
+
 /** Kiểm tra trùng email / số điện thoại, bỏ qua chính tài khoản `exceptMaND` khi sửa. */
 async function existsBy(column, value, exceptMaND = null, t = null) {
   const allowed = { email: 'Email', soDienThoai: 'SoDienThoai' };
@@ -101,6 +111,7 @@ async function list({ q, maVT, trangThai, limit = 10, offset = 0 } = {}, t = nul
 }
 
 module.exports = {
+  isInactiveStaff,
   findById,
   findAuthById,
   findAuthByEmail,
