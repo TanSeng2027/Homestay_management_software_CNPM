@@ -11,7 +11,8 @@ const fields = {
   moTa: Joi.string().allow('', null).max(5000).label('Mô tả'),
   gioNhanPhong: time.label('Giờ nhận phòng'),
   gioTraPhong: time.label('Giờ trả phòng'),
-  hotline: Joi.string().pattern(/^\d{9,11}$/).allow('', null).label('Hotline'),
+  // 9–11 chữ số, cho phép cách nhóm bằng khoảng trắng, dấu chấm, gạch nối (vd 0263 3 888 999 như dữ liệu mẫu)
+  hotline: Joi.string().trim().pattern(/^(?:\d[\s.-]?){8,10}\d$/).allow('', null).label('Hotline'),
   tienNghi: Joi.array().items(Joi.string().max(30)).max(30).label('Tiện nghi'),
   hinhAnh: Joi.array()
     .items(Joi.object({ duongDan: Joi.string().required(), laAnhBia: Joi.boolean().default(false) }))
