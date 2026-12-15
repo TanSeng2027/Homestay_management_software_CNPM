@@ -2,6 +2,7 @@
 import formatMoney from '../../utils/formatMoney';
 import formatDate from '../../utils/formatDate';
 import formatDateTime from '../../utils/formatDateTime';
+import { addDays } from '../../utils/dateOnly';
 
 const METHOD_LABELS = { TIEN_MAT: 'Tiền mặt', CHUYEN_KHOAN: 'Chuyển khoản', VI_DIEN_TU: 'Ví điện tử' };
 
@@ -9,6 +10,9 @@ export default function InvoicePaper({ invoice, scale = 1 }) {
   if (!invoice) return null;
   const homestay = invoice.hoSo?.phong?.homestay || {};
   const khach = invoice.datPhong?.khachHang || {};
+  // Trả sớm: ngày ra theo số đêm tính tiền, không theo ngày trả dự kiến của đơn
+  const soDem = invoice.hoSo?.SoDemTinhTien || invoice.datPhong?.SoDem;
+  const ngayRa = invoice.datPhong?.NgayNhan && soDem ? addDays(invoice.datPhong.NgayNhan, soDem) : invoice.datPhong?.NgayTra;
   const methods = [...new Set((invoice.giaoDichs || []).filter((g) => g.MaLoaiGD !== 'THU_COC').map((g) => METHOD_LABELS[g.MaPT]))];
   const cell = { padding: '6px 4px', borderBottom: '1px solid #F1F5F9' };
 
@@ -36,7 +40,7 @@ export default function InvoicePaper({ invoice, scale = 1 }) {
       <div style={{ margin: '20px 0' }}>
         <div>Khách hàng: <strong>{khach.HoTen}</strong> · {khach.SoDienThoai}</div>
         <div>
-          Phòng {invoice.hoSo?.phong?.SoPhong} · Đơn {invoice.MaDP} · {formatDate(invoice.datPhong?.NgayNhan)} – {formatDate(invoice.datPhong?.NgayTra)}
+          Phòng {invoice.hoSo?.phong?.SoPhong} · Đơn {invoice.MaDP} · {formatDate(invoice.datPhong?.NgayNhan)} – {formatDate(ngayRa)} ({soDem} đêm)
         </div>
         {invoice.TenCongTy && <div>Đơn vị: {invoice.TenCongTy} · MST {invoice.MaSoThue} · {invoice.DiaChiXuatHD}</div>}
       </div>
