@@ -45,7 +45,7 @@ function validate(form) {
   if (!form.diaChi.trim()) errors.diaChi = 'Vui lòng nhập địa chỉ';
   if (!TIME_RE.test(form.gioNhanPhong)) errors.gioNhanPhong = 'Giờ có dạng HH:mm, ví dụ 14:00';
   if (!TIME_RE.test(form.gioTraPhong)) errors.gioTraPhong = 'Giờ có dạng HH:mm, ví dụ 12:00';
-  if (form.hotline && !/^\d{9,11}$/.test(form.hotline)) errors.hotline = 'Hotline gồm 9–11 chữ số';
+  if (form.hotline && !/^(?:\d[\s.-]?){8,10}\d$/.test(form.hotline.trim())) errors.hotline = 'Hotline gồm 9–11 chữ số (có thể cách bằng khoảng trắng)';
   return errors;
 }
 
