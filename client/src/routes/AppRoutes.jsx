@@ -9,6 +9,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
+import ErrorBoundary from '../components/ErrorBoundary';
 import CustomerLayout from '../layouts/CustomerLayout';
 import StaffLayout from '../layouts/StaffLayout';
 import useAuth from '../hooks/useAuth';
@@ -130,8 +131,14 @@ function SessionExpiredDialog() {
   );
 }
 
+// Trang thử component chỉ mở khi đặt VITE_SHOW_DEV_PAGES=true trong client/.env (mặc định ẩn, kể cả khi demo)
+const SHOW_DEV_PAGES = import.meta.env.VITE_SHOW_DEV_PAGES === 'true';
+
 export default function AppRoutes() {
+  const { pathname } = useLocation();
   return (
+    // key theo đường dẫn: lỗi ở một trang không chặn các trang khác khi chuyển menu
+    <ErrorBoundary key={pathname}>
     <Suspense fallback={<PageLoading />}>
       <Routes>
         {/* ---------- Trang xác thực (bố cục riêng: ảnh trái, thẻ form phải) ---------- */}
@@ -140,7 +147,7 @@ export default function AppRoutes() {
         <Route path="/forgot-password" element={<MH32ForgotPasswordPage />} />
 
         {/* Trọng: trang xem toàn bộ component dùng chung (chỉ dùng khi phát triển) */}
-        <Route path="/dev/components" element={<DevComponentsPage />} />
+        {SHOW_DEV_PAGES && <Route path="/dev/components" element={<DevComponentsPage />} />}
 
         {/* ---------- Trang khách hàng (header + footer) ---------- */}
         <Route element={<CustomerLayout />}>
@@ -238,5 +245,6 @@ export default function AppRoutes() {
 
       <SessionExpiredDialog />
     </Suspense>
+    </ErrorBoundary>
   );
 }
