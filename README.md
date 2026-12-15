@@ -45,6 +45,8 @@ Mở `server/.env` và sửa:
 
 Không commit file `.env`; file này đã có trong `.gitignore`.
 
+Trang thử component `/dev/components` mặc định bị ẩn. Muốn mở khi phát triển thì thêm `VITE_SHOW_DEV_PAGES=true` vào `client/.env` rồi chạy lại client.
+
 ### 3. Cài thư viện và tạo database
 
 ```bash
@@ -106,16 +108,24 @@ Dữ liệu mẫu tính ngày theo **ngày chạy `db:init`**, nên lúc nào ch
 | `DP000011` | Đang ở P203, hồ sơ lưu trú `HS000010`, trả phòng ngày mai | Ghi dịch vụ (MH18), trả phòng và hóa đơn (MH17) |
 | `DP000001` | Hoàn tất (đã trả phòng) | Khách viết đánh giá (MH27) |
 
-Ngoài ra dữ liệu mẫu còn có sẵn: một yêu cầu bổ sung vật tư chờ duyệt (MH22), phân ca nhân viên từ 3 ngày trước đến 6 ngày sau (MH14, MH42), một phòng đang chờ dọn (MH19), và các đơn, hóa đơn đã hoàn tất cho báo cáo doanh thu (MH25, MH26).
+Ngoài ra dữ liệu mẫu còn có sẵn: một yêu cầu bổ sung vật tư chờ duyệt (MH22), phân ca nhân viên từ 3 ngày trước đến 6 ngày sau (MH14, MH42), một phòng đang chờ dọn (MH19).
+
+Cho báo cáo (MH25, MH26, MH44), dữ liệu mẫu sinh thêm khoảng 400 đơn đã hoàn tất trong 9 tuần qua, đủ hồ sơ lưu trú, hóa đơn và thanh toán. Công suất tháng trước khoảng 50%. Tháng hiện tại thấp hơn vì báo cáo chia cho cả số ngày trong tháng, kể cả những ngày chưa tới. Các đơn này kết thúc trước hôm nay 3 ngày, không trùng lịch với các đơn ở bảng trên.
+
+Hệ thống mô phỏng **một chủ vận hành nhiều cơ sở**: 9 homestay ở Đà Lạt cùng do quản trị viên quản lý. Màn kiểm duyệt homestay (MH28) là bước chủ rà soát thông tin một cơ sở trước khi cho hiện trên trang khách.
 
 Luồng demo gợi ý:
 
 1. **Khách** tìm homestay, đặt phòng, xem đơn trong "Đơn của tôi".
 2. **Lễ tân** xác nhận đơn, rồi nhận phòng cho `DP000012`.
 3. **Nhân viên** ghi dịch vụ cho phòng đang có khách.
-4. **Lễ tân** trả phòng `HS000010`: kiểm tra phòng, xem bảng kê, thanh toán, in hóa đơn PDF.
-5. **Nhân viên** dọn phòng vừa trả.
-6. **Lễ tân** đối soát giao dịch; **quản trị viên** duyệt yêu cầu, xem tổng quan và báo cáo.
+4. **Lễ tân** trả phòng `HS000010`: mở hồ sơ, bấm **"Gửi yêu cầu kiểm tra cho nhân viên"**.
+5. **Nhân viên** vào **Phòng cần dọn**, ở cột "Cần kiểm tra trả phòng" bấm **"Nhận việc"**, ghi kết quả (minibar, hư hỏng nếu có) rồi bấm **"Hoàn tất"**. Chưa xong bước này thì Lễ tân không lập được bảng kê (báo "Chờ kết quả kiểm tra phòng").
+6. **Lễ tân** quay lại hồ sơ: xem bảng kê, thanh toán, in hóa đơn PDF.
+7. **Nhân viên** dọn phòng vừa trả.
+8. **Lễ tân** đối soát giao dịch; **quản trị viên** duyệt yêu cầu, xem tổng quan và báo cáo.
+
+Nên mở mỗi vai trò ở một phiên trình duyệt riêng (ví dụ Chrome, Chrome ẩn danh, Edge, Edge InPrivate). Hai tab cùng một trình duyệt dùng chung phiên đăng nhập, đăng nhập vai trò này sẽ đẩy vai trò kia ra.
 
 ## Kiểm tra code
 
@@ -186,3 +196,4 @@ Tên trang theo mã màn hình trong tài liệu thiết kế, ví dụ `MH16Che
 | Trang báo "Lỗi máy chủ", log có `caching_sha2_password … RSA public key` | MySQL ở máy khác `localhost`: thêm `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` vào `server/.env` (với `localhost` đã tự bật) |
 | Giao diện báo lỗi mạng hoặc không đăng nhập được | Server chưa chạy ở Terminal 1, hoặc `VITE_API_URL` trong `client/.env` sai |
 | Trang tiện nghi hay loại phòng lỗi khi dùng XAMPP | Chuyển sang MySQL 8 (xem mục 1) |
+| Trang trắng, hoặc báo "Trang gặp lỗi khi hiển thị … Failed to fetch dynamically imported module" ngay sau `git pull` | Trình duyệt còn giữ code cũ trong lúc client dựng lại. Bấm Ctrl+F5; nếu vẫn lỗi, tắt client ở Terminal 2 rồi chạy lại `npm run dev` |
