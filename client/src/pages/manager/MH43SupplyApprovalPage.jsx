@@ -66,7 +66,7 @@ export default function MH43SupplyApprovalPage() {
     }
     try {
       await supplyApi.approveRequest(r.MaYC, '', supplier.trim());
-      toast.success(`Đã duyệt, nhập kho ${r.soLuongDeXuat} ${r.donVi} ${r.tenVT}`);
+      toast.success(`Đã duyệt, nhập kho ${r.soLuongDeXuat ?? ''} ${r.donVi || ''} ${r.tenVT || ''}`.replace(/\s+/g, ' ').trim());
       setApproving(null);
       loadRequests();
       loadAll();
@@ -165,7 +165,7 @@ export default function MH43SupplyApprovalPage() {
               { key: 'nguoi', title: 'Người đề xuất', render: (r) => r.nguoiDeXuatTen || `#${r.NguoiDeXuat}` },
               { key: 'vt', title: 'Vật tư', render: (r) => r.tenVT },
               { key: 'ton', title: 'Tồn hiện tại', align: 'right', render: (r) => r.tonHienTai },
-              { key: 'sl', title: 'SL đề xuất', align: 'right', render: (r) => `${r.soLuongDeXuat} ${r.donVi || ''}` },
+              { key: 'sl', title: 'SL đề xuất', align: 'right', render: (r) => (r.soLuongDeXuat == null ? '—' : `${r.soLuongDeXuat} ${r.donVi || ''}`) },
               { key: 'lyDo', title: 'Lý do', render: (r) => r.DuLieu?.lyDoGoc || r.LyDo },
               { key: 'ngay', title: 'Ngày', render: (r) => formatDate(String(r.NgayTao).slice(0, 10)) },
               { key: 'tt', title: 'Trạng thái', render: (r) => <StatusBadge type="approval" status={r.TrangThai} /> },
