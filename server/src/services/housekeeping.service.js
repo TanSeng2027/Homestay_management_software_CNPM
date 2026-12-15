@@ -206,6 +206,11 @@ async function finish(maPhong, payload, user) {
   if (ketQua === INSPECTION_RESULT.HU_HONG && !moTaHuHong?.trim()) {
     throw new AppError('DAMAGE_DESCRIPTION_REQUIRED', 'Mô tả hư hỏng là bắt buộc', 400);
   }
+  // "Đạt" mà còn mục chưa làm (vd bỏ tích Thay ga gối) thì không cho phòng thành Sẵn sàng
+  const chuaXong = (checklist || []).filter((x) => x && x.dat === false).map((x) => x.ten);
+  if (ketQua !== INSPECTION_RESULT.HU_HONG && chuaXong.length) {
+    throw new AppError('CHECKLIST_INCOMPLETE', `Còn mục chưa xong: ${chuaXong.join(', ')}. Làm xong hoặc chọn "Có hư hỏng"`, 400);
+  }
 
   const task = await db.transaction(async (t) => {
     const current = await findOpenTask(maPhong, TASK_STATUS.DANG_LAM, t);

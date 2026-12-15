@@ -25,12 +25,16 @@ export default function MH01LoginPage() {
   // Đã đăng nhập (vừa đăng nhập xong hoặc mở lại trang) -> chuyển trang
   useEffect(() => {
     if (!isAuthenticated) return;
-    const from = location.state && location.state.from && location.state.from.pathname;
+    const fromLoc = location.state && location.state.from;
+    const from = fromLoc && fromLoc.pathname;
     // Bấm "Đăng nhập" từ trang chủ khách: nhân viên về trang làm việc theo vai trò, không quay lại trang chủ
     const skip = ['/login', '/register', '/forgot-password'];
     if (user.maVT !== 'KH') skip.push('/');
-    // Trang cũ có thể thuộc tài khoản đăng nhập trước đó: chỉ quay lại khi tài khoản này có quyền mở
-    const target = from && !skip.includes(from) && canOpenPath(from, can, user) ? from : getHomePath(user.maVT);
+    // Trang cũ có thể thuộc tài khoản đăng nhập trước đó: chỉ quay lại khi tài khoản này có quyền mở.
+    // Giữ cả phần ?… (phòng, ngày, số khách đã chọn ở MH07) để MH08 không quay về mặc định.
+    const target = from && !skip.includes(from) && canOpenPath(from, can, user)
+      ? `${from}${fromLoc.search || ''}${fromLoc.hash || ''}`
+      : getHomePath(user.maVT);
     navigate(target, { replace: true });
   }, [isAuthenticated, user, can, location.state, navigate]);
 

@@ -113,7 +113,10 @@ export default function MH09PaymentPage() {
               </tr>
             </tbody>
           </table>
-          <p className="muted">Phần còn lại ({formatMoney(info.tongTienPhong - info.tienCocDaThu)}) và dịch vụ phát sinh thanh toán khi trả phòng.</p>
+          {/* Phần còn lại tính sau khoản sắp nộp, không phải tổng tiền phòng */}
+          <p className="muted">
+            Phần còn lại ({formatMoney(Math.max(0, info.tongTienPhong - info.tienCocDaThu - (nothingDue ? 0 : Number(amount) || info.conPhaiCoc)))}) và dịch vụ phát sinh thanh toán khi trả phòng.
+          </p>
         </Card>
 
         <Card title="Phương thức thanh toán">
@@ -131,7 +134,7 @@ export default function MH09PaymentPage() {
                 onChange={(e) => setAmount(e.target.value)}
                 hint={`Tối thiểu ${formatMoney(info.conPhaiCoc)}, tối đa ${formatMoney(info.toiDaDuocNop)}`}
               />
-              {method !== 'TIEN_MAT' && <TransferInfo amount={Number(amount) || 0} content={`${maDP} COC`} />}
+              {method !== 'TIEN_MAT' && <TransferInfo amount={Number(amount) || 0} content={`${maDP} COC`} method={method} />}
               {method === 'TIEN_MAT' && <div className="alert alert-info">Thanh toán tiền mặt tại quầy lễ tân khi nhận phòng.</div>}
               {failure && (
                 <div className="alert alert-error">

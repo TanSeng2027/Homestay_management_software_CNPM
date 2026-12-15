@@ -22,6 +22,7 @@ const ERROR_CODES = {
   AUTH_INVALID_CREDENTIALS: { status: 401, message: 'Email hoặc mật khẩu không đúng' },
   AUTH_ACCOUNT_TEMP_LOCKED: { status: 423, message: 'Tài khoản tạm khóa do nhập sai mật khẩu nhiều lần' },
   AUTH_ACCOUNT_LOCKED: { status: 403, message: 'Tài khoản đã bị khóa, liên hệ Quản trị viên' },
+  AUTH_STAFF_INACTIVE: { status: 403, message: 'Nhân viên đã nghỉ việc nên tài khoản không dùng được, liên hệ Quản trị viên' },
   AUTH_EMAIL_EXISTS: { status: 409, message: 'Email này đã được đăng ký' },
   AUTH_PHONE_EXISTS: { status: 409, message: 'Số điện thoại này đã được đăng ký' },
   AUTH_EMAIL_NOT_FOUND: { status: 404, message: 'Email chưa đăng ký tài khoản' },

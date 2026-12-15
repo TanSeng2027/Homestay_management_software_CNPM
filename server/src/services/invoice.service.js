@@ -5,6 +5,7 @@ const models = require('../models');
 const AppError = require('../utils/AppError');
 const { formatVND } = require('../utils/money');
 const { TRANSACTION_TYPE } = require('../constants/status');
+const { addDays } = require('../utils/date');
 
 const { HoaDon, ChiTietHoaDon, GiaoDichThanhToan, DatPhong, KhachHang, HoSoLuuTru, Phong, Homestay } = models;
 
@@ -112,7 +113,10 @@ async function writePdf(maHD, user, stream) {
 
   font(false).fontSize(11).fillColor('#0F172A');
   doc.text(`Khách hàng: ${khach.HoTen || ''}    SĐT: ${khach.SoDienThoai || ''}`);
-  doc.text(`Phòng: ${inv.hoSo?.phong?.SoPhong || ''}    Đơn: ${inv.MaDP}    Lưu trú: ${dayOnly(inv.datPhong?.NgayNhan)} – ${dayOnly(inv.datPhong?.NgayTra)}`);
+  // Trả sớm: ngày ra tính theo số đêm tính tiền, không theo ngày trả dự kiến của đơn
+  const soDem = inv.hoSo?.SoDemTinhTien || inv.datPhong?.SoDem;
+  const ngayRa = inv.datPhong?.NgayNhan && soDem ? addDays(inv.datPhong.NgayNhan, soDem) : inv.datPhong?.NgayTra;
+  doc.text(`Phòng: ${inv.hoSo?.phong?.SoPhong || ''}    Đơn: ${inv.MaDP}    Lưu trú: ${dayOnly(inv.datPhong?.NgayNhan)} – ${dayOnly(ngayRa)} (${soDem} đêm)`);
   if (inv.TenCongTy) doc.text(`Đơn vị: ${inv.TenCongTy}    MST: ${inv.MaSoThue || ''}    Địa chỉ: ${inv.DiaChiXuatHD || ''}`);
   doc.moveDown(0.8);
 

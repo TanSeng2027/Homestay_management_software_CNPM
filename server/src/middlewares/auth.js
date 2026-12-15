@@ -46,6 +46,8 @@ async function resolveUser(token) {
   const user = await NguoiDung.findById(payload.sub);
   if (!user) throw new AppError(ERR.TOKEN_INVALID);
   if (user.trangThai === 'DA_KHOA') throw new AppError(ERR.AUTH_ACCOUNT_LOCKED);
+  // Chuyển nhân viên sang nghỉ việc (MH14) có hiệu lực ngay, không đợi hết hạn token
+  if (await NguoiDung.isInactiveStaff(user)) throw new AppError(ERR.AUTH_STAFF_INACTIVE);
 
   return {
     maND: user.maND,

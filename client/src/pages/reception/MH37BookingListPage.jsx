@@ -254,9 +254,10 @@ export default function MH37BookingListPage() {
             {canExport && (
               <Button
                 variant="secondary"
+                title="Tệp CSV, mở được bằng Excel"
                 onClick={() => downloadCsv(selected.length ? result.rows.filter((r) => selected.includes(r.MaDP)) : result.rows)}
               >
-                Xuất Excel{selected.length ? ` (${selected.length})` : ''}
+                Xuất CSV (Excel){selected.length ? ` (${selected.length})` : ''}
               </Button>
             )}
             {can(CN.DAT_PHONG_TRUC_TUYEN, ACTION.THEM) && (

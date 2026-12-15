@@ -255,10 +255,36 @@ async function getBookingDetail(maDP, user) {
     soGioMienPhi: await freeCancelHours(),
   });
 
+  // Hoàn tiền khi hủy: tách tiền cọc đã thu và tiền đã hoàn để khách thấy đúng sau khi kế toán chi
+  const cocGoc = giaoDichs.filter((g) => !g.MaHD && g.MaLoaiGD === 'THU_COC').reduce((s, g) => s + g.SoTien, 0);
+  const hoanRows = giaoDichs.filter((g) => !g.MaHD && g.MaLoaiGD === 'HOAN_TIEN');
+  const tienDaHoan = hoanRows.reduce((s, g) => s + g.SoTien, 0);
+  const yeuCauHoan = models.YeuCauPheDuyet
+    ? await models.YeuCauPheDuyet.findOne({ where: { Loai: 'HOAN_TIEN', MaThamChieu: maDP }, order: [['NgayTao', 'DESC']] })
+    : null;
+  let trangThaiHoan = null;
+  if (tienDaHoan > 0) trangThaiHoan = 'DA_HOAN';
+  else if (yeuCauHoan?.TrangThai === 'DA_DUYET') trangThaiHoan = 'CHO_CHI';
+  else if (yeuCauHoan?.TrangThai === 'TU_CHOI') trangThaiHoan = 'TU_CHOI';
+  else if (yeuCauHoan) trangThaiHoan = 'CHO_DUYET';
+  const daHuy = booking.MaTT === 'DA_HUY';
+  // Đã gửi đánh giá (chưa bị xóa) thì trang khách ẩn nút "Viết đánh giá"
+  const [dg] = await db.query("SELECT COUNT(*) AS n FROM DanhGia WHERE MaDP = ? AND TrangThai <> 'DA_XOA'", [maDP]);
+  const daDanhGia = Number(dg?.n || 0) > 0;
+
   return {
     ...booking.toJSON(),
     tienCocDaThu,
-    conLaiKhiTraPhong: booking.TongTienPhong - tienCocDaThu,
+    tienCocGoc: cocGoc,
+    tienDaHoan,
+    hoanTien: trangThaiHoan && {
+      trangThai: trangThaiHoan,
+      soTien: tienDaHoan || yeuCauHoan?.SoTien || booking.TienHoanDuKien,
+      thoiGian: hoanRows.length ? hoanRows[hoanRows.length - 1].ThoiGian : null,
+    },
+    daDanhGia,
+    // Đơn đã hủy không còn phải trả gì thêm
+    conLaiKhiTraPhong: daHuy ? 0 : booking.TongTienPhong - tienCocDaThu,
     hanHuyMienPhi,
     coTheHuy: CANCELLABLE.includes(booking.MaTT),
     giaoDichs,

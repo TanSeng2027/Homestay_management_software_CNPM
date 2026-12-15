@@ -1,6 +1,13 @@
 // Kiểm thử bookingService: tính tiền đơn, tạo đơn (web và tại quầy), hủy đơn và tính tiền hoàn.
 // Model và các module của người khác được giả lập nên không cần CSDL.
-jest.mock('../src/config/db', () => ({ transaction: jest.fn((fn) => fn({ id: 'tx', LOCK: { UPDATE: 'UPDATE' } })) }), { virtual: true });
+jest.mock(
+  '../src/config/db',
+  () => ({
+    transaction: jest.fn((fn) => fn({ id: 'tx', LOCK: { UPDATE: 'UPDATE' } })),
+    query: jest.fn(async () => [{ n: 0 }]), // đếm đánh giá của đơn (chi tiết đơn)
+  }),
+  { virtual: true },
+);
 jest.mock(
   '../src/utils/AppError',
   () =>

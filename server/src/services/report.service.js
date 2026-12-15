@@ -137,7 +137,19 @@ async function taxReport({ ky = 'THANG', giaTri }) {
   const [{ net, soHoaDon }, cats] = await Promise.all([revenueByCategory(range.from, range.to), categories()]);
   const tax = computeTax(net, cats);
   const saved = await ThueDoanhThu.findOne({ where: { LoaiKy: ky, Ky: giaTri }, order: [['NgayLap', 'DESC']] });
-  return { ky, giaTri, nhan: range.label, ...tax, soHoaDon, bieuDo: tax.rows.map((r) => ({ nhan: r.tenHangMuc, giaTri: r.doanhThu })), daChot: saved ? { maBC: saved.MaBC, ngayLap: saved.NgayLap } : null };
+  // Bản đã chốt giữ nguyên số liệu lúc chốt; nếu sau đó có hóa đơn mới thì báo "có phát sinh" để không nhầm số mới là số đã chốt
+  const daChot = saved
+    ? {
+        maBC: saved.MaBC,
+        ngayLap: saved.NgayLap,
+        tongDoanhThu: saved.TongDoanhThu,
+        tongThueGTGT: saved.TongThueGTGT,
+        tongThueTNCN: saved.TongThueTNCN,
+        coPhatSinh: [['TongDoanhThu', 'doanhThu'], ['TongThueGTGT', 'thueGTGT'], ['TongThueTNCN', 'thueTNCN']]
+          .some(([c, k]) => Math.round(Number(saved[c])) !== Math.round(Number(tax.tong[k]))),
+      }
+    : null;
+  return { ky, giaTri, nhan: range.label, ...tax, soHoaDon, bieuDo: tax.rows.map((r) => ({ nhan: r.tenHangMuc, giaTri: r.doanhThu })), daChot };
 }
 
 /** Chốt báo cáo thuế (lưu bản số liệu tại thời điểm chốt). */

@@ -33,6 +33,16 @@ function milestoneSteps(moc) {
   return { steps, current: reached }; // các bước trước `current` tô màu hoàn thành
 }
 
+/** Câu báo tình trạng hoàn tiền của đơn đã hủy, theo trạng thái thật (server trả về hoanTien). */
+function refundText(b) {
+  const h = b.hoanTien;
+  if (!h) return b.TienHoanDuKien > 0 ? ` Tiền hoàn dự kiến ${formatMoney(b.TienHoanDuKien)}.` : '';
+  if (h.trangThai === 'DA_HOAN') return ` Đã hoàn ${formatMoney(h.soTien)}${h.thoiGian ? ` lúc ${formatDateTime(h.thoiGian)}` : ''}.`;
+  if (h.trangThai === 'CHO_CHI') return ` Đã duyệt hoàn ${formatMoney(h.soTien)}, kế toán đang chuyển tiền.`;
+  if (h.trangThai === 'TU_CHOI') return ' Yêu cầu hoàn tiền không được duyệt.';
+  return ` Tiền hoàn dự kiến ${formatMoney(h.soTien)} (chờ chủ homestay phê duyệt).`;
+}
+
 export default function MH34BookingDetailPage() {
   const { maDP } = useParams();
   const navigate = useNavigate();
@@ -87,7 +97,7 @@ export default function MH34BookingDetailPage() {
         <div className="alert alert-warning">
           Đơn đã hủy lúc {formatDateTime(booking.NgayHuy)}
           {booking.LyDoTuChoi ? ` – Homestay từ chối: ${booking.LyDoTuChoi}` : booking.lyDoHuy ? ` – ${booking.lyDoHuy.TenLyDo}` : ''}.
-          {booking.TienHoanDuKien > 0 && ` Tiền hoàn dự kiến ${formatMoney(booking.TienHoanDuKien)} (chờ chủ homestay phê duyệt).`}
+          {refundText(booking)}
         </div>
       ) : (
         <Card>
@@ -153,10 +163,22 @@ export default function MH34BookingDetailPage() {
             <dl className="kv" style={{ gridTemplateColumns: '1fr auto' }}>
               <dt>Tiền phòng ({booking.SoDem} đêm)</dt>
               <dd className="text-right">{formatMoney(booking.TongTienPhong)}</dd>
-              <dt>Đã cọc</dt>
-              <dd className="text-right">{formatMoney(booking.tienCocDaThu)}</dd>
-              <dt>Còn lại khi trả phòng</dt>
-              <dd className="text-right money">{formatMoney(booking.conLaiKhiTraPhong)}</dd>
+              {booking.MaTT === 'DA_HUY' ? (
+                <>
+                  {/* Đơn đã hủy: cho thấy đã cọc bao nhiêu và đã hoàn bao nhiêu, không còn khoản phải trả */}
+                  <dt>Đã cọc</dt>
+                  <dd className="text-right">{formatMoney(booking.tienCocGoc ?? booking.tienCocDaThu)}</dd>
+                  <dt>Đã hoàn</dt>
+                  <dd className="text-right money">{formatMoney(booking.tienDaHoan || 0)}</dd>
+                </>
+              ) : (
+                <>
+                  <dt>Đã cọc</dt>
+                  <dd className="text-right">{formatMoney(booking.tienCocDaThu)}</dd>
+                  <dt>Còn lại khi trả phòng</dt>
+                  <dd className="text-right money">{formatMoney(booking.conLaiKhiTraPhong)}</dd>
+                </>
+              )}
             </dl>
             <p className="muted">Chưa gồm dịch vụ phát sinh trong thời gian lưu trú.</p>
           </Card>
@@ -166,7 +188,8 @@ export default function MH34BookingDetailPage() {
             )}
             <Button variant="secondary" onClick={() => window.print()}>Tải phiếu đặt phòng (PDF)</Button>
             {booking.MaTT === 'HOAN_TAT' && booking.maHD && <Button variant="secondary" onClick={openInvoice}>Xem hóa đơn</Button>}
-            {booking.MaTT === 'HOAN_TAT' && <Button onClick={() => navigate(`/danh-gia/${booking.MaDP}`)}>Viết đánh giá</Button>}
+            {booking.MaTT === 'HOAN_TAT' && !booking.daDanhGia && <Button onClick={() => navigate(`/danh-gia/${booking.MaDP}`)}>Viết đánh giá</Button>}
+            {booking.MaTT === 'HOAN_TAT' && booking.daDanhGia && <p className="muted" style={{ textAlign: 'center', margin: 0 }}>Bạn đã đánh giá đơn này. Cảm ơn bạn!</p>}
             {booking.coTheHuy && <Button variant="danger" onClick={() => setCancelOpen(true)}>Hủy đặt phòng</Button>}
             {homestay.Hotline && (
               <Button variant="ghost" onClick={() => { window.location.href = `tel:${homestay.Hotline}`; }}>Liên hệ homestay</Button>

@@ -72,6 +72,7 @@ export default function MH20SupplyPage() {
   // Người duyệt đề xuất (quản trị viên) tự nhập kho luôn, không cần gửi đề xuất cho chính mình
   const canPropose = canWrite && !can(CN.VAT_TU, ACTION.DUYET);
   const [tab, setTab] = useState('stock');
+  const [reloadKey, setReloadKey] = useState(0); // tăng sau mỗi lần lưu để tab đang mở tải lại
   const [types, setTypes] = useState([]);
   const [loai, setLoai] = useState('');
   const [stock, setStock] = useState({ rows: null, thongKe: {} });
@@ -108,7 +109,7 @@ export default function MH20SupplyPage() {
       setMine(null);
       supplyApi.requests({ chiCuaToi: true }).then(({ data }) => setMine(data.data)).catch((err) => toast.error(getErrorMessage(err)));
     }
-  }, [tab, movePage]);
+  }, [tab, movePage, reloadKey]);
 
   function open(kind, preset) {
     setDialog(kind);
@@ -137,6 +138,7 @@ export default function MH20SupplyPage() {
       }
       setDialog(null);
       loadStock();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast.error(err.response ? getErrorMessage(err) : err.message);
     } finally {
@@ -238,7 +240,7 @@ export default function MH20SupplyPage() {
             columns={[
               { key: 'NgayTao', title: 'Ngày gửi', render: (r) => formatDateTime(r.NgayTao) },
               { key: 'vt', title: 'Vật tư', render: (r) => r.tenVT },
-              { key: 'sl', title: 'Số lượng', align: 'right', render: (r) => `${r.soLuongDeXuat} ${r.donVi || ''}` },
+              { key: 'sl', title: 'Số lượng', align: 'right', render: (r) => (r.soLuongDeXuat == null ? '—' : `${r.soLuongDeXuat} ${r.donVi || ''}`) },
               { key: 'lyDo', title: 'Lý do', render: (r) => r.DuLieu?.lyDoGoc || r.LyDo },
               { key: 'tt', title: 'Trạng thái', render: (r) => <StatusBadge type="approval" status={r.TrangThai} /> },
               { key: 'yk', title: 'Ý kiến chủ homestay', render: (r) => r.YKien || '—' },

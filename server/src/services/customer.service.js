@@ -6,6 +6,7 @@ const AppError = require('../utils/AppError');
 const auditLogService = require('./auditLog.service');
 const codeGenerator = require('../utils/codeGenerator');
 const { BOOKING_STATUS } = require('../constants/status');
+const { addDays } = require('../utils/date');
 
 const { KhachHang, DatPhong, Phong } = models;
 const STAYED = [BOOKING_STATUS.DANG_O, BOOKING_STATUS.HOAN_TAT];
@@ -76,13 +77,29 @@ async function spendingByCustomer(maKHs) {
   }, {});
 }
 
+/**
+ * Gắn số đêm và ngày ra thực tế (theo hồ sơ lưu trú) vào từng đơn.
+ * Khách trả sớm thì SoDemTinhTien nhỏ hơn SoDem của đơn: tổng đêm và ngày ra phải theo số thực tế.
+ */
+async function withActualStay(bookings) {
+  const plain = bookings.map((b) => (b.toJSON ? b.toJSON() : b));
+  const ids = plain.map((b) => b.MaDP);
+  const stays = ids.length && models.HoSoLuuTru
+    ? await models.HoSoLuuTru.findAll({ where: { MaDP: { [Op.in]: ids } }, attributes: ['MaDP', 'SoDemTinhTien'] })
+    : [];
+  return plain.map((b) => {
+    const soDem = stays.find((s) => s.MaDP === b.MaDP)?.SoDemTinhTien || b.SoDem;
+    return { ...b, SoDemThucTe: soDem, NgayTraThucTe: b.NgayNhan && soDem ? addDays(b.NgayNhan, soDem) : b.NgayTra };
+  });
+}
+
 function summarize(customer, bookings, spending) {
   const stayed = bookings.filter((b) => STAYED.includes(b.MaTT));
-  const lastStay = stayed.map((b) => b.NgayTra).sort().pop() || null;
+  const lastStay = stayed.map((b) => b.NgayTraThucTe || b.NgayTra).sort().pop() || null;
   return {
     ...customer.toJSON(),
     soLanLuuTru: stayed.length,
-    soDem: stayed.reduce((s, b) => s + b.SoDem, 0),
+    soDem: stayed.reduce((s, b) => s + (b.SoDemThucTe || b.SoDem), 0),
     tongChiTieu: spending[customer.MaKH] || 0,
     lanGanNhat: lastStay,
     nhan: stayed.length >= REGULAR_THRESHOLD ? 'KHACH_QUEN' : 'KHACH_MOI',
@@ -101,7 +118,7 @@ async function searchCustomers({ q, page = 1, pageSize = 10 } = {}) {
 
   const maKHs = rows.map((c) => c.MaKH);
   const bookings = maKHs.length
-    ? await DatPhong.findAll({ where: { MaKH: { [Op.in]: maKHs } }, attributes: ['MaKH', 'MaTT', 'NgayTra', 'SoDem'] })
+    ? await withActualStay(await DatPhong.findAll({ where: { MaKH: { [Op.in]: maKHs } }, attributes: ['MaDP', 'MaKH', 'MaTT', 'NgayNhan', 'NgayTra', 'SoDem'] }))
     : [];
   const spending = await spendingByCustomer(maKHs);
 
@@ -115,11 +132,11 @@ async function getCustomerDetail(maKH) {
   const customer = await KhachHang.findByPk(maKH);
   if (!customer) throw new AppError('CUSTOMER_NOT_FOUND', 'Không tìm thấy khách hàng', 404);
 
-  const bookings = await DatPhong.findAll({
+  const bookings = await withActualStay(await DatPhong.findAll({
     where: { MaKH: maKH },
     include: [{ model: Phong, as: 'phong', attributes: ['SoPhong'] }],
     order: [['NgayNhan', 'DESC']],
-  });
+  }));
   const spending = await spendingByCustomer([maKH]);
 
   // Đánh giá thuộc module review (Trọng); chỉ đọc nếu model đã có
